@@ -15,3 +15,16 @@ Empieza por la arquitectura. No implementes fuera del plan.
 ## Stack
 
 React 19, TypeScript, Vite, Tailwind CSS 4, `@xyflow/react` 13, Zustand 5, Vitest. Dependencias con pnpm, nunca con npm. Simulación propia por análisis nodal modificado. Cada componente es un dato plano más una especificación en un catálogo; no hay jerarquía de clases. Sin backend.
+
+## Versiones instaladas
+
+| Paquete | Versión |
+| --- | --- |
+| `react` | 19.3.1 |
+| `vite` | 8.4.1 |
+| `tailwindcss` | 4.3.5 |
+| `@xyflow/react` | 13.0.3 |
+| `zustand` | 5.1.0 |
+| `vitest` | 5.1.2 |
+
+Instalado con pnpm 12.26.0 (`packageManager` fijado en `package.json`). Combinación estable para el peer de `typescript-eslint`: `typescript` 6.0.3 en lugar de 7.x, porque ese plugin pide `<6.1.0`.
