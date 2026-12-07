@@ -1,0 +1,65 @@
+import { beforeEach, describe, expect, it } from "vitest"
+
+import { addComponent, connect, createCircuit } from "../model/circuit"
+import { resetIds } from "../model/ids"
+import type { Circuit } from "../model/types"
+import { SingularMatrixError } from "./linear"
+import { solveMna } from "./mna"
+import { buildNetlist, terminalKey } from "./netlist"
+
+/** Pila de 10 V, resistencia de 100 Ω y dos cables. */
+function batteryAndResistorWithTwoWires(): Circuit {
+  const withBattery = addComponent(createCircuit(), {
+    type: "battery",
+    x: 0,
+    y: 0,
+    props: { voltage: 10 },
+  })
+  const withResistor = addComponent(withBattery, {
+    type: "resistor",
+    x: 160,
+    y: 0,
+    props: { resistance: 100 },
+  })
+  const out = connect(
+    withResistor,
+    { componentId: "battery_1", terminalId: "b" },
+    { componentId: "resistor_2", terminalId: "a" },
+  )
+  return connect(
+    out,
+    { componentId: "resistor_2", terminalId: "b" },
+    { componentId: "battery_1", terminalId: "a" },
+  )
+}
+
+describe("solveMna", () => {
+  beforeEach(() => {
+    resetIds()
+  })
+
+  it("pila 10 V y resistencia 100 Ω: el sello da ≈ 0.1 A y el nodo positivo ≈ 10 V", () => {
+    const circuit = batteryAndResistorWithTwoWires()
+    const netlist = buildNetlist(circuit)
+    const solution = solveMna(netlist)
+
+    expect(solution.sourceCurrents["battery_1"]).toBeCloseTo(0.1, 2)
+
+    const plusNode = netlist.nodeByTerminal[terminalKey("battery_1", "b")]
+    expect(plusNode).toBeDefined()
+    expect(solution.nodeVoltages[plusNode!]).toBeCloseTo(10, 2)
+  })
+
+  it("isla flotante: el sistema es singular y solveMna lanza SingularMatrixError", () => {
+    const withLoop = batteryAndResistorWithTwoWires()
+    const circuit = addComponent(withLoop, {
+      type: "resistor",
+      x: 320,
+      y: 160,
+      props: { resistance: 100 },
+    })
+    const netlist = buildNetlist(circuit)
+
+    expect(() => solveMna(netlist)).toThrow(SingularMatrixError)
+  })
+})

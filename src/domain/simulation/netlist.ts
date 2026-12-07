@@ -6,7 +6,7 @@ import type { Netlist, NetlistBranch } from "./types"
 export const R_WIRE = 0.001
 
 /** Clave del mapa borne → nodo. */
-function terminalKey(componentId: string, terminalId: TerminalId): string {
+export function terminalKey(componentId: string, terminalId: TerminalId): string {
   return `${componentId}:${terminalId}`
 }
 
