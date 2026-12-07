@@ -1,17 +1,41 @@
+import type { ReactElement } from "react"
 import { getSpec } from "@/domain/catalog"
 import type { ComponentType } from "@/domain/model/types"
+import {
+  AmmeterSymbol,
+  BatterySymbol,
+  JunctionSymbol,
+  LampSymbol,
+  ResistorSymbol,
+  SwitchSymbol,
+  VoltmeterSymbol,
+} from "@/editor/nodes/symbols"
+import type { SymbolProps } from "@/editor/nodes/symbols"
 
 // Orden de la paleta y ganchos del recorrido, tal como salen en el diseño.
 // Los nombres visibles salen de getSpec(type).label; no se copian aquí.
-const PALETTE_ITEMS: readonly { type: ComponentType; tour: `palette-${ComponentType}` }[] = [
-  { type: "battery", tour: "palette-battery" },
-  { type: "resistor", tour: "palette-resistor" },
-  { type: "lamp", tour: "palette-lamp" },
-  { type: "switch", tour: "palette-switch" },
-  { type: "ammeter", tour: "palette-ammeter" },
-  { type: "voltmeter", tour: "palette-voltmeter" },
-  { type: "junction", tour: "palette-junction" },
+const PALETTE_ITEMS: readonly {
+  type: ComponentType
+  tour: `palette-${ComponentType}`
+  glyph: (props: SymbolProps) => ReactElement
+}[] = [
+  { type: "battery", tour: "palette-battery", glyph: BatterySymbol },
+  { type: "resistor", tour: "palette-resistor", glyph: ResistorSymbol },
+  { type: "lamp", tour: "palette-lamp", glyph: LampSymbol },
+  { type: "switch", tour: "palette-switch", glyph: SwitchSymbol },
+  { type: "ammeter", tour: "palette-ammeter", glyph: AmmeterSymbol },
+  { type: "voltmeter", tour: "palette-voltmeter", glyph: VoltmeterSymbol },
+  { type: "junction", tour: "palette-junction", glyph: JunctionSymbol },
 ]
+
+// Miniatura de la paleta: sin rotación, apagada y con el interruptor abierto,
+// que es el estado en el que el símbolo se distingue de un simple trazo.
+const GLYPH_PROPS: SymbolProps = {
+  rotation: 0,
+  closed: false,
+  brightness: 0,
+  overdriven: false,
+}
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
@@ -26,7 +50,7 @@ export function Palette() {
         </p>
       </div>
       <div className="flex gap-2 overflow-x-auto px-2 py-2 md:min-h-0 md:flex-1 md:flex-col md:overflow-x-hidden md:overflow-y-auto">
-        {PALETTE_ITEMS.map(({ type, tour }) => {
+        {PALETTE_ITEMS.map(({ type, tour, glyph: Glyph }) => {
           const { label } = getSpec(type)
           return (
             <button
@@ -36,6 +60,9 @@ export function Palette() {
               data-tour={tour}
               className={`flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 text-left leading-snug hover:bg-[var(--line)] md:w-full ${focusRing}`}
             >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center">
+                <Glyph {...GLYPH_PROPS} />
+              </span>
               <span>{label}</span>
             </button>
           )
