@@ -1,4 +1,4 @@
-import type { ReactElement } from "react"
+import type { DragEvent, ReactElement } from "react"
 import { getSpec } from "@/domain/catalog"
 import type { ComponentType } from "@/domain/model/types"
 import {
@@ -40,7 +40,32 @@ const GLYPH_PROPS: SymbolProps = {
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
 
-export function Palette() {
+/** Tipo de dato del arrastre de la paleta; el lienzo lo lee en el drop. */
+export const PALETTE_DRAG_TYPE = "application/x-circuito-component"
+
+function startPaletteDrag(event: DragEvent<HTMLButtonElement>, type: ComponentType): void {
+  event.dataTransfer.setData(PALETTE_DRAG_TYPE, type)
+  event.dataTransfer.effectAllowed = "copy"
+  const glyph = event.currentTarget.querySelector("[data-drag-ghost]")
+  if (glyph instanceof HTMLElement) {
+    // Diseño 8: el arrastre muestra el símbolo al 80 %, anclado al puntero.
+    const ghost = glyph.cloneNode(true)
+    if (ghost instanceof HTMLElement) {
+      ghost.style.opacity = "0.8"
+      ghost.style.position = "fixed"
+      ghost.style.left = "-9999px"
+      document.body.appendChild(ghost)
+      event.dataTransfer.setDragImage(ghost, glyph.offsetWidth / 2, glyph.offsetHeight / 2)
+      window.setTimeout(() => ghost.remove(), 0)
+    }
+  }
+}
+
+interface PaletteProps {
+  onAdd: (type: ComponentType) => void
+}
+
+export function Palette({ onAdd }: PaletteProps) {
   return (
     <div className="flex w-full flex-col border-b border-[var(--line-strong)] bg-[var(--panel)] md:max-[1100px]:w-[72px] md:shrink-0 md:border-b-0 md:border-r min-[1100px]:w-[220px]">
       <div className="px-2 pt-2">
@@ -58,9 +83,15 @@ export function Palette() {
               type="button"
               title={label}
               data-tour={tour}
+              draggable
+              onClick={() => onAdd(type)}
+              onDragStart={(event) => startPaletteDrag(event, type)}
               className={`flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 text-left leading-snug hover:bg-[var(--line)] md:w-full ${focusRing}`}
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center">
+              <span
+                data-drag-ghost
+                className="flex h-9 w-9 shrink-0 items-center justify-center"
+              >
                 <Glyph {...GLYPH_PROPS} />
               </span>
               <span>{label}</span>
