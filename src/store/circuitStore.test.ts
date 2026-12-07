@@ -1,0 +1,152 @@
+import { beforeEach, describe, expect, it } from "vitest"
+
+import { addComponent, connect, createCircuit } from "../domain/model/circuit"
+import { resetIds } from "../domain/model/ids"
+import type { Circuit } from "../domain/model/types"
+import { useCircuitStore } from "./circuitStore"
+
+const emptyTutorial = { active: false, stepIndex: 0, completed: false, switchToggled: false }
+
+function store() {
+  return useCircuitStore.getState()
+}
+
+beforeEach(() => {
+  resetIds()
+  useCircuitStore.setState({
+    circuit: createCircuit(),
+    selection: null,
+    past: [],
+    future: [],
+    tutorial: { ...emptyTutorial },
+  })
+})
+
+describe("historial", () => {
+  it("agregar y deshacer vuelve al circuito vacío; rehacer lo recupera", () => {
+    store().addComponent({ type: "battery", x: 0, y: 0 })
+    expect(store().circuit.components).toHaveLength(1)
+
+    store().undo()
+    expect(store().circuit.components).toHaveLength(0)
+    expect(store().future).toHaveLength(1)
+
+    store().redo()
+    expect(store().circuit.components).toHaveLength(1)
+  })
+
+  it("una conexión inválida no empuja historial", () => {
+    store().addComponent({ type: "battery", x: 0, y: 0 })
+    expect(store().past).toHaveLength(1)
+
+    store().connect({ componentId: "battery_1", terminalId: "a" }, { componentId: "battery_1", terminalId: "a" })
+    expect(store().circuit.wires).toHaveLength(0)
+    expect(store().past).toHaveLength(1)
+    expect(store().future).toHaveLength(0)
+  })
+
+  it("loadCircuit deja el historial vacío y limpia la selección", () => {
+    store().addComponent({ type: "battery", x: 0, y: 0 })
+    store().addComponent({ type: "resistor", x: 160, y: 0 })
+    store().undo()
+    store().select({ kind: "component", id: "battery_1" })
+    expect(store().past).toHaveLength(1)
+    expect(store().future).toHaveLength(1)
+
+    const loaded = addComponent(createCircuit(), { type: "lamp", x: 32, y: 32 })
+    store().loadCircuit(loaded)
+
+    expect(store().circuit.components).toHaveLength(1)
+    expect(store().past).toHaveLength(0)
+    expect(store().future).toHaveLength(0)
+    expect(store().selection).toBeNull()
+  })
+
+  it("el tope del historial es 50 entradas", () => {
+    for (let i = 0; i < 51; i++) {
+      store().addComponent({ type: "resistor", x: i * 16, y: 0 })
+    }
+    expect(store().past).toHaveLength(50)
+  })
+
+  it("moveComponent es una sola entrada por llamada", () => {
+    store().addComponent({ type: "battery", x: 0, y: 0 })
+    store().moveComponent("battery_1", 176, 32)
+
+    expect(store().past).toHaveLength(2)
+    expect(store().circuit.components[0]?.x).toBe(176)
+
+    store().undo()
+    expect(store().circuit.components[0]?.x).toBe(0)
+  })
+
+  it("las copias del historial son independientes del circuito actual", () => {
+    const before = store().circuit
+    store().addComponent({ type: "battery", x: 0, y: 0 })
+
+    const snapshot = store().past[0]
+    expect(snapshot).toEqual(before)
+    expect(snapshot).not.toBe(before)
+    expect(snapshot).not.toBe(store().circuit)
+  })
+})
+
+describe("clear", () => {
+  it("vacía el historial y limpia la selección", () => {
+    store().addComponent({ type: "battery", x: 0, y: 0 })
+    store().select({ kind: "component", id: "battery_1" })
+
+    store().clear()
+
+    expect(store().circuit).toEqual(createCircuit())
+    expect(store().past).toHaveLength(0)
+    expect(store().future).toHaveLength(0)
+    expect(store().selection).toBeNull()
+  })
+})
+
+describe("toggleSwitch", () => {
+  it("marca switchToggled si el tutorial está activo", () => {
+    store().setTutorial({ active: true })
+    store().addComponent({ type: "switch", x: 0, y: 0 })
+
+    store().toggleSwitch("switch_1")
+
+    expect(store().circuit.components[0]?.props).toEqual({ closed: false })
+    expect(store().tutorial.switchToggled).toBe(true)
+  })
+
+  it("no marca switchToggled con el tutorial inactivo", () => {
+    store().addComponent({ type: "switch", x: 0, y: 0 })
+
+    store().toggleSwitch("switch_1")
+
+    expect(store().tutorial.switchToggled).toBe(false)
+  })
+})
+
+describe("flujo de comandos", () => {
+  it("una conexión válida queda en el circuito y se puede deshacer", () => {
+    store().addComponent({ type: "battery", x: 0, y: 0 })
+    store().addComponent({ type: "resistor", x: 160, y: 0 })
+    store().connect({ componentId: "battery_1", terminalId: "b" }, { componentId: "resistor_2", terminalId: "a" })
+
+    expect(store().circuit.wires).toHaveLength(1)
+
+    store().undo()
+    expect(store().circuit.wires).toHaveLength(0)
+  })
+
+  it("removeSelected borra el cable seleccionado", () => {
+    let circuit: Circuit = addComponent(createCircuit(), { type: "battery", x: 0, y: 0 })
+    circuit = addComponent(circuit, { type: "resistor", x: 160, y: 0 })
+    circuit = connect(circuit, { componentId: "battery_1", terminalId: "b" }, { componentId: "resistor_2", terminalId: "a" })
+    store().loadCircuit(circuit)
+
+    store().select({ kind: "wire", id: "wire_3" })
+    store().removeSelected()
+
+    expect(store().circuit.wires).toHaveLength(0)
+    expect(store().selection).toBeNull()
+  })
+})
