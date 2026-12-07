@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import type { ReactElement } from "react"
 import { Handle, Position } from "@xyflow/react"
 import type { NodeProps } from "@xyflow/react"
@@ -6,6 +7,7 @@ import { formatValue } from "@/domain/analysis/format"
 import { specOf } from "@/domain/catalog"
 import { terminalPosition } from "@/domain/model/geometry"
 import type { CircuitComponent, ComponentType, TerminalId } from "@/domain/model/types"
+import { SYMBOL_STROKE, TERMINAL_R } from "@/editor/constants"
 import type { ComponentFlowNode } from "@/editor/toFlow"
 import {
   AmmeterSymbol,
@@ -33,6 +35,18 @@ const TERMINAL_HIT = 32
 
 /** En la unión los bornes quedan a 16 px del centro: un área de 32 px se solaparía. */
 const JUNCTION_HIT = 20
+
+/** Disco del borne relleno: tapa el círculo de 7 px con su trazo (diseño 6). */
+const TERMINAL_DISK = TERMINAL_R * 2 + SYMBOL_STROKE
+
+/** Cables que rellenan un borne (diseño 6). */
+const TERMINAL_DISK_WIRES = 2
+
+/** Disco del punto de unión con tres o más cables (diseño 6). */
+const JUNCTION_DISK = 10
+
+/** Cables que agrandan el disco del punto de unión (diseño 6). */
+const JUNCTION_DISK_WIRES = 3
 
 /** Etiqueta bajo el símbolo (diseño 6). La unión y la lámpara no llevan. */
 function captionOf(component: CircuitComponent): string | null {
@@ -94,27 +108,55 @@ export function ComponentNode({ data, selected }: NodeProps<ComponentFlowNode>):
           {caption}
         </span>
       )}
+      {component.type === "junction" && data.wireCount >= JUNCTION_DISK_WIRES && (
+        // Con tres o más cables el disco del punto de unión se rellena y crece (diseño 6).
+        <span
+          className="pointer-events-none absolute rounded-full bg-[var(--ink)]"
+          style={{
+            left: width / 2,
+            top: height / 2,
+            width: JUNCTION_DISK,
+            height: JUNCTION_DISK,
+            transform: "translate(-50%, -50%)",
+          }}
+        />
+      )}
       {spec.terminals.map((terminalId) => {
         const point = handlePoint(component, terminalId)
         const size = component.type === "junction" ? JUNCTION_HIT : TERMINAL_HIT
+        const filled = (data.wiresPerTerminal[terminalId] ?? 0) >= TERMINAL_DISK_WIRES
         return (
-          <Handle
-            key={terminalId}
-            type="source"
-            position={anchor(point.x - width / 2, point.y - height / 2)}
-            id={terminalId}
-            style={{
-              left: point.x,
-              top: point.y,
-              width: size,
-              height: size,
-              minWidth: size,
-              minHeight: size,
-              transform: "translate(-50%, -50%)",
-              background: "transparent",
-              border: "none",
-            }}
-          />
+          <Fragment key={terminalId}>
+            {filled && (
+              // Con dos o más cables el borne se rellena de tinta (diseño 6).
+              <span
+                className="pointer-events-none absolute rounded-full bg-[var(--ink)]"
+                style={{
+                  left: point.x,
+                  top: point.y,
+                  width: TERMINAL_DISK,
+                  height: TERMINAL_DISK,
+                  transform: "translate(-50%, -50%)",
+                }}
+              />
+            )}
+            <Handle
+              type="source"
+              position={anchor(point.x - width / 2, point.y - height / 2)}
+              id={terminalId}
+              style={{
+                left: point.x,
+                top: point.y,
+                width: size,
+                height: size,
+                minWidth: size,
+                minHeight: size,
+                transform: "translate(-50%, -50%)",
+                background: "transparent",
+                border: "none",
+              }}
+            />
+          </Fragment>
         )
       })}
     </div>
