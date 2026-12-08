@@ -82,6 +82,7 @@ export function Palette({ onAdd }: PaletteProps) {
               key={type}
               type="button"
               title={label}
+              aria-label={label}
               data-tour={tour}
               draggable
               onClick={() => onAdd(type)}
@@ -94,7 +95,9 @@ export function Palette({ onAdd }: PaletteProps) {
               >
                 <Glyph {...GLYPH_PROPS} />
               </span>
-              <span>{label}</span>
+              {/* Diseño 4: en el riel de 72 px se ve solo el símbolo; el nombre
+                  queda en `title` y como nombre accesible del botón. */}
+              <span className="md:max-[1100px]:hidden">{label}</span>
             </button>
           )
         })}
