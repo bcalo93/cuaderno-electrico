@@ -47,7 +47,7 @@ export function simulate(circuit: Circuit): SimulationResult {
     }
     // Sin solución única: circuito abierto si ninguna pila tiene camino, o ok
     // con corrientes en cero si el único problema son nodos flotantes.
-    const anyLoopClosed = batteries.some((battery) => hasConductivePath(netlist, battery.id))
-    return interpret(circuit, netlist, anyLoopClosed ? "ok" : "open", zeroSolution(netlist), true)
+    const hasClosedLoop = batteries.some((battery) => hasConductivePath(netlist, battery.id))
+    return interpret(circuit, netlist, hasClosedLoop ? "ok" : "open", zeroSolution(netlist), true)
   }
 }

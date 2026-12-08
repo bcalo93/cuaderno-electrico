@@ -16,7 +16,7 @@ const quietButton = `min-h-11 rounded-lg px-2 font-semibold text-[var(--ink-soft
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-/** Confirmación del diseño 15, en el mismo diálogo y nunca en `window.confirm`. */
+/** Confirmación del diseño 15, en el mismo diálogo y nunca con un diálogo nativo. */
 const CONFIRM_TEXT = "Esto reemplaza lo que está en el cuaderno."
 
 interface ExamplesDialogProps {

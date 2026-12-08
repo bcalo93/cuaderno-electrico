@@ -45,10 +45,7 @@ const RING_CSS = `
 `
 
 interface TutorialCardProps {
-  /**
-   * Abrir el diálogo de ejemplos desde el paso de cierre. T16 conecta este
-   * callback con el diálogo; hasta entonces el botón solo cierra la tarjeta.
-   */
+  /** Abrir el diálogo de ejemplos desde el paso de cierre (diseño 14). */
   onShowExamples?: () => void
 }
 

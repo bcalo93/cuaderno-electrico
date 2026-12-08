@@ -58,7 +58,7 @@ function rotate(rotation: Rotation, cx: number, cy: number): string {
 
 export function BatterySymbol({ rotation }: SymbolProps): ReactElement {
   return (
-    <svg viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
+    <svg aria-hidden="true" viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
       <g transform={rotate(rotation, SYMBOL_CX, SYMBOL_CY)}>
         <line x1={TERMINAL_INSET} y1={SYMBOL_CY} x2={44} y2={SYMBOL_CY} {...ink} />
         {/* Placa corta, la negativa. */}
@@ -113,7 +113,7 @@ export function BatterySymbol({ rotation }: SymbolProps): ReactElement {
 
 export function ResistorSymbol({ rotation }: SymbolProps): ReactElement {
   return (
-    <svg viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
+    <svg aria-hidden="true" viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
       <g transform={rotate(rotation, SYMBOL_CX, SYMBOL_CY)}>
         <line
           x1={TERMINAL_INSET}
@@ -152,7 +152,7 @@ export function LampSymbol({
 }: SymbolProps): ReactElement {
   const haloId = useId()
   return (
-    <svg viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
+    <svg aria-hidden="true" viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
       {/* Halo detrás del símbolo; sin brillo no se dibuja. */}
       {brightness > 0 && (
         <>
@@ -223,7 +223,7 @@ const PIVOT_R = 2.5
 
 export function SwitchSymbol({ rotation, closed }: SymbolProps): ReactElement {
   return (
-    <svg viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
+    <svg aria-hidden="true" viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
       <g transform={rotate(rotation, SYMBOL_CX, SYMBOL_CY)}>
         <line x1={TERMINAL_INSET} y1={SYMBOL_CY} x2={46} y2={SYMBOL_CY} {...ink} />
         {/* Punto de apoyo de la palanca. */}
@@ -263,7 +263,7 @@ const METER_R = 16
 
 function meterSymbol(rotation: Rotation, letter: string): ReactElement {
   return (
-    <svg viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
+    <svg aria-hidden="true" viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
       <g transform={rotate(rotation, SYMBOL_CX, SYMBOL_CY)}>
         <line
           x1={TERMINAL_INSET}
@@ -313,7 +313,7 @@ export function JunctionSymbol({ rotation }: SymbolProps): ReactElement {
   // El punto de unión ignora brillo, sobretensión y palanca. Su caja es
   // simétrica, así que rotar no cambia el dibujo, pero respeta el contrato.
   return (
-    <svg viewBox={JUNCTION_VIEWBOX} width="100%" height="100%" overflow="visible">
+    <svg aria-hidden="true" viewBox={JUNCTION_VIEWBOX} width="100%" height="100%" overflow="visible">
       <g transform={rotate(rotation, JUNCTION_C, JUNCTION_C)}>
         <circle
           cx={JUNCTION_C}

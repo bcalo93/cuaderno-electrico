@@ -102,8 +102,8 @@ export function ComponentNode({ data, selected }: NodeProps<ComponentFlowNode>):
   const { width, height } = spec.size
   const Glyph = SYMBOLS[component.type]
   const toggleSwitch = useCircuitStore((state) => state.toggleSwitch)
-  // Una sola estrategia de datos: el nodo lee la simulación (T13). De ahí salen
-  // el brillo y la sobretensión de la lámpara y las lecturas de los medidores.
+  // Una sola estrategia de datos: el nodo lee la simulación. De ahí salen el
+  // brillo y la sobretensión de la lámpara y las lecturas de los medidores.
   const { result } = useSimulation()
   const lamp = result.lamps[component.id] ?? { brightness: 0, overdriven: false }
   const symbolProps: SymbolProps = {

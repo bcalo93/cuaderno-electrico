@@ -24,41 +24,9 @@
   --font-ui: "Nunito", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  /* Cuadrícula del lienzo: líneas cada 16 px en --line y cada 80 px en
-     --line-strong. El fondo se dibuja en .notebook-grid. */
-  --grid-minor: 16px;
-  --grid-major: 80px;
-
   color: var(--ink);
   background-color: var(--paper);
   font-family: var(--font-ui);
   font-size: 16px;
   line-height: 1.45;
-}
-
-/* Papel cuadriculado del área de trabajo: sin puntos, líneas cada 16 px y
-   cada 80 px, a opacidad completa con los colores suaves del diseño. */
-.notebook-grid {
-  background-color: var(--sheet);
-  background-image:
-    repeating-linear-gradient(
-      to right,
-      var(--line-strong) 0 1px,
-      transparent 1px var(--grid-major)
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      var(--line-strong) 0 1px,
-      transparent 1px var(--grid-major)
-    ),
-    repeating-linear-gradient(
-      to right,
-      var(--line) 0 1px,
-      transparent 1px var(--grid-minor)
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      var(--line) 0 1px,
-      transparent 1px var(--grid-minor)
-    );
 }

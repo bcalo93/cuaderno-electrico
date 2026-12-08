@@ -2,6 +2,20 @@
 
 Simulador web de circuitos de corriente continua para estudiantes de secundaria. Se arman esquemas con drag and drop (pila, lámpara, resistencia, interruptor, medidores) y se ve la corriente, el brillo y si el circuito está en serie o en paralelo.
 
+## Uso
+
+El gestor de paquetes es **pnpm**. No se usa npm, yarn ni bun: ni para instalar, ni para correr scripts, ni para tocar el lockfile.
+
+```sh
+pnpm install      # instalar dependencias (Node.js 22 o más)
+pnpm run dev      # servidor de desarrollo en http://localhost:5173
+pnpm test         # tests con Vitest
+pnpm run lint     # ESLint sobre src/ y la configuración
+pnpm run build    # build estático en dist/ (tsc -b && vite build)
+```
+
+Para arrancar: instala, corre `pnpm run dev` y abre la URL que imprime Vite. Las decisiones de stack, modelo y motor están en [docs/arquitectura.md](docs/arquitectura.md) (sección 15, ADRs); lo que se ve en pantalla está en [docs/diseno.md](docs/diseno.md).
+
 ## Documentos
 
 | Documento | Para qué |
@@ -11,6 +25,16 @@ Simulador web de circuitos de corriente continua para estudiantes de secundaria.
 | [docs/plan-implementacion.md](docs/plan-implementacion.md) | Tareas atómicas (T01–T18) para subagentes, una por vez |
 
 Empieza por la arquitectura. No implementes fuera del plan.
+
+## Fuera de alcance
+
+Para el próximo agente: esto no entra, ni como «mientras estamos» (arquitectura 2).
+
+- Corriente alterna, capacitores, bobinas, diodos, transistores y circuitos integrados.
+- Motor SPICE, netlists de fabricante, análisis transitorio o frecuencial.
+- Protoboard fotográfica: el modelo mental es el esquema, no el laboratorio físico.
+- Cuentas, clases, backend, base de datos, sincronización en la nube, colaboración en tiempo real, exportación a PDF o modo docente con monitoreo de alumnos.
+- Aplicación de escritorio o móvil nativa: el objetivo de despliegue es un build estático (`vite build`).
 
 ## Stack
 

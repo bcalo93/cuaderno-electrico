@@ -128,7 +128,7 @@ export function NumberFieldRow({ field, value, onCommit }: NumberFieldRowProps) 
         type="range"
         aria-label={field.label}
         onChange={handleSlider}
-        className="mt-2 w-full accent-[var(--accent)]"
+        className={`mt-2 w-full accent-[var(--accent)] ${focusRing}`}
         {...sliderProps}
       />
       <div className="mt-2 flex items-center gap-2">

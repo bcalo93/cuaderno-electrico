@@ -16,8 +16,6 @@ export interface ComponentNodeData extends Record<string, unknown> {
 export type ComponentFlowNode = Node<ComponentNodeData, "component">
 
 export interface WireEdgeData extends Record<string, unknown> {
-  /** Corriente que recorre el cable. La pone la simulación en T13; hoy es 0. */
-  current: number
   /** Desplazamiento del trazo para separar dos cables del mismo par (diseño 7). */
   offset: Point
 }
@@ -88,7 +86,7 @@ function toEdge(
     sourceHandle: wire.source.terminalId,
     target: wire.target.componentId,
     targetHandle: wire.target.terminalId,
-    data: { current: 0, offset: offset ?? { x: 0, y: 0 } },
+    data: { offset: offset ?? { x: 0, y: 0 } },
     selected: selection !== null && selection.kind === "wire" && selection.id === wire.id,
   }
 }

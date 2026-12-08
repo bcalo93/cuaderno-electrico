@@ -25,7 +25,7 @@ const OPEN_MESSAGE =
  * ¿Se muestra el banner de circuito abierto con este tutorial y este estado de
  * simulación? (diseño 11). Aplica solo cuando el mensaje del resultado es el de
  * circuito abierto: si el mensaje es una advertencia de medidor, esa manda y se
- * muestra siempre. T15 reutiliza esta función tal cual.
+ * muestra siempre.
  */
 export function shouldShowOpenBanner(
   tutorial: TutorialState | null,
