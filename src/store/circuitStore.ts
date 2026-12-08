@@ -13,6 +13,7 @@ import {
 } from "../domain/model/circuit"
 import type { AddComponentInput, ComponentPatch } from "../domain/model/circuit"
 import type { Circuit, Wire } from "../domain/model/types"
+import { defaultStorage, initialStateFrom } from "./persistence"
 
 export type Selection = { kind: "component" | "wire"; id: string }
 
@@ -30,6 +31,8 @@ export interface CircuitStore {
   past: Circuit[]
   future: Circuit[]
   tutorial: TutorialState
+  /** Hay ediciones desde la última carga: el guardado automático solo escribe con dirty. */
+  dirty: boolean
   addComponent: (input: AddComponentInput) => void
   moveComponent: (id: string, x: number, y: number) => void
   rotateComponent: (id: string) => void
@@ -61,6 +64,7 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
       circuit: next,
       past: [...state.past, structuredClone(current)].slice(-HISTORY_LIMIT),
       future: [],
+      dirty: true,
     }))
   }
 
@@ -68,13 +72,17 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
     return [...past, structuredClone(snapshot)].slice(-HISTORY_LIMIT)
   }
 
+  // Hidratación única al crear el store: seedIds después de leer el guardado y
+  // sin marcar dirty (arquitectura 14).
+  const initial = initialStateFrom(defaultStorage())
+
   return {
-    circuit: createCircuit(),
+    circuit: initial.circuit,
     selection: null,
     past: [],
     future: [],
-    // T16: al hidratar, el tutorial solo arranca solo si no hay guardado.
-    tutorial: { active: true, stepIndex: 0, completed: false, switchToggled: false },
+    tutorial: initial.tutorial,
+    dirty: initial.dirty,
 
     addComponent: (input) => commit((circuit) => addComponentCommand(circuit, input)),
 
@@ -120,6 +128,7 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
         circuit: structuredClone(previous),
         past: past.slice(0, -1),
         future: pushPast(future, circuit),
+        dirty: true,
       })
     },
 
@@ -133,19 +142,22 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
         circuit: structuredClone(next),
         future: future.slice(0, -1),
         past: pushPast(past, circuit),
+        dirty: true,
       })
     },
 
     clear: () => {
-      set({ circuit: createCircuit(), selection: null, past: [], future: [] })
+      set({ circuit: createCircuit(), selection: null, past: [], future: [], dirty: true })
     },
 
     loadCircuit: (circuit) => {
-      set({ circuit: structuredClone(circuit), selection: null, past: [], future: [] })
+      // Un ejemplo recién cargado no se guarda hasta la próxima edición.
+      set({ circuit: structuredClone(circuit), selection: null, past: [], future: [], dirty: false })
     },
 
     select: (selection) => set({ selection }),
 
-    setTutorial: (patch) => set((state) => ({ tutorial: { ...state.tutorial, ...patch } })),
+    setTutorial: (patch) =>
+      set((state) => ({ tutorial: { ...state.tutorial, ...patch }, dirty: true })),
   }
 })

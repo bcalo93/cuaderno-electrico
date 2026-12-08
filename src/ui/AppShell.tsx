@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ReactFlowProvider } from "@xyflow/react"
 
 import { CircuitCanvas } from "@/editor/CircuitCanvas"
@@ -7,8 +7,10 @@ import { Inspector } from "@/editor/inspector/Inspector"
 import { Palette } from "@/editor/palette/Palette"
 import { Toolbar } from "@/editor/toolbar/Toolbar"
 import { useCircuitStore } from "@/store/circuitStore"
+import { defaultStorage, installPersistence } from "@/store/persistence"
 import { TutorialCard } from "@/tutorial/TutorialCard"
 import { EmptyState } from "@/ui/EmptyState"
+import { ExamplesDialog } from "@/ui/ExamplesDialog"
 import { ExplanationPanel } from "@/ui/ExplanationPanel"
 import { StatusBanner } from "@/ui/StatusBanner"
 
@@ -26,9 +28,14 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 export function AppShell() {
   const canvasRef = useRef<CircuitCanvasHandle>(null)
+  const [examplesOpen, setExamplesOpen] = useState(false)
   const selection = useCircuitStore((state) => state.selection)
   const tutorial = useCircuitStore((state) => state.tutorial)
   const setTutorial = useCircuitStore((state) => state.setTutorial)
+
+  // Guardado automático (arquitectura 14): 300 ms después del último cambio y
+  // solo con ediciones desde la última carga.
+  useEffect(() => installPersistence(useCircuitStore, defaultStorage()), [])
 
   // Atajos del diseño 10. Con el foco en un input no se intercepta nada: el
   // texto se edita con sus propios atajos. React Flow no borra (deleteKeyCode
@@ -90,7 +97,7 @@ export function AppShell() {
           <button type="button" onClick={handleTutorial} className={topBarButton}>
             {tutorial.completed ? "Ver tutorial" : "Tutorial"}
           </button>
-          <button type="button" className={topBarButton}>
+          <button type="button" onClick={() => setExamplesOpen(true)} className={topBarButton}>
             Ejemplos
           </button>
         </nav>
@@ -108,8 +115,7 @@ export function AppShell() {
             <div className="relative min-h-[280px] flex-1" data-tour="canvas">
               <CircuitCanvas ref={canvasRef} />
               <EmptyState />
-              {/* T16 conecta onShowExamples con el diálogo de ejemplos. */}
-              <TutorialCard />
+              <TutorialCard onShowExamples={() => setExamplesOpen(true)} />
             </div>
             <Toolbar />
           </ReactFlowProvider>
@@ -141,6 +147,8 @@ export function AppShell() {
           )}
         </aside>
       </div>
+
+      <ExamplesDialog open={examplesOpen} onClose={() => setExamplesOpen(false)} />
     </div>
   )
 }
