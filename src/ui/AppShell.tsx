@@ -8,6 +8,7 @@ import { Palette } from "@/editor/palette/Palette"
 import { Toolbar } from "@/editor/toolbar/Toolbar"
 import { useCircuitStore } from "@/store/circuitStore"
 import { EmptyState } from "@/ui/EmptyState"
+import { StatusBanner } from "@/ui/StatusBanner"
 
 const topBarButton =
   "rounded-lg border border-[var(--line)] px-3 py-1.5 font-semibold hover:bg-[var(--line)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
@@ -84,8 +85,8 @@ export function AppShell() {
         <Palette onAdd={(type) => canvasRef.current?.addAtViewCenter(type)} />
 
         <section className="flex min-h-0 flex-1 flex-col">
-          {/* Región del banner, sobre el área de trabajo y vacía por ahora. */}
-          <div className="shrink-0" />
+          {/* Banner de estado sobre el área de trabajo (diseño 11). */}
+          <StatusBanner />
           {/* El provider envuelve lienzo y barra: los controles de zoom de la
               barra usan useReactFlow y useViewport (diseño 10). */}
           <ReactFlowProvider>

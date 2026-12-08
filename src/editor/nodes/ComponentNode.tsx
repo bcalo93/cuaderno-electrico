@@ -7,6 +7,7 @@ import { formatValue } from "@/domain/analysis/format"
 import { specOf } from "@/domain/catalog"
 import { terminalPosition } from "@/domain/model/geometry"
 import type { CircuitComponent, ComponentType, TerminalId } from "@/domain/model/types"
+import type { SimulationResult } from "@/domain/simulation/simulate"
 import { SYMBOL_STROKE, TERMINAL_R } from "@/editor/constants"
 import type { ComponentFlowNode } from "@/editor/toFlow"
 import {
@@ -19,6 +20,8 @@ import {
   VoltmeterSymbol,
 } from "@/editor/nodes/symbols"
 import type { SymbolProps } from "@/editor/nodes/symbols"
+import { useCircuitStore } from "@/store/circuitStore"
+import { useSimulation } from "@/store/useSimulation"
 
 const SYMBOLS: Record<ComponentType, (props: SymbolProps) => ReactElement> = {
   battery: BatterySymbol,
@@ -48,8 +51,14 @@ const JUNCTION_DISK = 10
 /** Cables que agrandan el disco del punto de unión (diseño 6). */
 const JUNCTION_DISK_WIRES = 3
 
+/** Área de la palanca del interruptor: botón de 44 px (diseño 6 y 16). */
+const LEVER_SIZE = 44
+
+/** Centro del área de la palanca sobre el símbolo: cubre apoyo y brazo. */
+const LEVER_CENTER = { x: 62, y: 30 }
+
 /** Etiqueta bajo el símbolo (diseño 6). La unión y la lámpara no llevan. */
-function captionOf(component: CircuitComponent): string | null {
+function captionOf(component: CircuitComponent, result: SimulationResult): string | null {
   switch (component.type) {
     case "battery":
       return formatValue(component.props.voltage, "V")
@@ -58,9 +67,14 @@ function captionOf(component: CircuitComponent): string | null {
     case "switch":
       return component.props.closed ? "cerrado" : "abierto"
     case "ammeter":
-    case "voltmeter":
-      // La lectura la pone la simulación en T13; por ahora no lee nada.
-      return formatValue(null, "")
+    case "voltmeter": {
+      // La lectura de la simulación, o «—» si no la hay (diseño 6). El solver
+      // devuelve -0 cuando no circula corriente; en la pantalla es un 0 común,
+      // igual que en el inspector.
+      const reading = result.meters[component.id]?.value ?? null
+      const value = reading === 0 ? 0 : reading
+      return formatValue(value, component.type === "ammeter" ? "A" : "V")
+    }
     case "lamp":
     case "junction":
       return null
@@ -87,14 +101,18 @@ export function ComponentNode({ data, selected }: NodeProps<ComponentFlowNode>):
   const spec = specOf(component)
   const { width, height } = spec.size
   const Glyph = SYMBOLS[component.type]
-  // El brillo, la sobretensión y las lecturas los aporta la simulación (T13).
+  const toggleSwitch = useCircuitStore((state) => state.toggleSwitch)
+  // Una sola estrategia de datos: el nodo lee la simulación (T13). De ahí salen
+  // el brillo y la sobretensión de la lámpara y las lecturas de los medidores.
+  const { result } = useSimulation()
+  const lamp = result.lamps[component.id] ?? { brightness: 0, overdriven: false }
   const symbolProps: SymbolProps = {
     rotation: component.rotation,
     closed: component.type === "switch" ? component.props.closed : false,
-    brightness: 0,
-    overdriven: false,
+    brightness: lamp.brightness,
+    overdriven: lamp.overdriven,
   }
-  const caption = captionOf(component)
+  const caption = captionOf(component, result)
   return (
     <div
       className={`relative ${
@@ -103,6 +121,31 @@ export function ComponentNode({ data, selected }: NodeProps<ComponentFlowNode>):
       style={{ width, height }}
     >
       <Glyph {...symbolProps} />
+      {component.type === "switch" && (
+        // Clic en la palanca: alterna el interruptor sin arrastrar ni
+        // seleccionar (diseño 6). `nodrag` es el mecanismo de React Flow.
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ transform: `rotate(${symbolProps.rotation}deg)` }}
+        >
+          <button
+            type="button"
+            aria-label="Interruptor"
+            aria-pressed={symbolProps.closed}
+            className="nodrag pointer-events-auto absolute cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            style={{
+              left: LEVER_CENTER.x - LEVER_SIZE / 2,
+              top: LEVER_CENTER.y - LEVER_SIZE / 2,
+              width: LEVER_SIZE,
+              height: LEVER_SIZE,
+            }}
+            onClick={(event) => {
+              event.stopPropagation()
+              toggleSwitch(component.id)
+            }}
+          />
+        </div>
+      )}
       {caption !== null && (
         <span className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-xs font-semibold text-[var(--ink-soft)]">
           {caption}
