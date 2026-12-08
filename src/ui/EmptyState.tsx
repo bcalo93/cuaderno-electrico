@@ -60,5 +60,10 @@ export function EmptyState(): ReactElement | null {
 }
 
 function handleStartTutorial(): void {
-  // T15 conecta este botón con el tutorial.
+  useCircuitStore.getState().setTutorial({
+    active: true,
+    stepIndex: 0,
+    completed: false,
+    switchToggled: false,
+  })
 }

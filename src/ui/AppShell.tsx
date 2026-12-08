@@ -7,6 +7,7 @@ import { Inspector } from "@/editor/inspector/Inspector"
 import { Palette } from "@/editor/palette/Palette"
 import { Toolbar } from "@/editor/toolbar/Toolbar"
 import { useCircuitStore } from "@/store/circuitStore"
+import { TutorialCard } from "@/tutorial/TutorialCard"
 import { EmptyState } from "@/ui/EmptyState"
 import { ExplanationPanel } from "@/ui/ExplanationPanel"
 import { StatusBanner } from "@/ui/StatusBanner"
@@ -26,6 +27,8 @@ function isTypingTarget(target: EventTarget | null): boolean {
 export function AppShell() {
   const canvasRef = useRef<CircuitCanvasHandle>(null)
   const selection = useCircuitStore((state) => state.selection)
+  const tutorial = useCircuitStore((state) => state.tutorial)
+  const setTutorial = useCircuitStore((state) => state.setTutorial)
 
   // Atajos del diseño 10. Con el foco en un input no se intercepta nada: el
   // texto se edita con sus propios atajos. React Flow no borra (deleteKeyCode
@@ -69,13 +72,23 @@ export function AppShell() {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [])
 
+  // Diseño 14: «Tutorial» retoma el paso guardado; «Ver tutorial» reinicia desde
+  // el paso 1 sobre el circuito actual, sin borrarlo.
+  function handleTutorial(): void {
+    if (tutorial.completed) {
+      setTutorial({ active: true, stepIndex: 0, completed: false, switchToggled: false })
+    } else {
+      setTutorial({ active: true })
+    }
+  }
+
   return (
     <div className="flex h-screen flex-col bg-[var(--paper)] text-[var(--ink)]">
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--line-strong)] px-5">
         <h1 className="text-lg font-bold">Circuito eléctrico</h1>
         <nav className="flex items-center gap-2">
-          <button type="button" className={topBarButton}>
-            Tutorial
+          <button type="button" onClick={handleTutorial} className={topBarButton}>
+            {tutorial.completed ? "Ver tutorial" : "Tutorial"}
           </button>
           <button type="button" className={topBarButton}>
             Ejemplos
@@ -92,9 +105,11 @@ export function AppShell() {
           {/* El provider envuelve lienzo y barra: los controles de zoom de la
               barra usan useReactFlow y useViewport (diseño 10). */}
           <ReactFlowProvider>
-            <div className="relative min-h-[280px] flex-1">
+            <div className="relative min-h-[280px] flex-1" data-tour="canvas">
               <CircuitCanvas ref={canvasRef} />
               <EmptyState />
+              {/* T16 conecta onShowExamples con el diálogo de ejemplos. */}
+              <TutorialCard />
             </div>
             <Toolbar />
           </ReactFlowProvider>

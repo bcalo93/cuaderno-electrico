@@ -73,7 +73,8 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
     selection: null,
     past: [],
     future: [],
-    tutorial: { active: false, stepIndex: 0, completed: false, switchToggled: false },
+    // T16: al hidratar, el tutorial solo arranca solo si no hay guardado.
+    tutorial: { active: true, stepIndex: 0, completed: false, switchToggled: false },
 
     addComponent: (input) => commit((circuit) => addComponentCommand(circuit, input)),
 
