@@ -8,6 +8,7 @@ import { Palette } from "@/editor/palette/Palette"
 import { Toolbar } from "@/editor/toolbar/Toolbar"
 import { useCircuitStore } from "@/store/circuitStore"
 import { EmptyState } from "@/ui/EmptyState"
+import { ExplanationPanel } from "@/ui/ExplanationPanel"
 import { StatusBanner } from "@/ui/StatusBanner"
 
 const topBarButton =
@@ -24,6 +25,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 export function AppShell() {
   const canvasRef = useRef<CircuitCanvasHandle>(null)
+  const selection = useCircuitStore((state) => state.selection)
 
   // Atajos del diseño 10. Con el foco en un input no se intercepta nada: el
   // texto se edita con sus propios atajos. React Flow no borra (deleteKeyCode
@@ -98,8 +100,30 @@ export function AppShell() {
           </ReactFlowProvider>
         </section>
 
-        <aside className="hidden w-[300px] shrink-0 border-l border-[var(--line-strong)] bg-[var(--panel)] p-4 min-[1100px]:block">
-          <Inspector />
+        {/* Columna derecha (diseño 9 y 13): sin selección, el inspector cede el
+            espacio y el panel «Qué está pasando» queda arriba, con la línea del
+            inspector debajo. Con selección, inspector arriba y panel debajo.
+            Cada mitad tiene su propio scroll si el contenido no entra. */}
+        <aside className="hidden w-[300px] shrink-0 flex-col border-l border-[var(--line-strong)] bg-[var(--panel)] p-4 min-[1100px]:flex">
+          {selection === null ? (
+            <>
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <ExplanationPanel />
+              </div>
+              <div className="mt-4">
+                <Inspector />
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <Inspector />
+              </div>
+              <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
+                <ExplanationPanel />
+              </div>
+            </>
+          )}
         </aside>
       </div>
     </div>
