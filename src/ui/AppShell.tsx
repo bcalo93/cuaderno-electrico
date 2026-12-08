@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react"
+import { ReactFlowProvider } from "@xyflow/react"
 
 import { CircuitCanvas } from "@/editor/CircuitCanvas"
 import type { CircuitCanvasHandle } from "@/editor/CircuitCanvas"
@@ -23,17 +24,43 @@ function isTypingTarget(target: EventTarget | null): boolean {
 export function AppShell() {
   const canvasRef = useRef<CircuitCanvasHandle>(null)
 
-  // React Flow no borra (deleteKeyCode desactivado): Delete y Backspace pasan
-  // por removeSelected, la única puerta de borrado.
+  // Atajos del diseño 10. Con el foco en un input no se intercepta nada: el
+  // texto se edita con sus propios atajos. React Flow no borra (deleteKeyCode
+  // desactivado): Delete y Backspace pasan por removeSelected, la única puerta
+  // de borrado.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent): void {
-      if (event.key !== "Delete" && event.key !== "Backspace") {
-        return
-      }
       if (isTypingTarget(event.target)) {
         return
       }
-      useCircuitStore.getState().removeSelected()
+      const store = useCircuitStore.getState()
+      const mod = event.ctrlKey || event.metaKey
+      const key = event.key.toLowerCase()
+
+      if (event.key === "Delete" || event.key === "Backspace") {
+        event.preventDefault()
+        store.removeSelected()
+        return
+      }
+      if (mod && key === "z") {
+        event.preventDefault()
+        if (event.shiftKey) {
+          store.redo()
+        } else {
+          store.undo()
+        }
+        return
+      }
+      if (mod && key === "y") {
+        event.preventDefault()
+        store.redo()
+        return
+      }
+      // R rota la selección; Ctrl+R sigue recargando la página.
+      if (!mod && !event.altKey && key === "r" && store.selection?.kind === "component") {
+        event.preventDefault()
+        store.rotateComponent(store.selection.id)
+      }
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
@@ -59,11 +86,15 @@ export function AppShell() {
         <section className="flex min-h-0 flex-1 flex-col">
           {/* Región del banner, sobre el área de trabajo y vacía por ahora. */}
           <div className="shrink-0" />
-          <div className="relative min-h-[280px] flex-1">
-            <CircuitCanvas ref={canvasRef} />
-            <EmptyState />
-          </div>
-          <Toolbar />
+          {/* El provider envuelve lienzo y barra: los controles de zoom de la
+              barra usan useReactFlow y useViewport (diseño 10). */}
+          <ReactFlowProvider>
+            <div className="relative min-h-[280px] flex-1">
+              <CircuitCanvas ref={canvasRef} />
+              <EmptyState />
+            </div>
+            <Toolbar />
+          </ReactFlowProvider>
         </section>
 
         <aside className="hidden w-[300px] shrink-0 border-l border-[var(--line-strong)] bg-[var(--panel)] p-4 min-[1100px]:block">

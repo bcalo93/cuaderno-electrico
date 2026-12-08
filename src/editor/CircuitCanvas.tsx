@@ -8,7 +8,6 @@ import {
   EdgeChangeset,
   NodeChangeset,
   ReactFlow,
-  ReactFlowProvider,
   useReactFlow,
 } from "@xyflow/react"
 import type {
@@ -42,12 +41,10 @@ interface CircuitCanvasProps {
   ref?: Ref<CircuitCanvasHandle>
 }
 
+// El ReactFlowProvider vive en AppShell, sobre el lienzo y la barra, para que
+// los controles de zoom de la barra alcancen la misma instancia (diseño 10).
 export function CircuitCanvas({ ref }: CircuitCanvasProps) {
-  return (
-    <ReactFlowProvider>
-      <CanvasSurface ref={ref} />
-    </ReactFlowProvider>
-  )
+  return <CanvasSurface ref={ref} />
 }
 
 function isComponentType(value: string): value is ComponentType {
