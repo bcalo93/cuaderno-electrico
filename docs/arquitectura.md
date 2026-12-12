@@ -577,7 +577,7 @@ Si `p` o `q` es el nodo 0, se omite su término. Si ambos son el nodo 0, es el c
 
 `solveLinear(A, z)` en `linear.ts`. Eliminación de Gauss con pivoteo parcial sobre copias densas. Sin `mathjs` ni ninguna librería numérica.
 
-Si un pivote tiene valor absoluto menor que `1e-10`, lanzar `SingularMatrixError`. `simulate` la captura y devuelve `status: "open"` si no hay camino conductivo entre los bornes de ninguna pila, o `status: "ok"` con corrientes en cero y `message` de circuito abierto si el único problema son nodos flotantes. Nunca propagar la excepción a React.
+Si un pivote tiene valor absoluto menor que `1e-10`, lanzar `SingularMatrixError`. Antes de sellar, cada conjunto de nodos aislados de la referencia se aterriza en un nodo local (su voltaje vale 0), para que una pieza suelta sin cables no vuelva singular el sistema del resto del circuito. `simulate` la captura y, si la matriz aún es singular —ausencia de lazo cerrado o nodos flotantes—, devuelve `status: "open"` con corrientes en cero y `message` de circuito abierto: un circuito sin lazo cerrado cuenta como abierto, nunca como `ok` en cero. Nunca propagar la excepción a React.
 
 Antes de resolver, si una pila no tiene camino de resistencias, cables o interruptores cerrados entre sus bornes, no hace falta matriz: `status: "open"`, corrientes 0, brillo 0.
 

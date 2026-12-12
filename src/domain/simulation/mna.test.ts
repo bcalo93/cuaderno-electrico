@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { addComponent, connect, createCircuit } from "../model/circuit"
 import { resetIds } from "../model/ids"
 import type { Circuit } from "../model/types"
-import { SingularMatrixError } from "./linear"
 import { solveMna } from "./mna"
 import { buildNetlist, terminalKey } from "./netlist"
 
@@ -50,7 +49,7 @@ describe("solveMna", () => {
     expect(solution.nodeVoltages[plusNode!]).toBeCloseTo(10, 2)
   })
 
-  it("isla flotante: el sistema es singular y solveMna lanza SingularMatrixError", () => {
+  it("isla flotante: el conjunto suelto se aterriza y el sistema resuelve sin lanzar", () => {
     const withLoop = batteryAndResistorWithTwoWires()
     const circuit = addComponent(withLoop, {
       type: "resistor",
@@ -60,6 +59,12 @@ describe("solveMna", () => {
     })
     const netlist = buildNetlist(circuit)
 
-    expect(() => solveMna(netlist)).toThrow(SingularMatrixError)
+    const solution = solveMna(netlist)
+    expect(solution.sourceCurrents["battery_1"]).toBeCloseTo(0.1, 2)
+    for (const terminal of ["a", "b"] as const) {
+      const node = netlist.nodeByTerminal[terminalKey("resistor_5", terminal)]
+      expect(node).toBeDefined()
+      expect(solution.nodeVoltages[node!]).toBeCloseTo(0, 2)
+    }
   })
 })

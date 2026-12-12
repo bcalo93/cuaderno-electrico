@@ -39,7 +39,7 @@ const VOLTMETER_WARNING = "El voltímetro va en paralelo. En serie no deja pasar
 /**
  * Traduce la solución del sistema en las lecturas del aula y el mensaje del
  * banner. `openCircuit` indica que el estado pide el mensaje de circuito
- * abierto: el estado `open`, o `ok` con corrientes en cero por nodos flotantes.
+ * abierto: el estado `open`, nunca un `ok` en cero (8.5).
  */
 export function interpret(
   circuit: Circuit,

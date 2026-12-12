@@ -413,20 +413,64 @@ describe("simulate", () => {
     expect(lampOf(result, "lamp_1").brightness).toBeCloseTo(0, 2)
   })
 
-  it("12. nodos flotantes: la matriz singular no lanza; ok con corrientes en cero y mensaje de abierto", () => {
-    const loop = batteryAndResistorWithTwoWires()
-    const circuit = addComponent(loop, {
-      type: "resistor",
-      x: 320,
-      y: 160,
-      props: { resistance: 100 },
-    })
+  it("12. pila + unión sin cables: status open, corrientes 0 y mensaje de abierto", () => {
+    const withBattery = addComponent(createCircuit(), { type: "battery", x: 0, y: 0 })
+    const circuit = addComponent(withBattery, { type: "junction", x: 160, y: 0 })
 
     const result = simulate(circuit)
-    expect(result.status).toBe("ok")
+    expect(result.status).toBe("open")
     expect(result.message).toBe(OPEN_MESSAGE)
     for (const branch of result.branches) {
       expect(branch.current).toBeCloseTo(0, 2)
     }
+    const numbers: number[] = []
+    collectNumbers(result, numbers)
+    expect(numbers.length).toBeGreaterThan(0)
+    expect(numbers.every((value) => !Number.isNaN(value))).toBe(true)
+  })
+
+  it("13. pila + interruptor cerrado sin cables: status open, corrientes 0 y mensaje de abierto", () => {
+    const withBattery = addComponent(createCircuit(), { type: "battery", x: 0, y: 0 })
+    const circuit = addComponent(withBattery, {
+      type: "switch",
+      x: 160,
+      y: 0,
+      props: { closed: true },
+    })
+
+    const result = simulate(circuit)
+    expect(result.status).toBe("open")
+    expect(result.message).toBe(OPEN_MESSAGE)
+    for (const branch of result.branches) {
+      expect(branch.current).toBeCloseTo(0, 2)
+    }
+    const numbers: number[] = []
+    collectNumbers(result, numbers)
+    expect(numbers.length).toBeGreaterThan(0)
+    expect(numbers.every((value) => !Number.isNaN(value))).toBe(true)
+  })
+
+  it("14. caso mixto, lazo sano y pieza suelta: el lazo simula y la pieza suelta lee 0", () => {
+    const circuit = addComponent(batteryAndResistorWithTwoWires(), {
+      type: "lamp",
+      x: 320,
+      y: 160,
+      props: { resistance: 10, ratedVoltage: 9 },
+    })
+
+    const result = simulate(circuit)
+    expect(result.status).toBe("ok")
+    expect(result.message).toBeNull()
+    const resistor = readingOf(result, "resistor_2")
+    expect(resistor.current).toBeCloseTo(0.1, 2)
+    expect(resistor.voltage).toBeCloseTo(10, 2)
+    expect(readingOf(result, "battery_1").current).toBeCloseTo(0.1, 2)
+    const looseLamp = readingOf(result, "lamp_5")
+    expect(looseLamp.current).toBeCloseTo(0, 2)
+    expect(looseLamp.voltage).toBeCloseTo(0, 2)
+    expect(lampOf(result, "lamp_5").brightness).toBeCloseTo(0, 2)
+    const numbers: number[] = []
+    collectNumbers(result, numbers)
+    expect(numbers.every((value) => !Number.isNaN(value))).toBe(true)
   })
 })

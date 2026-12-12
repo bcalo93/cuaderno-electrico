@@ -45,9 +45,8 @@ export function simulate(circuit: Circuit): SimulationResult {
     if (!(error instanceof SingularMatrixError)) {
       throw error
     }
-    // Sin solución única: circuito abierto si ninguna pila tiene camino, o ok
-    // con corrientes en cero si el único problema son nodos flotantes.
-    const hasClosedLoop = batteries.some((battery) => hasConductivePath(netlist, battery.id))
-    return interpret(circuit, netlist, hasClosedLoop ? "ok" : "open", zeroSolution(netlist), true)
+    // Sin solución única por nodos flotantes o falta de lazo cerrado, el
+    // resultado cuenta como circuito abierto, nunca como ok en cero (8.5).
+    return interpret(circuit, netlist, "open", zeroSolution(netlist), true)
   }
 }
