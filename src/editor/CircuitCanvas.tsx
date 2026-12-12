@@ -319,8 +319,6 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
           strokeDasharray: "4 4",
         }}
         deleteKeyCode={null}
-        // La licencia instalada de @xyflow/react es MIT: ocultar la atribución está permitido.
-        proOptions={{ hideAttribution: true }}
       >
         <Background id="grid-minor" variant={BackgroundVariant.Lines} gap={GRID} color="var(--line)" />
         <Background

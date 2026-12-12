@@ -89,6 +89,7 @@ No se aplicó ningún otro arreglo: los demás defectos encontrados exigen cambi
 - **D4 (menor) — Tamaño de los símbolos de la paleta en móvil.** El diseño 4 pide «símbolos de 44 px» en la paleta horizontal de menos de 768 px; los símbolos se renderizan a 36 px (`h-9 w-9` en `src/editor/palette/Palette.tsx`) en todos los tamaños. Hay que confirmar si «44 px» se refiere al símbolo o al área de clic (esta ya cumple los 44 px mínimos del diseño 16) antes de tocar algo.
   - **Resuelto.** Interpretación tomada: «44 px» es el símbolo (el diseño 4 dice «símbolos de 44 px» y el área de clic ya cumplía el mínimo de 44 px del diseño 16): bajo 768 px el glifo pasa a 44×44 px y el área de toque crece con él; el símbolo de 36 px del diseño 8 se conserva en escritorio. Verificado en navegador a 390×844.
 - **D5 (menor) — Atribución de React Flow oculta.** La arquitectura 11 permite `proOptions={{ hideAttribution: true }}` solo si la licencia de la versión instalada lo permite; la versión instalada lo advierte como uso de React Flow Pro. Conviene decidir si se mantiene (requiere Pro) o se vuelve a mostrar la atribución.
+  - **Resuelto.** Sin licencia Pro se quita `hideAttribution` y la atribución de React Flow vuelve a mostrarse; verificado en navegador (enlace «React Flow» visible y sin el aviso de consola).
 
 ## Capturas
 
