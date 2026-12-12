@@ -23,6 +23,8 @@ import { catalog, getSpec } from "@/domain/catalog"
 import { snap } from "@/domain/model/geometry"
 import type { Circuit, CircuitComponent, ComponentType, Wire } from "@/domain/model/types"
 import { GRID } from "@/editor/constants"
+import { boxOfComponent, CARD_CLEARANCE_PX, findClickPlacement, growVertical } from "@/editor/placement"
+import type { Rect } from "@/editor/placement"
 import { WireEdge, WIRE_WIDTH } from "@/editor/edges/WireEdge"
 import { ComponentNode } from "@/editor/nodes/ComponentNode"
 import { PALETTE_DRAG_TYPE } from "@/editor/palette/Palette"
@@ -55,6 +57,21 @@ function isComponentType(value: string): value is ComponentType {
 function snappedCenter(component: CircuitComponent, corner: XYPosition): { x: number; y: number } {
   const { width, height } = getSpec(component.type).size
   return { x: snap(corner.x + width / 2), y: snap(corner.y + height / 2) }
+}
+
+/** Marca de la tarjeta del tutorial, que tapa el punto de inserción (D1). */
+const TUTORIAL_CARD_SELECTOR = "[data-tutorial-card]"
+
+/** Rectángulo de pantalla proyectado a coordenadas del flujo. */
+function toFlowRect(rect: DOMRect, project: (point: XYPosition) => XYPosition): Rect {
+  const topLeft = project({ x: rect.left, y: rect.top })
+  const bottomRight = project({ x: rect.right, y: rect.bottom })
+  return {
+    x: Math.min(topLeft.x, bottomRight.x),
+    y: Math.min(topLeft.y, bottomRight.y),
+    width: Math.abs(bottomRight.x - topLeft.x),
+    height: Math.abs(bottomRight.y - topLeft.y),
+  }
 }
 
 /** Lo que React Flow trae de una conexión: los dos extremos como nodo y borne. */
@@ -239,23 +256,38 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
 
   const addAtViewCenter = useCallback(
     (type: ComponentType) => {
-      const rect = containerRef.current?.getBoundingClientRect()
-      if (rect === undefined) {
+      const container = containerRef.current
+      if (container === null) {
         return
       }
-      const point = screenToFlowPosition({
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-      })
+      const project = (point: XYPosition) => screenToFlowPosition(point)
+      const rect = container.getBoundingClientRect()
+      const preferred = project({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
+      // La holgura de la tarjeta se mide en px de pantalla; aquí se pasa a
+      // unidades del flujo según el zoom actual.
+      const flowPerScreen = project({ x: 1, y: 0 }).x - project({ x: 0, y: 0 }).x
       const { circuit: current } = useCircuitStore.getState()
-      let x = snap(point.x)
-      let y = snap(point.y)
-      // Arquitectura 11: si el centro visible ya está ocupado, se corre 24 px.
-      while (current.components.some((candidate) => candidate.x === x && candidate.y === y)) {
-        x = snap(x + 24)
-        y = snap(y + 24)
-      }
-      addComponent({ type, x, y })
+      // Arquitectura 11: el clic agrega en el centro visible del lienzo, y si
+      // ese punto está ocupado o tapado (la tarjeta del tutorial lo cubre),
+      // cae en el lugar libre más cercano, en pasos de 24 px.
+      const card = container.parentElement?.querySelector(TUTORIAL_CARD_SELECTOR)
+      const blocked =
+        card instanceof HTMLElement
+          ? [
+              growVertical(
+                toFlowRect(card.getBoundingClientRect(), project),
+                CARD_CLEARANCE_PX * flowPerScreen,
+              ),
+            ]
+          : []
+      const position = findClickPlacement({
+        type,
+        preferred,
+        taken: current.components.map(boxOfComponent),
+        blocked,
+        visible: toFlowRect(rect, project),
+      })
+      addComponent({ type, x: position.x, y: position.y })
     },
     [addComponent, screenToFlowPosition],
   )
