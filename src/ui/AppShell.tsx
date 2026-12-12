@@ -17,6 +17,11 @@ import { StatusBanner } from "@/ui/StatusBanner"
 const topBarButton =
   "rounded-lg border border-[var(--line)] px-3 py-1.5 font-semibold hover:bg-[var(--line)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
 
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+
+const quietButton = `min-h-11 rounded-lg px-2 font-semibold text-[var(--ink-soft)] hover:bg-[var(--line)] ${focusRing}`
+
 function isTypingTarget(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLInputElement ||
@@ -29,9 +34,16 @@ function isTypingTarget(target: EventTarget | null): boolean {
 export function AppShell() {
   const canvasRef = useRef<CircuitCanvasHandle>(null)
   const [examplesOpen, setExamplesOpen] = useState(false)
+  // Panel «Detalles» de 768–1099 px y hoja inferior de menos de 768 px (diseño 4).
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [sheetDismissed, setSheetDismissed] = useState(false)
   const selection = useCircuitStore((state) => state.selection)
   const tutorial = useCircuitStore((state) => state.tutorial)
   const setTutorial = useCircuitStore((state) => state.setTutorial)
+
+  // La hoja inferior se retira con su agarre y vuelve a aparecer al cambiar la
+  // selección (diseño 4: «al seleccionar algo»).
+  useEffect(() => setSheetDismissed(false), [selection])
 
   // Guardado automático (arquitectura 14): 300 ms después del último cambio y
   // solo con ediciones desde la última carga.
@@ -89,11 +101,42 @@ export function AppShell() {
     }
   }
 
+  // El contenido de la columna derecha se reutiliza tal cual en el panel
+  // superpuesto de 768–1099 px (diseño 4: «El inspector no está fijo»).
+  const columnContent =
+    selection === null ? (
+      <>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <ExplanationPanel />
+        </div>
+        <div className="mt-4">
+          <Inspector />
+        </div>
+      </>
+    ) : (
+      <>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <Inspector />
+        </div>
+        <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
+          <ExplanationPanel />
+        </div>
+      </>
+    )
+
   return (
     <div className="flex h-screen flex-col bg-[var(--paper)] text-[var(--ink)]">
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--line-strong)] px-5">
         <h1 className="text-lg font-bold">Circuito eléctrico</h1>
         <nav className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-expanded={detailsOpen}
+            onClick={() => setDetailsOpen((open) => !open)}
+            className={`hidden md:max-[1099px]:inline-flex ${topBarButton}`}
+          >
+            Detalles
+          </button>
           <button type="button" onClick={handleTutorial} className={topBarButton}>
             {tutorial.completed ? "Ver tutorial" : "Tutorial"}
           </button>
@@ -115,6 +158,41 @@ export function AppShell() {
             <div className="relative min-h-[280px] flex-1" data-tour="canvas">
               <CircuitCanvas ref={canvasRef} />
               <EmptyState />
+              {/* Panel superpuesto de 320 px desde la derecha, 768–1099 px
+                  (diseño 4), con cierre claro. */}
+              {detailsOpen ? (
+                <aside
+                  aria-label="Detalles"
+                  className={`absolute inset-y-0 right-0 z-20 hidden w-[320px] flex-col overflow-y-auto border-l border-[var(--line-strong)] bg-[var(--panel)] p-4 shadow-[0_1px_0_rgba(28,36,48,0.06)] md:max-[1099px]:flex ${focusRing}`}
+                >
+                  <div className="flex shrink-0 justify-end">
+                    <button type="button" onClick={() => setDetailsOpen(false)} className={quietButton}>
+                      Cerrar
+                    </button>
+                  </div>
+                  {columnContent}
+                </aside>
+              ) : null}
+              {/* Hoja inferior al seleccionar algo, menos de 768 px (diseño 4):
+                  altura máxima 45 % del alto y agarre de cierre. */}
+              {selection !== null && !sheetDismissed ? (
+                <div className="absolute inset-x-0 bottom-0 z-20 flex max-h-[45vh] flex-col rounded-t-lg border-t border-[var(--line-strong)] bg-[var(--panel)] shadow-[0_1px_0_rgba(28,36,48,0.06)] md:hidden">
+                  <button
+                    type="button"
+                    aria-label="Cerrar"
+                    onClick={() => setSheetDismissed(true)}
+                    className={`flex min-h-11 w-full shrink-0 items-center justify-center rounded-t-lg hover:bg-[var(--line)] ${focusRing}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-12 rounded-full bg-[var(--line-strong)]"
+                    />
+                  </button>
+                  <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+                    <Inspector />
+                  </div>
+                </div>
+              ) : null}
               <TutorialCard onShowExamples={() => setExamplesOpen(true)} />
             </div>
             <Toolbar />
@@ -126,25 +204,7 @@ export function AppShell() {
             inspector debajo. Con selección, inspector arriba y panel debajo.
             Cada mitad tiene su propio scroll si el contenido no entra. */}
         <aside className="hidden w-[300px] shrink-0 flex-col border-l border-[var(--line-strong)] bg-[var(--panel)] p-4 min-[1100px]:flex">
-          {selection === null ? (
-            <>
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                <ExplanationPanel />
-              </div>
-              <div className="mt-4">
-                <Inspector />
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                <Inspector />
-              </div>
-              <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
-                <ExplanationPanel />
-              </div>
-            </>
-          )}
+          {columnContent}
         </aside>
       </div>
 

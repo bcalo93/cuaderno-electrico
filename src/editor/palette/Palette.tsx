@@ -89,9 +89,12 @@ export function Palette({ onAdd }: PaletteProps) {
               onDragStart={(event) => startPaletteDrag(event, type)}
               className={`flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 text-left leading-snug hover:bg-[var(--line)] md:w-full ${focusRing}`}
             >
+              {/* Diseño 4: la paleta horizontal de menos de 768 px usa
+                  símbolos de 44 px; en escritorio el símbolo es el de 36 px
+                  del diseño 8. */}
               <span
                 data-drag-ghost
-                className="flex h-9 w-9 shrink-0 items-center justify-center"
+                className="flex h-9 w-9 shrink-0 items-center justify-center max-md:h-11 max-md:w-11"
               >
                 <Glyph {...GLYPH_PROPS} />
               </span>
