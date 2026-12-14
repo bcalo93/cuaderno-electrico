@@ -20,13 +20,57 @@
   --info: #245c73;
   --info-bg: #e7f0f4;
 
+  /* Sombra única y velo del diálogo (diseño 5), antes inline con rgba(28,36,48,…). */
+  --shadow: 0 1px 0 rgba(28, 36, 48, 0.06);
+  --overlay: rgba(28, 36, 48, 0.35);
+
   /* Tipografía */
   --font-ui: "Nunito", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
+  color-scheme: light dark;
   color: var(--ink);
   background-color: var(--paper);
   font-family: var(--font-ui);
   font-size: 16px;
   line-height: 1.45;
+}
+
+/*
+ * Modo oscuro por preferencia del sistema (sin toggle): la misma metáfora del
+ * cuaderno invertida — tinta clara sobre papel cálido oscuro. El naranja sigue
+ * reservado a la corriente; el teal se aclara para conservar contraste y por
+ * eso el texto sobre él (`--accent-ink`) se invierte a oscuro.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1b1915;
+    --sheet: #221f1a;
+    --ink: #e9e3d3;
+    --ink-soft: #a49b88;
+    --line: #312c24;
+    --line-strong: #40392e;
+    --panel: #28231c;
+    --accent: #3bb3aa;
+    --accent-ink: #052a27;
+    --current: #f5a623;
+    --wire: #a89e8a;
+    --glow: #ffc24d;
+    --danger: #e07a6a;
+    --danger-bg: #3a2621;
+    --info: #7fb3c7;
+    --info-bg: #203038;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+    --overlay: rgba(0, 0, 0, 0.6);
+  }
+}
+
+/*
+ * React Flow pinta su propio fondo (`light-dark(transparent, #141414)`), que en
+ * oscuro taparía el papel. Al hacerlo transparente, el lienzo muestra nuestro
+ * `--sheet` en ambos modos; la cuadrícula ya llega por props (`--line`,
+ * `--line-strong`).
+ */
+.react-flow {
+  --xy-background-color: transparent;
 }

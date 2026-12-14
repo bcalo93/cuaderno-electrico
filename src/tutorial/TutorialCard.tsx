@@ -136,7 +136,7 @@ export function TutorialCard({ onShowExamples }: TutorialCardProps): ReactElemen
       <section
         aria-label="Tutorial"
         data-tutorial-card
-        className="pointer-events-auto absolute bottom-4 left-1/2 z-10 w-[calc(100%-2rem)] max-w-[360px] -translate-x-1/2 rounded-lg border border-[var(--line-strong)] bg-[var(--panel)] p-4 shadow-[0_1px_0_rgba(28,36,48,0.06)] max-md:top-2 max-md:bottom-auto"
+        className="pointer-events-auto absolute bottom-4 left-1/2 z-10 w-[calc(100%-2rem)] max-w-[360px] -translate-x-1/2 rounded-lg border border-[var(--line-strong)] bg-[var(--panel)] p-4 shadow-[var(--shadow)] max-md:top-2 max-md:bottom-auto"
       >
         <div
           className={`flex items-start gap-2 ${counter === null ? "justify-end" : "justify-between"}`}

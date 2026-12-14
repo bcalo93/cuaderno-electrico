@@ -76,24 +76,28 @@ Nombre interno: Cuaderno. Papel cálido, tinta oscura, un solo acento. El naranj
 
 ### Color
 
-| Token | Hex | Uso |
-| --- | --- | --- |
-| `--paper` | `#f3efe4` | Fondo de la aplicación |
-| `--sheet` | `#fbf8f1` | Lienzo |
-| `--ink` | `#1c2430` | Texto y símbolos |
-| `--ink-soft` | `#5c6570` | Texto secundario |
-| `--line` | `#e4dccb` | Cuadrícula menor y bordes |
-| `--line-strong` | `#d3c8b0` | Cuadrícula mayor y separadores |
-| `--panel` | `#fffdf8` | Paleta, inspector, tarjetas |
-| `--accent` | `#0f6e6b` | Botones primarios, selección, foco |
-| `--accent-ink` | `#ffffff` | Texto sobre acento |
-| `--current` | `#e08a00` | Cables con corriente y puntos de flujo |
-| `--wire` | `#8d8476` | Cable sin corriente |
-| `--glow` | `#ffb020` | Halo de la lámpara |
-| `--danger` | `#9d3b3b` | Banner de cortocircuito |
-| `--danger-bg` | `#f8e8e4` | Fondo de ese banner |
-| `--info` | `#245c73` | Banner de circuito abierto |
-| `--info-bg` | `#e7f0f4` | Fondo de ese banner |
+| Token | Hex claro | Hex oscuro | Uso |
+| --- | --- | --- | --- |
+| `--paper` | `#f3efe4` | `#1b1915` | Fondo de la aplicación |
+| `--sheet` | `#fbf8f1` | `#221f1a` | Lienzo |
+| `--ink` | `#1c2430` | `#e9e3d3` | Texto y símbolos |
+| `--ink-soft` | `#5c6570` | `#a49b88` | Texto secundario |
+| `--line` | `#e4dccb` | `#312c24` | Cuadrícula menor y bordes |
+| `--line-strong` | `#d3c8b0` | `#40392e` | Cuadrícula mayor y separadores |
+| `--panel` | `#fffdf8` | `#28231c` | Paleta, inspector, tarjetas |
+| `--accent` | `#0f6e6b` | `#3bb3aa` | Botones primarios, selección, foco |
+| `--accent-ink` | `#ffffff` | `#052a27` | Texto sobre acento |
+| `--current` | `#e08a00` | `#f5a623` | Cables con corriente y puntos de flujo |
+| `--wire` | `#8d8476` | `#a89e8a` | Cable sin corriente |
+| `--glow` | `#ffb020` | `#ffc24d` | Halo de la lámpara |
+| `--danger` | `#9d3b3b` | `#e07a6a` | Banner de cortocircuito |
+| `--danger-bg` | `#f8e8e4` | `#3a2621` | Fondo de ese banner |
+| `--info` | `#245c73` | `#7fb3c7` | Banner de circuito abierto |
+| `--info-bg` | `#e7f0f4` | `#203038` | Fondo de ese banner |
+| `--shadow` | `0 1px 0 rgba(28,36,48,.06)` | `0 1px 0 rgba(0,0,0,.45)` | Sombra única |
+| `--overlay` | `rgba(28,36,48,.35)` | `rgba(0,0,0,.6)` | Velo del diálogo de ejemplos |
+
+El modo oscuro se activa con la preferencia del sistema (`prefers-color-scheme`), sin toggle: es la misma metáfora del cuaderno invertida — tinta clara sobre papel cálido oscuro. El naranja sigue reservado a la corriente. El acento teal se aclara para conservar contraste sobre el fondo oscuro, y por eso `--accent-ink` se invierte a oscuro.
 
 No introducir otra paleta. No usar violeta. El positivo de la pila se marca con el signo `+` en `--ink`, no con un rojo decorativo. El negativo, con `−`.
 
@@ -171,7 +175,7 @@ Ortogonales, esquinas con radio 8 px. Trazo 2.5 px.
 
 - Sin corriente apreciable (`|I| < 0.01` A): color `--wire`.
 - Con corriente: color `--current`, ancho `2.5 + min(|I|, 1.5)` px.
-- Seleccionado: trazo `--accent`, más un segundo trazo blanco de 1 px por el centro para que se distinga del acento de los nodos.
+- Seleccionado: trazo `--accent`, más un segundo trazo `--accent-ink` de 1 px por el centro para que se distinga del acento de los nodos.
 
 Sentido: si la corriente de `source` hacia `target` es positiva, los puntos viajan de `source` a `target`. Si es negativa, al revés. Tres puntos por cable, separados un tercio del camino. Duración de una vuelta: `clamp(0.8 / max(|I|, 0.05), 0.45, 3.5)` segundos, lineal.
 
@@ -439,7 +443,6 @@ Lecturas esperadas, a 2 decimales: amperímetro cerca de 0,90 A, voltímetro cer
 ## 17. Qué no diseñar
 
 - Pantalla de inicio distinta del lienzo.
-- Modo oscuro. El papel es parte de la metáfora. No agregar `dark:`.
 - Cuentas, avatares, puntajes, estrellas.
 - Sonido al encender. Un aula no puede tener 30 lámparas sonando.
 - Temas de color elegibles.

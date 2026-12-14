@@ -163,7 +163,7 @@ export function AppShell() {
               {detailsOpen ? (
                 <aside
                   aria-label="Detalles"
-                  className={`absolute inset-y-0 right-0 z-20 hidden w-[320px] flex-col overflow-y-auto border-l border-[var(--line-strong)] bg-[var(--panel)] p-4 shadow-[0_1px_0_rgba(28,36,48,0.06)] md:max-[1099px]:flex ${focusRing}`}
+                  className={`absolute inset-y-0 right-0 z-20 hidden w-[320px] flex-col overflow-y-auto border-l border-[var(--line-strong)] bg-[var(--panel)] p-4 shadow-[var(--shadow)] md:max-[1099px]:flex ${focusRing}`}
                 >
                   <div className="flex shrink-0 justify-end">
                     <button type="button" onClick={() => setDetailsOpen(false)} className={quietButton}>
@@ -176,7 +176,7 @@ export function AppShell() {
               {/* Hoja inferior al seleccionar algo, menos de 768 px (diseño 4):
                   altura máxima 45 % del alto y agarre de cierre. */}
               {selection !== null && !sheetDismissed ? (
-                <div className="absolute inset-x-0 bottom-0 z-20 flex max-h-[45vh] flex-col rounded-t-lg border-t border-[var(--line-strong)] bg-[var(--panel)] shadow-[0_1px_0_rgba(28,36,48,0.06)] md:hidden">
+                <div className="absolute inset-x-0 bottom-0 z-20 flex max-h-[45vh] flex-col rounded-t-lg border-t border-[var(--line-strong)] bg-[var(--panel)] shadow-[var(--shadow)] md:hidden">
                   <button
                     type="button"
                     aria-label="Cerrar"

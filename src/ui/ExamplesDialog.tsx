@@ -119,14 +119,14 @@ export function ExamplesDialog({ open, onClose }: ExamplesDialogProps): ReactEle
   }
 
   return (
-    <div className="fixed inset-0 z-20 flex items-center justify-center bg-[rgba(28,36,48,0.35)] p-4">
+    <div className="fixed inset-0 z-20 flex items-center justify-center bg-[var(--overlay)] p-4">
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="examples-title"
         tabIndex={-1}
-        className={`w-[480px] max-w-full rounded-lg border border-[var(--line-strong)] bg-[var(--panel)] p-5 shadow-[0_1px_0_rgba(28,36,48,0.06)] ${focusRing}`}
+        className={`w-[480px] max-w-full rounded-lg border border-[var(--line-strong)] bg-[var(--panel)] p-5 shadow-[var(--shadow)] ${focusRing}`}
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id="examples-title" className="text-lg font-bold">
