@@ -6,6 +6,7 @@ import type { Circuit } from "../domain/model/types"
 import { useCircuitStore } from "./circuitStore"
 
 const emptyTutorial = { active: false, stepIndex: 0, completed: false, switchToggled: false }
+const initialSymbolSet = useCircuitStore.getState().symbolSet
 
 function store() {
   return useCircuitStore.getState()
@@ -19,6 +20,37 @@ beforeEach(() => {
     past: [],
     future: [],
     tutorial: { ...emptyTutorial },
+    symbolSet: "schematic",
+    dirty: false,
+  })
+})
+
+describe("preferencia de ilustración", () => {
+  it("inicia en esquema cuando no hay una preferencia guardada", () => {
+    expect(initialSymbolSet).toBe("schematic")
+  })
+
+  it("cambiar el set no agrega historial ni marca el circuito como dirty", () => {
+    const before = store()
+
+    store().setSymbolSet("realistic")
+
+    expect(store().symbolSet).toBe("realistic")
+    expect(store().past).toBe(before.past)
+    expect(store().dirty).toBe(false)
+    expect(store().circuit).toBe(before.circuit)
+    expect(store().future).toBe(before.future)
+    expect(store().tutorial).toBe(before.tutorial)
+  })
+
+  it("deshacer una edición del circuito no revierte el set", () => {
+    store().addComponent({ type: "battery", x: 0, y: 0 })
+    store().setSymbolSet("realistic")
+
+    store().undo()
+
+    expect(store().circuit.components).toHaveLength(0)
+    expect(store().symbolSet).toBe("realistic")
   })
 })
 

@@ -13,6 +13,8 @@ import {
 } from "../domain/model/circuit"
 import type { AddComponentInput, ComponentPatch } from "../domain/model/circuit"
 import type { Circuit, Wire } from "../domain/model/types"
+import { readSymbolSet, writeSymbolSet } from "./appearance"
+import type { SymbolSet } from "./appearance"
 import { defaultStorage, initialStateFrom } from "./persistence"
 
 export type Selection = { kind: "component" | "wire"; id: string }
@@ -31,6 +33,7 @@ export interface CircuitStore {
   past: Circuit[]
   future: Circuit[]
   tutorial: TutorialState
+  symbolSet: SymbolSet
   /** Hay ediciones desde la última carga: el guardado automático solo escribe con dirty. */
   dirty: boolean
   addComponent: (input: AddComponentInput) => void
@@ -47,6 +50,7 @@ export interface CircuitStore {
   loadCircuit: (circuit: Circuit) => void
   select: (selection: Selection | null) => void
   setTutorial: (patch: Partial<TutorialState>) => void
+  setSymbolSet: (next: SymbolSet) => void
 }
 
 const HISTORY_LIMIT = 50
@@ -74,7 +78,9 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
 
   // Hidratación única al crear el store: seedIds después de leer el guardado y
   // sin marcar dirty (arquitectura 14).
-  const initial = initialStateFrom(defaultStorage())
+  const storage = defaultStorage()
+  const initial = initialStateFrom(storage)
+  const symbolSet = readSymbolSet(storage)
 
   return {
     circuit: initial.circuit,
@@ -82,6 +88,7 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
     past: [],
     future: [],
     tutorial: initial.tutorial,
+    symbolSet,
     dirty: initial.dirty,
 
     addComponent: (input) => commit((circuit) => addComponentCommand(circuit, input)),
@@ -159,5 +166,13 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
 
     setTutorial: (patch) =>
       set((state) => ({ tutorial: { ...state.tutorial, ...patch }, dirty: true })),
+
+    setSymbolSet: (next) => {
+      if (get().symbolSet === next) {
+        return
+      }
+      set({ symbolSet: next })
+      writeSymbolSet(storage, next)
+    },
   }
 })
