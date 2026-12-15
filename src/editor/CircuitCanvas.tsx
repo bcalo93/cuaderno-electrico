@@ -318,6 +318,7 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
           strokeWidth: WIRE_WIDTH,
           strokeDasharray: "4 4",
         }}
+        proOptions={{ hideAttribution: import.meta.env.PROD }}
         deleteKeyCode={null}
       >
         <Background id="grid-minor" variant={BackgroundVariant.Lines} gap={GRID} color="var(--line)" />

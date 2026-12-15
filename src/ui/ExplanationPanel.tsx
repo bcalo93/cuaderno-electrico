@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react"
 
 import { useSimulation } from "@/store/useSimulation"
+import { StatusBanner } from "@/ui/StatusBanner"
 
 /**
  * Partes del cuerpo con los valores en mono, dentro de la frase (diseño 13).
@@ -40,6 +41,7 @@ export function ExplanationPanel(): ReactElement {
   return (
     <section>
       <h2 className="text-lg font-bold">{explanation.title}</h2>
+      <StatusBanner placement="panel" />
       <p className="mt-3">{bodyWithMonoValues(explanation.body)}</p>
     </section>
   )

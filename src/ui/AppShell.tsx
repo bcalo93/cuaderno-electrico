@@ -150,14 +150,21 @@ export function AppShell() {
         <Palette onAdd={(type) => canvasRef.current?.addAtViewCenter(type)} />
 
         <section className="flex min-h-0 flex-1 flex-col">
-          {/* Banner de estado sobre el área de trabajo (diseño 11). */}
-          <StatusBanner />
           {/* El provider envuelve lienzo y barra: los controles de zoom de la
               barra usan useReactFlow y useViewport (diseño 10). */}
           <ReactFlowProvider>
             <div className="relative min-h-[280px] flex-1" data-tour="canvas">
               <CircuitCanvas ref={canvasRef} />
               <EmptyState />
+              {/* Fuera del flujo de layout: el aviso no modifica el tamaño ni la
+                  posición del lienzo. En escritorio se muestra en el panel derecho. */}
+              <div
+                className={`pointer-events-none absolute inset-x-0 top-0 z-10 min-[1100px]:hidden ${
+                  detailsOpen ? "md:max-[1099px]:hidden" : ""
+                }`}
+              >
+                <StatusBanner placement="canvas" />
+              </div>
               {/* Panel superpuesto de 320 px desde la derecha, 768–1099 px
                   (diseño 4), con cierre claro. */}
               {detailsOpen ? (
