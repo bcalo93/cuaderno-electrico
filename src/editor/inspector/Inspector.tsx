@@ -1,5 +1,5 @@
-import { specOf } from "@/domain/catalog"
 import type { NumberField } from "@/domain/catalog/types"
+import { specOf } from "@/domain/catalog"
 import type { CircuitComponent } from "@/domain/model/types"
 import {
   BranchReadings,
@@ -10,6 +10,7 @@ import {
   NumberFieldRow,
   SwitchFieldRow,
 } from "@/editor/inspector/fields"
+import { labelPatch, numberPatch, numericValueOf } from "@/editor/inspector/inspectorModel"
 import { useCircuitStore } from "@/store/circuitStore"
 import { useSimulation } from "@/store/useSimulation"
 
@@ -20,49 +21,14 @@ const focusRing =
 
 const outlineButton = `rounded-lg border border-[var(--line-strong)] px-3 py-1.5 font-semibold hover:bg-[var(--line)] ${focusRing}`
 
-/** Valor numérico vivo del campo, o nulo si este componente no lo tiene. */
-function numericValueOf(component: CircuitComponent, key: NumberField["key"]): number | null {
-  switch (component.type) {
-    case "battery":
-      return key === "voltage" ? component.props.voltage : null
-    case "resistor":
-      return key === "resistance" ? component.props.resistance : null
-    case "lamp":
-      if (key === "resistance") {
-        return component.props.resistance
-      }
-      return key === "ratedVoltage" ? component.props.ratedVoltage : null
-    default:
-      return null
-  }
-}
-
 /**
  * Manda el valor al store (que vuelve a recortar con `spec.clamp`) solo si
  * cambia algo: cada comando que cambia el circuito empuja historial.
  */
 function commitNumber(component: CircuitComponent, key: NumberField["key"], value: number): void {
-  const { updateComponent } = useCircuitStore.getState()
-  switch (component.type) {
-    case "battery":
-      if (key === "voltage" && component.props.voltage !== value) {
-        updateComponent(component.id, { props: { voltage: value } })
-      }
-      return
-    case "resistor":
-      if (key === "resistance" && component.props.resistance !== value) {
-        updateComponent(component.id, { props: { resistance: value } })
-      }
-      return
-    case "lamp":
-      if (key === "resistance" && component.props.resistance !== value) {
-        updateComponent(component.id, { props: { resistance: value } })
-      } else if (key === "ratedVoltage" && component.props.ratedVoltage !== value) {
-        updateComponent(component.id, { props: { ratedVoltage: value } })
-      }
-      return
-    default:
-      return
+  const patch = numberPatch(component, key, value)
+  if (patch !== null) {
+    useCircuitStore.getState().updateComponent(component.id, patch)
   }
 }
 
@@ -70,10 +36,13 @@ function commitLabel(component: CircuitComponent, label: string): void {
   const current = useCircuitStore
     .getState()
     .circuit.components.find((candidate) => candidate.id === component.id)
-  if (current === undefined || current.label === label) {
+  if (current === undefined) {
     return
   }
-  useCircuitStore.getState().updateComponent(component.id, { label })
+  const patch = labelPatch(current, label)
+  if (patch !== null) {
+    useCircuitStore.getState().updateComponent(component.id, patch)
+  }
 }
 
 export function Inspector() {

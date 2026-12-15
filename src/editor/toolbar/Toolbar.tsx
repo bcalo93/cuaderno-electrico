@@ -4,7 +4,7 @@ import { Eraser, Redo2, RotateCw, Trash2, Undo2 } from "lucide-react"
 
 import { formatValue } from "@/domain/analysis/format"
 import { getSpec } from "@/domain/catalog"
-import type { SimulationStatus } from "@/domain/simulation/simulate"
+import { STATUS_TEXT, statusClass } from "@/editor/toolbar/status"
 import { useCircuitStore } from "@/store/circuitStore"
 import { useSimulation } from "@/store/useSimulation"
 
@@ -14,25 +14,6 @@ const focusRing =
 const iconButton = `flex size-11 items-center justify-center rounded-lg hover:bg-[var(--line)] disabled:opacity-40 ${focusRing}`
 
 const textButton = `min-h-11 rounded-lg border border-[var(--line-strong)] px-3 font-semibold hover:bg-[var(--line)] disabled:opacity-40 ${focusRing}`
-
-// Estado de la derecha de la barra (diseño 10). No es un spinner y no parpadea.
-const STATUS_TEXT: Record<SimulationStatus, string> = {
-  empty: "Sin circuito",
-  "no-source": "Falta una pila",
-  open: "Circuito abierto",
-  short: "Cortocircuito",
-  ok: "Corriente circulando",
-}
-
-function statusClass(status: SimulationStatus): string {
-  if (status === "ok") {
-    return "text-[var(--accent)]"
-  }
-  if (status === "short") {
-    return "text-[var(--danger)]"
-  }
-  return "text-[var(--ink-soft)]"
-}
 
 export function Toolbar() {
   const [confirmingClear, setConfirmingClear] = useState(false)

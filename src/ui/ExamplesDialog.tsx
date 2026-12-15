@@ -5,6 +5,7 @@ import { EXAMPLES } from "@/content/examples"
 import type { Example } from "@/content/examples"
 import { seedIds } from "@/domain/model/ids"
 import { useCircuitStore } from "@/store/circuitStore"
+import { resolveFocusMove } from "@/ui/focusTrap"
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
@@ -66,20 +67,23 @@ export function ExamplesDialog({ open, onClose }: ExamplesDialogProps): ReactEle
       const focusables = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
       const first = focusables[0]
       const last = focusables[focusables.length - 1]
-      if (first === undefined || last === undefined) {
-        event.preventDefault()
-        panel.focus()
+      const active = document.activeElement
+      const move = resolveFocusMove({
+        shiftKey: event.shiftKey,
+        activeInside: panel.contains(active),
+        activeIsFirst: active === first,
+        activeIsLast: active === last,
+        hasFocusable: first !== undefined && last !== undefined,
+      })
+      if (move === null) {
         return
       }
-      const active = document.activeElement
-      if (event.shiftKey) {
-        if (active === first || !panel.contains(active)) {
-          event.preventDefault()
-          last.focus()
-        }
-      } else if (active === last || !panel.contains(active)) {
-        event.preventDefault()
-        first.focus()
+      event.preventDefault()
+      const target = move === "focus-first" ? first : last
+      if (move === "focus-panel" || target === undefined) {
+        panel.focus()
+      } else {
+        target.focus()
       }
     }
     window.addEventListener("keydown", onKeyDown)

@@ -5,6 +5,7 @@ import { CircuitCanvas } from "@/editor/CircuitCanvas"
 import type { CircuitCanvasHandle } from "@/editor/CircuitCanvas"
 import { Inspector } from "@/editor/inspector/Inspector"
 import { Palette } from "@/editor/palette/Palette"
+import { resolveShortcut } from "@/editor/shortcuts"
 import { Toolbar } from "@/editor/toolbar/Toolbar"
 import { useCircuitStore } from "@/store/circuitStore"
 import { defaultStorage, installPersistence } from "@/store/persistence"
@@ -59,31 +60,26 @@ export function AppShell() {
         return
       }
       const store = useCircuitStore.getState()
-      const mod = event.ctrlKey || event.metaKey
-      const key = event.key.toLowerCase()
-
-      if (event.key === "Delete" || event.key === "Backspace") {
-        event.preventDefault()
+      const action = resolveShortcut({
+        key: event.key,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+        selectionKind: store.selection?.kind ?? null,
+      })
+      if (action === null) {
+        return
+      }
+      event.preventDefault()
+      if (action === "remove") {
         store.removeSelected()
-        return
-      }
-      if (mod && key === "z") {
-        event.preventDefault()
-        if (event.shiftKey) {
-          store.redo()
-        } else {
-          store.undo()
-        }
-        return
-      }
-      if (mod && key === "y") {
-        event.preventDefault()
+      } else if (action === "undo") {
+        store.undo()
+      } else if (action === "redo") {
         store.redo()
-        return
-      }
-      // R rota la selección; Ctrl+R sigue recargando la página.
-      if (!mod && !event.altKey && key === "r" && store.selection?.kind === "component") {
-        event.preventDefault()
+      } else if (store.selection?.kind === "component") {
+        // R rota la selección; Ctrl+R sigue recargando la página.
         store.rotateComponent(store.selection.id)
       }
     }
@@ -173,7 +169,11 @@ export function AppShell() {
                   className={`absolute inset-y-0 right-0 z-20 hidden w-[320px] flex-col overflow-y-auto border-l border-[var(--line-strong)] bg-[var(--panel)] p-4 shadow-[var(--shadow)] md:max-[1099px]:flex ${focusRing}`}
                 >
                   <div className="flex shrink-0 justify-end">
-                    <button type="button" onClick={() => setDetailsOpen(false)} className={quietButton}>
+                    <button
+                      type="button"
+                      onClick={() => setDetailsOpen(false)}
+                      className={quietButton}
+                    >
                       Cerrar
                     </button>
                   </div>

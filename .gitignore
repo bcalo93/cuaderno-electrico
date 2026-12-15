@@ -2,3 +2,4 @@ docs/plan-implementacion.md
 docs/plan-set-realista.md
 node_modules/
 dist/
+coverage/

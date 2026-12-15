@@ -22,13 +22,17 @@ Web simulator of DC circuits for students (React 19 + Vite + TS + Tailwind 4 + R
 ```sh
 pnpm install        # Node >= 22
 pnpm run dev        # dev server (Vite prints the URL)
-pnpm test           # vitest run
+pnpm test           # vitest run (unit + UI)
+pnpm test:ui        # solo los tests de interfaz (jsdom)
+pnpm run test:coverage
 pnpm run lint       # eslint .
+pnpm run format     # prettier --write .
+pnpm run format:check
 pnpm run build      # tsc -b && vite build  → dist/
 ```
 
 - Run one test file: `pnpm test <substring>` (e.g. `pnpm test linear`). Vitest treats positional args as filename filters.
-- A task touching code should close with `test`, `lint`, and `build` all green.
+- A task touching code should close with `format:check`, `lint`, `test`, `test:coverage`, and `build` all green.
 
 ## Architecture gotchas
 
@@ -44,11 +48,15 @@ pnpm run build      # tsc -b && vite build  → dist/
 - `verbatimModuleSyntax` + `erasableSyntaxOnly` are on: use `import type` for type-only imports, and avoid TS-only runtime syntax (enums, namespaces, parameter properties).
 - `strict` and `noUncheckedIndexedAccess` are on (index into arrays yields `T | undefined`).
 - **Tailwind 4 via `@tailwindcss/vite`** — there is no `tailwind.config.js` / `postcss.config.js`. In `src/index.css`, `@import "tailwindcss";` then `@import "@xyflow/react/style.css";` inside `@layer base` (React Flow styles after Tailwind, or the canvas styles break).
+- **Prettier is the formatter and runs through ESLint** (`eslint-plugin-prettier/recommended` is last in `eslint.config.js`). Don't hand-format around it; run `pnpm run format`.
 - Path alias `@/` → `src/` (set in both `vite.config.ts` and `tsconfig.app.json`).
 
 ## Testing
 
-- Vitest runs in `environment: "node"` (no jsdom), `include: src/**/*.test.ts`. Tests are colocated as sibling `*.test.ts`.
+- Vitest has two projects: `unit` (`src/**/*.test.ts`, `environment: "node"`) and `ui` (`src/**/*.test.tsx`, `environment: "jsdom"`, setup `src/test/setup.ui.ts`). Tests are colocated as sibling files.
+- UI tests use `@testing-library/react`, `@testing-library/user-event`, and `jest-dom`. Mock only external boundaries (React Flow, `matchMedia`, `ResizeObserver`, storage, timers); use the real domain and store, reset with `resetAppStore()`.
+- Reusable test helpers live in `src/test/`: `fixtures.ts` (circuits), `store.ts` (store reset/install), and `mocks/reactFlow.tsx` (React Flow doubles).
+- Coverage runs with `@vitest/coverage-v8`; thresholds are 95 % statements/lines/functions and 85 % branches.
 - Numeric assertions use `toBeCloseTo(..., 2)` — wires add 1 mΩ, so exact equality fails.
 - IDs are deterministic (`{prefix}_{n}` via `nextId`), not `crypto.randomUUID()`. Call `seedIds(circuit)` after loading/hydrating a saved circuit; `resetIds()` only in tests.
 

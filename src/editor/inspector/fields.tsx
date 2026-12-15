@@ -4,6 +4,15 @@ import type { ChangeEvent } from "react"
 import { formatValue } from "@/domain/analysis/format"
 import type { NumberField } from "@/domain/catalog/types"
 import type { BranchReading, SimulationResult } from "@/domain/simulation/simulate"
+import {
+  clampToField,
+  displayValue,
+  formatNumberText,
+  LOG_SLIDER_STEPS,
+  parseNumberText,
+  sliderPositionOf,
+  sliderValue,
+} from "@/editor/inspector/numberField"
 
 type LampInfo = SimulationResult["lamps"][string]
 type MeterInfo = SimulationResult["meters"][string]
@@ -15,52 +24,6 @@ const focusRing =
 // traduce a texto. 0.05 es el mismo umbral con que la arquitectura 13 define
 // una lámpara encendida (`lampLit`).
 const LIT_THRESHOLD = 0.05
-
-// Slider logarítmico: posiciones enteras repartidas en log(min..max).
-const LOG_SLIDER_STEPS = 1000
-
-/** Texto del input numérico: coma decimal. Los valores del rango del campo nunca necesitan notación científica. */
-function formatNumberText(value: number): string {
-  return String(value).replace(".", ",")
-}
-
-/** Acepta coma o punto decimal; nulo si no es un número finito. */
-function parseNumberText(text: string): number | null {
-  const normalized = text.trim().replace(",", ".")
-  if (normalized === "") {
-    return null
-  }
-  const parsed = Number(normalized)
-  return Number.isFinite(parsed) ? parsed : null
-}
-
-/** Recorte al rango del campo, además del recorte que hace el dominio al guardar. */
-function clampToField(field: NumberField, value: number): number {
-  return Math.min(Math.max(value, field.min), field.max)
-}
-
-/** Ancla los pasos en el mínimo, como hace el slider nativo. */
-function snapToStep(field: NumberField, value: number): number {
-  return field.min + Math.round((value - field.min) / field.step) * field.step
-}
-
-/**
- * El solver devuelve -0 cuando no circula corriente; en la pantalla es un 0
- * común (el formateador de números no lo reescribe solo).
- */
-function displayValue(value: number): number {
-  return value === 0 ? 0 : value
-}
-
-function toSliderPosition(field: NumberField, value: number): number {
-  const span = Math.log(field.max / field.min)
-  return Math.round((Math.log(clampToField(field, value) / field.min) / span) * LOG_SLIDER_STEPS)
-}
-
-function fromSliderPosition(field: NumberField, position: number): number {
-  const span = Math.log(field.max / field.min)
-  return field.min * Math.exp((position / LOG_SLIDER_STEPS) * span)
-}
 
 interface NumberFieldRowProps {
   field: NumberField
@@ -106,17 +69,12 @@ export function NumberFieldRow({ field, value, onCommit }: NumberFieldRowProps) 
   }
 
   const handleSlider = (event: ChangeEvent<HTMLInputElement>): void => {
-    const position = Number(event.target.value)
-    const next =
-      field.scale === "log"
-        ? snapToStep(field, fromSliderPosition(field, position))
-        : snapToStep(field, position)
-    onCommit(clampToField(field, next))
+    onCommit(sliderValue(field, Number(event.target.value)))
   }
 
   const sliderProps =
     field.scale === "log"
-      ? { min: 0, max: LOG_SLIDER_STEPS, step: 1, value: toSliderPosition(field, value) }
+      ? { min: 0, max: LOG_SLIDER_STEPS, step: 1, value: sliderPositionOf(field, value) }
       : { min: field.min, max: field.max, step: field.step, value }
 
   return (

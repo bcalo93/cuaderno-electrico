@@ -19,12 +19,17 @@ import type {
   XYPosition,
 } from "@xyflow/react"
 
-import { catalog, getSpec } from "@/domain/catalog"
 import { snap } from "@/domain/model/geometry"
-import type { Circuit, CircuitComponent, ComponentType, Wire } from "@/domain/model/types"
+import type { ComponentType } from "@/domain/model/types"
+import {
+  canConnect,
+  droppedComponentType,
+  endpointOf,
+  placementAtViewCenter,
+  snappedCenter,
+} from "@/editor/canvasModel"
+import type { ConnectionEndpoints } from "@/editor/canvasModel"
 import { GRID } from "@/editor/constants"
-import { boxOfComponent, CARD_CLEARANCE_PX, findClickPlacement, growVertical } from "@/editor/placement"
-import type { Rect } from "@/editor/placement"
 import { WireEdge, WIRE_WIDTH } from "@/editor/edges/WireEdge"
 import { ComponentNode } from "@/editor/nodes/ComponentNode"
 import { PALETTE_DRAG_TYPE } from "@/editor/palette/Palette"
@@ -49,84 +54,8 @@ export function CircuitCanvas({ ref }: CircuitCanvasProps) {
   return <CanvasSurface ref={ref} />
 }
 
-function isComponentType(value: string): value is ComponentType {
-  return Object.keys(catalog).includes(value)
-}
-
-/** Centro del componente a partir de la esquina que mueve React Flow, ya snapeado. */
-function snappedCenter(component: CircuitComponent, corner: XYPosition): { x: number; y: number } {
-  const { width, height } = getSpec(component.type).size
-  return { x: snap(corner.x + width / 2), y: snap(corner.y + height / 2) }
-}
-
 /** Marca de la tarjeta del tutorial, que tapa el punto de inserción (D1). */
 const TUTORIAL_CARD_SELECTOR = "[data-tutorial-card]"
-
-/** Rectángulo de pantalla proyectado a coordenadas del flujo. */
-function toFlowRect(rect: DOMRect, project: (point: XYPosition) => XYPosition): Rect {
-  const topLeft = project({ x: rect.left, y: rect.top })
-  const bottomRight = project({ x: rect.right, y: rect.bottom })
-  return {
-    x: Math.min(topLeft.x, bottomRight.x),
-    y: Math.min(topLeft.y, bottomRight.y),
-    width: Math.abs(bottomRight.x - topLeft.x),
-    height: Math.abs(bottomRight.y - topLeft.y),
-  }
-}
-
-/** Lo que React Flow trae de una conexión: los dos extremos como nodo y borne. */
-interface ConnectionEndpoints {
-  source: string
-  sourceHandle?: string | null
-  target: string
-  targetHandle?: string | null
-}
-
-/** Borne del modelo detrás de un handle, o nulo si no existe (arquitectura 7.4). */
-function endpointOf(
-  circuit: Circuit,
-  componentId: string,
-  terminalId: string | null | undefined,
-): Wire["source"] | null {
-  const component = circuit.components.find((candidate) => candidate.id === componentId)
-  if (component === undefined || terminalId === undefined) {
-    return null
-  }
-  const match = getSpec(component.type).terminals.find((terminal) => terminal === terminalId)
-  return match === undefined ? null : { componentId, terminalId: match }
-}
-
-/** El cable ya existe en cualquier dirección (arquitectura 7.4). */
-function connectsSamePair(wire: Wire, source: Wire["source"], target: Wire["source"]): boolean {
-  const forward =
-    wire.source.componentId === source.componentId &&
-    wire.source.terminalId === source.terminalId &&
-    wire.target.componentId === target.componentId &&
-    wire.target.terminalId === target.terminalId
-  const backward =
-    wire.source.componentId === target.componentId &&
-    wire.source.terminalId === target.terminalId &&
-    wire.target.componentId === source.componentId &&
-    wire.target.terminalId === source.terminalId
-  return forward || backward
-}
-
-/**
- * Reglas de cable inválido de la arquitectura 7.4, las mismas que valida
- * `connect` del dominio: el mismo borne a los dos extremos, un borne que no
- * existe o un cable que ya une ese par de bornes.
- */
-function canConnect(circuit: Circuit, connection: ConnectionEndpoints): boolean {
-  const source = endpointOf(circuit, connection.source, connection.sourceHandle)
-  const target = endpointOf(circuit, connection.target, connection.targetHandle)
-  if (source === null || target === null) {
-    return false
-  }
-  if (source.componentId === target.componentId && source.terminalId === target.terminalId) {
-    return false
-  }
-  return !circuit.wires.some((wire) => connectsSamePair(wire, source, target))
-}
 
 function CanvasSurface({ ref }: CircuitCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -186,7 +115,7 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
         nodes: new NodeChangeset(visual).applyTo(current.nodes),
       }))
     },
-    [moveComponent, select],
+    [moveComponent, select]
   )
 
   // Misma lógica de selección que los nodos: el clic en un cable deja
@@ -214,7 +143,7 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
         edges: new EdgeChangeset(visual).applyTo(current.edges),
       }))
     },
-    [select],
+    [select]
   )
 
   const handleConnect = useCallback(
@@ -227,13 +156,12 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
       }
       connect(source, target)
     },
-    [connect],
+    [connect]
   )
 
   const isValidConnection = useCallback(
-    (connection: ConnectionEndpoints) =>
-      canConnect(useCircuitStore.getState().circuit, connection),
-    [],
+    (connection: ConnectionEndpoints) => canConnect(useCircuitStore.getState().circuit, connection),
+    []
   )
 
   const handleDragOver = useCallback((event: DragEvent<HTMLDivElement>) => {
@@ -244,14 +172,14 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
   const handleDrop = useCallback(
     (event: DragEvent<HTMLDivElement>) => {
       event.preventDefault()
-      const type = event.dataTransfer.getData(PALETTE_DRAG_TYPE)
-      if (!isComponentType(type)) {
+      const type = droppedComponentType(event.dataTransfer.getData(PALETTE_DRAG_TYPE))
+      if (type === null) {
         return
       }
       const point = screenToFlowPosition({ x: event.clientX, y: event.clientY })
       addComponent({ type, x: snap(point.x), y: snap(point.y) })
     },
-    [addComponent, screenToFlowPosition],
+    [addComponent, screenToFlowPosition]
   )
 
   const addAtViewCenter = useCallback(
@@ -262,34 +190,21 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
       }
       const project = (point: XYPosition) => screenToFlowPosition(point)
       const rect = container.getBoundingClientRect()
-      const preferred = project({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
-      // La holgura de la tarjeta se mide en px de pantalla; aquí se pasa a
-      // unidades del flujo según el zoom actual.
-      const flowPerScreen = project({ x: 1, y: 0 }).x - project({ x: 0, y: 0 }).x
-      const { circuit: current } = useCircuitStore.getState()
+      const card = container.parentElement?.querySelector(TUTORIAL_CARD_SELECTOR)
+      const cardRect = card instanceof HTMLElement ? card.getBoundingClientRect() : null
       // Arquitectura 11: el clic agrega en el centro visible del lienzo, y si
       // ese punto está ocupado o tapado (la tarjeta del tutorial lo cubre),
       // cae en el lugar libre más cercano, en pasos de 24 px.
-      const card = container.parentElement?.querySelector(TUTORIAL_CARD_SELECTOR)
-      const blocked =
-        card instanceof HTMLElement
-          ? [
-              growVertical(
-                toFlowRect(card.getBoundingClientRect(), project),
-                CARD_CLEARANCE_PX * flowPerScreen,
-              ),
-            ]
-          : []
-      const position = findClickPlacement({
+      const position = placementAtViewCenter(
         type,
-        preferred,
-        taken: current.components.map(boxOfComponent),
-        blocked,
-        visible: toFlowRect(rect, project),
-      })
+        useCircuitStore.getState().circuit,
+        rect,
+        cardRect,
+        project
+      )
       addComponent({ type, x: position.x, y: position.y })
     },
-    [addComponent, screenToFlowPosition],
+    [addComponent, screenToFlowPosition]
   )
 
   useImperativeHandle(ref, () => ({ addAtViewCenter }), [addAtViewCenter])
@@ -321,7 +236,12 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
         proOptions={{ hideAttribution: import.meta.env.PROD }}
         deleteKeyCode={null}
       >
-        <Background id="grid-minor" variant={BackgroundVariant.Lines} gap={GRID} color="var(--line)" />
+        <Background
+          id="grid-minor"
+          variant={BackgroundVariant.Lines}
+          gap={GRID}
+          color="var(--line)"
+        />
         <Background
           id="grid-major"
           variant={BackgroundVariant.Lines}

@@ -36,7 +36,9 @@ No entran en esta aplicación, ni como «mientras estamos»:
 | Lienzo | `@xyflow/react` 13 | Pan, zoom, drag y conexiones ya resueltos. Los cables son edges propios. |
 | Estado | Zustand 5 | Lo exige React Flow 13. El store es fino; la simulación no se guarda ahí. |
 | Simulación | Análisis nodal modificado, TypeScript puro | Circuitos de secundaria, testeable, sin WASM ni dependencias nativas. |
-| Tests | Vitest, entorno `node` | El riesgo está en el motor, no en el markup. |
+| Tests | Vitest en dos proyectos: `node` para dominio y `jsdom` + Testing Library para UI | El motor exige precisión numérica; la interfaz también se prueba sin depender de un navegador real. |
+| Cobertura | `@vitest/coverage-v8` con umbrales en `vite.config.ts` | La línea base alta evita regresiones silenciosas en dominio, store y UI. |
+| Formato y lint | Prettier integrado en ESLint (`eslint-plugin-prettier`) | Una sola verificación en CI local: `lint` falla si el formato no coincide. |
 | Íconos | `lucide-react` | Una sola familia, tree-shakeable. |
 | Fuentes | `@fontsource/nunito` y `@fontsource/ibm-plex-mono` | Empaquetadas. El aula puede quedar sin red después de cargar la app. |
 | Persistencia | `localStorage` | Alcanza para retomar un circuito. Sin cuenta no hay fricción ni datos personales. |
@@ -206,9 +208,13 @@ src/
     StatusBanner.tsx
   test/
     fixtures.ts
+    setup.ui.ts
+    store.ts
+    mocks/
+      reactFlow.tsx
 ```
 
-Alias `@/` → `src/`. Tests colocados junto al módulo (`linear.test.ts` al lado de `linear.ts`) o en `src/domain/**/__tests__`. Una sola convención por tarea: archivo hermano `*.test.ts`.
+Alias `@/` → `src/`. Tests colocados junto al módulo (`linear.test.ts` al lado de `linear.ts`): archivo hermano `*.test.ts` para lógica y dominio (`environment: "node"`), y `*.test.tsx` para hooks, componentes y UI (`environment: "jsdom"` con `src/test/setup.ui.ts`). Los tests de UI usan dominio y store reales y simulan solo fronteras externas (React Flow, `matchMedia`, `ResizeObserver`, storage, timers); los ayudantes reutilizables viven en `src/test/`.
 
 ## 7. Modelo de dominio
 
@@ -792,7 +798,8 @@ Los ejemplos no se guardan hasta que el alumno modifica el circuito cargado. Car
 
 ## 17. Calidad
 
-- `pnpm test`, `pnpm run lint` y `pnpm run build` en verde al cierre de cada tarea que toque código. Nunca `npm`, `yarn` ni `bun`.
+- `pnpm run format:check`, `pnpm run lint`, `pnpm test`, `pnpm run test:coverage` y `pnpm run build` en verde al cierre de cada tarea que toque código. Nunca `npm`, `yarn` ni `bun`.
+- Prettier es el formateador; `eslint-plugin-prettier/recommended` va al final de `eslint.config.js`. La cobertura debe superar los umbrales de `vite.config.ts` (95 % statements/líneas/funciones, 85 % ramas).
 - TypeScript `strict` y `noUncheckedIndexedAccess`. No usar `any`. No usar `as` para callar un error de dominio; un type guard es aceptable en el borde del JSON guardado.
 - Sin `console.log` dejado en el store o en el motor. Un error de persistencia puede usar `console.warn` una sola vez.
 - Sin comentarios que narren el código. Sí comentarios donde el sello MNA o la conversión de coordenadas no se entienden solos.

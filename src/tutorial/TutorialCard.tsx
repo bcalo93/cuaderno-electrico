@@ -6,6 +6,7 @@ import { isConditionMet } from "@/domain/tutorial/conditions"
 import type { ConditionFacts } from "@/domain/tutorial/conditions"
 import { useCircuitStore } from "@/store/circuitStore"
 import { useSimulation } from "@/store/useSimulation"
+import { advanceTutorial } from "@/tutorial/advanceTutorial"
 
 /** Segundos sin cumplir la condición antes de mostrar la ayuda del paso. */
 const HELP_DELAY_MS = 40_000
@@ -62,7 +63,7 @@ export function TutorialCard({ onShowExamples }: TutorialCardProps): ReactElemen
       lampBrightness: Object.values(result.lamps).map((lamp) => lamp.brightness),
       switchToggled: tutorial.switchToggled,
     }),
-    [circuit, result.lamps, tutorial.switchToggled],
+    [circuit, result.lamps, tutorial.switchToggled]
   )
 
   const step = tutorial.completed ? undefined : TUTORIAL_STEPS[tutorial.stepIndex]
@@ -90,22 +91,7 @@ export function TutorialCard({ onShowExamples }: TutorialCardProps): ReactElemen
   function handleNext(): void {
     // Si el alumno se adelantó, los pasos cuya condición ya se cumple se saltan
     // (arquitectura 13). Los pasos `ack` siempre se muestran.
-    let next = tutorial.stepIndex + 1
-    while (next < TUTORIAL_STEPS.length) {
-      const candidate = TUTORIAL_STEPS[next]
-      if (candidate === undefined || candidate.condition.type === "ack") {
-        break
-      }
-      if (!isConditionMet(candidate.condition, facts)) {
-        break
-      }
-      next += 1
-    }
-    if (next >= TUTORIAL_STEPS.length) {
-      setTutorial({ stepIndex: TUTORIAL_STEPS.length, completed: true })
-      return
-    }
-    setTutorial({ stepIndex: next })
+    setTutorial(advanceTutorial(tutorial.stepIndex, TUTORIAL_STEPS, facts))
   }
 
   function handleDismiss(): void {
@@ -161,7 +147,9 @@ export function TutorialCard({ onShowExamples }: TutorialCardProps): ReactElemen
             </button>
           </div>
         ) : (
-          <p className={`mt-4 ${helpVisible && step.help !== null ? "" : "text-[var(--ink-soft)]"}`}>
+          <p
+            className={`mt-4 ${helpVisible && step.help !== null ? "" : "text-[var(--ink-soft)]"}`}
+          >
             {helpVisible && step.help !== null ? step.help : "Te espero"}
           </p>
         )}
