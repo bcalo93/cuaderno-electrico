@@ -1,64 +1,52 @@
 # Circuito eléctrico
 
-Simulador web de circuitos de corriente continua para estudiantes de secundaria. Se arman esquemas con drag and drop (pila, lámpara, resistencia, interruptor, medidores) y se ve la corriente, el brillo y si el circuito está en serie o en paralelo.
+Simulador web de circuitos de corriente continua para estudiantes de secundaria. Permite armar circuitos con pilas, resistencias, lámparas, interruptores y medidores; observar corriente y brillo; y explorar serie y paralelo con un tutorial y cinco ejemplos. Incluye ilustraciones esquemáticas y realistas, y guarda el circuito localmente en el navegador.
 
-## Uso
+## Inicio rápido
 
-El gestor de paquetes es **pnpm**. No se usa npm, yarn ni bun: ni para instalar, ni para correr scripts, ni para tocar el lockfile.
+Requiere Node.js 22 o superior. El gestor de paquetes es **pnpm 12.26.0**, fijado en `package.json`.
 
 ```sh
-pnpm install      # instalar dependencias (Node.js 22 o más)
-pnpm run dev             # servidor de desarrollo en http://localhost:5173
-pnpm test                # tests con Vitest (dominio + UI)
-pnpm test:ui             # solo tests de UI con jsdom
-pnpm run test:coverage   # cobertura con umbrales
-pnpm run lint            # ESLint (incluye Prettier) sobre src/ y la configuración
-pnpm run format          # Prettier --write .
-pnpm run format:check    # verifica el formato sin escribir
-pnpm run build           # build estático en dist/ (tsc -b && vite build)
+pnpm install
+pnpm run dev
 ```
 
-Para arrancar: instala, corre `pnpm run dev` y abre la URL que imprime Vite. Las decisiones de stack, modelo y motor están en [docs/arquitectura.md](docs/arquitectura.md) (sección 15, ADRs); lo que se ve en pantalla está en [docs/diseno.md](docs/diseno.md).
+Abre la URL que imprime Vite. Los comandos disponibles son:
 
-## Documentos
+| Comando                  | Uso                                                      |
+| ------------------------ | -------------------------------------------------------- |
+| `pnpm test`              | Tests de dominio y de interfaz                           |
+| `pnpm test:ui`           | Solo los tests de interfaz (`jsdom`)                     |
+| `pnpm run test:coverage` | Tests con reporte y umbrales de cobertura                |
+| `pnpm run lint`          | ESLint, incluido el formato de Prettier                  |
+| `pnpm run format`        | Aplicar el formato                                       |
+| `pnpm run format:check`  | Verificar el formato                                     |
+| `pnpm run build`         | Compilar TypeScript y generar la SPA estática en `dist/` |
 
-| Documento                                                  | Para qué                                                                            |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [docs/arquitectura.md](docs/arquitectura.md)               | Stack, capas, modelo de dominio, motor de simulación y decisiones que no se reabren |
-| [docs/diseno.md](docs/diseno.md)                           | Pedagogía, layout, símbolos, copy en español, tutorial y ejemplos                   |
-| [docs/plan-implementacion.md](docs/plan-implementacion.md) | Tareas atómicas (T01–T18) para subagentes, una por vez                              |
-| [docs/plan-set-realista.md](docs/plan-set-realista.md)     | Set pictórico: assets ya dibujados y tareas R1–R3 para enchufarlos                  |
+## Documentación
 
-Empieza por la arquitectura. No implementes fuera del plan.
+| Documento                                    | Para qué                                                               |
+| -------------------------------------------- | ---------------------------------------------------------------------- |
+| [AGENTS.md](AGENTS.md)                       | Documentos de referencia y criterios de terminado                      |
+| [docs/arquitectura.md](docs/arquitectura.md) | Alcance, capas, modelo, simulación, persistencia y decisiones cerradas |
+| [docs/diseno.md](docs/diseno.md)             | Interfaz, símbolos, copy en español, tutorial y ejemplos               |
 
-## Fuera de alcance
+La arquitectura define el alcance y las reglas técnicas; el diseño define la presentación y los textos visibles. El alcance fuera de v1 está en la sección 2 de la arquitectura.
 
-Para el próximo agente: esto no entra, ni como «mientras estamos» (arquitectura 2).
+## Stack y versiones instaladas
 
-- Corriente alterna, capacitores, bobinas, diodos, transistores y circuitos integrados.
-- Motor SPICE, netlists de fabricante, análisis transitorio o frecuencial.
-- Protoboard fotográfica: el modelo mental es el esquema, no el laboratorio físico.
-- Cuentas, clases, backend, base de datos, sincronización en la nube, colaboración en tiempo real, exportación a PDF o modo docente con monitoreo de alumnos.
-- Aplicación de escritorio o móvil nativa: el objetivo de despliegue es un build estático (`vite build`).
+React 19, TypeScript, Vite, Tailwind CSS 4, `@xyflow/react` 13, Zustand 5, Vitest, Testing Library y Prettier integrado en ESLint. La simulación propia usa análisis nodal modificado. Los componentes son datos planos descritos por un catálogo; no hay backend.
 
-## Stack
-
-React 19, TypeScript, Vite, Tailwind CSS 4, `@xyflow/react` 13, Zustand 5, Vitest (entorno `node` y `jsdom` con Testing Library) y Prettier integrado en ESLint. Dependencias con pnpm, nunca con npm. Simulación propia por análisis nodal modificado. Cada componente es un dato plano más una especificación en un catálogo; no hay jerarquía de clases. Sin backend.
-
-## Versiones instaladas
-
-| Paquete                       | Versión |
-| ----------------------------- | ------- |
-| `react`                       | 19.3.1  |
-| `vite`                        | 8.4.1   |
-| `tailwindcss`                 | 4.3.5   |
-| `@xyflow/react`               | 13.0.3  |
-| `zustand`                     | 5.1.0   |
-| `vitest`                      | 5.1.2   |
-| `@vitest/coverage-v8`         | 5.1.2   |
-| `@testing-library/react`      | 16.3.3  |
-| `@testing-library/user-event` | 14.6.15 |
-| `jsdom`                       | 31.3.0  |
-| `prettier`                    | 3.10.3  |
-
-Instalado con pnpm 12.26.0 (`packageManager` fijado en `package.json`). Combinación estable para el peer de `typescript-eslint`: `typescript` 6.0.3 en lugar de 7.x, porque ese plugin pide `<6.1.0`.
+| Paquete                          | Versión |
+| -------------------------------- | ------- |
+| `react`                          | 19.3.1  |
+| `typescript`                     | 6.0.3   |
+| `vite`                           | 8.4.1   |
+| `tailwindcss`                    | 4.3.5   |
+| `@xyflow/react`                  | 13.0.3  |
+| `zustand`                        | 5.1.0   |
+| `vitest` y `@vitest/coverage-v8` | 5.1.2   |
+| `@testing-library/react`         | 16.3.3  |
+| `@testing-library/user-event`    | 14.6.15 |
+| `jsdom`                          | 31.3.0  |
+| `prettier`                       | 3.10.3  |

@@ -59,14 +59,14 @@ Medidas:
 
 Entre 768 y 1099 px:
 
-- La paleta se vuelve un riel de 72 px con solo el símbolo. El nombre aparece en `title` y al foco.
+- La paleta se vuelve un riel de 72 px con solo el símbolo. El nombre se conserva como `title` y como nombre accesible del botón, aunque no se muestre en el riel.
 - El inspector no está fijo. Un botón «Detalles» en la barra superior abre un panel superpuesto de 320 px desde la derecha, con cierre claro.
 
 Menos de 768 px:
 
 - Paleta horizontal bajo la barra superior, con scroll lateral, símbolos de 44 px.
 - Inspector como hoja inferior al seleccionar algo, altura máxima 45 % del alto, con agarre de cierre.
-- El tutorial queda arriba del contenido, no tapa los bornes del centro. Si no entra, se puede minimizar a una línea.
+- La tarjeta del tutorial queda arriba y centrada en el lienzo. Agregar con clic evita el área que cubre; se puede cerrar con «Ahora no».
 
 El lienzo nunca queda con menos de 280 px de alto útil.
 
@@ -308,7 +308,7 @@ No mencionar la ley de Ohm por nombre en este panel. Si se selecciona una resist
 
 ## 14. Tutorial
 
-Tarjeta de 360 px de ancho máximo, anclada abajo al centro del lienzo, a 16 px de la barra inferior. Fondo `--panel`, borde `--line-strong`, radio 8. No bloquea clics al lienzo: no hay overlay oscuro. El elemento que toca el paso, si se puede señalar, recibe un anillo `--accent` pulsante de 1.5 s. Con `prefers-reduced-motion`, el anillo queda fijo.
+Tarjeta de 360 px de ancho máximo, anclada abajo al centro del lienzo, a 16 px de la barra inferior en escritorio; en menos de 768 px queda arriba y centrada. Fondo `--panel`, borde `--line-strong`, radio 8. No bloquea clics al lienzo: no hay overlay oscuro. El elemento que toca el paso, si se puede señalar, recibe un anillo `--accent` pulsante de 1.5 s. Con `prefers-reduced-motion`, el anillo queda fijo.
 
 Partes de la tarjeta: un contador «2 de 7», título, cuerpo, y un botón. El botón dice «Seguir» solo si la condición es `ack` o si la condición de acción ya se cumplió. Si todavía no, el botón no está y en su lugar se lee «Te espero» en `--ink-soft`. A los 40 s sin cumplir, esa línea se reemplaza por el texto de ayuda del paso.
 

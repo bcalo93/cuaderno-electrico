@@ -2,7 +2,7 @@
 
 Simulador de circuitos de corriente continua para secundaria. Una sola página, todo en el navegador, sin cuentas y sin servidor.
 
-Este documento es normativo. Si una tarea del plan y este documento discrepan, gana este documento. Si hace falta cambiar una decisión de la sección «Decisiones cerradas», hay que actualizar este archivo en la misma tarea y dejar constancia en el reporte. No se reabre una decisión por preferencia personal del implementador.
+Este documento es normativo para el modelo, las capas, la simulación y la persistencia. Para la presentación y los textos visibles, rige [el documento de diseño](diseno.md). Si se cambia una decisión cerrada, se actualiza este documento en la misma tarea y se registra la nueva decisión como ADR; no se reabre por preferencia personal.
 
 ## 1. Objetivo
 
@@ -29,20 +29,20 @@ No entran en esta aplicación, ni como «mientras estamos»:
 
 | Capa | Elección | Por qué |
 | --- | --- | --- |
-| Lenguaje | TypeScript en modo `strict` | El dominio es numérico. Los tipos evitan que un subagente confunda un cable con una rama. |
+| Lenguaje | TypeScript en modo `strict` | El dominio es numérico. Los tipos evitan confundir un cable con una rama. |
 | UI | React 19 | Ecosistema y encaje con React Flow. |
-| Build | Vite, última estable que resuelva peers sin `--force` | SPA estática, arranque rápido, sin SSR. |
+| Build | Vite 8 | SPA estática, arranque rápido, sin SSR. |
 | Estilos | Tailwind CSS 4 con `@tailwindcss/vite` | Tokens en CSS. No usar el flujo de Tailwind 3 (`tailwindcss init`, `postcss.config.js`). |
 | Lienzo | `@xyflow/react` 13 | Pan, zoom, drag y conexiones ya resueltos. Los cables son edges propios. |
 | Estado | Zustand 5 | Lo exige React Flow 13. El store es fino; la simulación no se guarda ahí. |
 | Simulación | Análisis nodal modificado, TypeScript puro | Circuitos de secundaria, testeable, sin WASM ni dependencias nativas. |
 | Tests | Vitest en dos proyectos: `node` para dominio y `jsdom` + Testing Library para UI | El motor exige precisión numérica; la interfaz también se prueba sin depender de un navegador real. |
-| Cobertura | `@vitest/coverage-v8` con umbrales en `vite.config.ts` | La línea base alta evita regresiones silenciosas en dominio, store y UI. |
-| Formato y lint | Prettier integrado en ESLint (`eslint-plugin-prettier`) | Una sola verificación en CI local: `lint` falla si el formato no coincide. |
+| Cobertura | `@vitest/coverage-v8` con umbrales de 100 % en `vite.config.ts` | Evita regresiones en dominio, store y UI. |
+| Formato y lint | Prettier integrado en ESLint (`eslint-plugin-prettier`) | `pnpm run lint` verifica reglas y formato. |
 | Íconos | `lucide-react` | Una sola familia, tree-shakeable. |
 | Fuentes | `@fontsource/nunito` y `@fontsource/ibm-plex-mono` | Empaquetadas. El aula puede quedar sin red después de cargar la app. |
 | Persistencia | `localStorage` | Alcanza para retomar un circuito. Sin cuenta no hay fricción ni datos personales. |
-| Gestor de paquetes | pnpm | Único permitido. No usar npm, yarn ni bun para instalar, ejecutar scripts ni generar el proyecto. |
+| Gestor de paquetes | pnpm 12.26.0 | Único permitido. No usar npm, yarn ni bun para instalar ni ejecutar scripts. |
 
 Descartado, y por qué:
 
@@ -52,20 +52,9 @@ Descartado, y por qué:
 - **Redux.** Más ceremonia que estado. Zustand alcanza.
 - **Backend.** Un simulador de aula no debe pedir email.
 
-Restricciones de instalación para T01:
+Node.js 22 o superior. Las versiones exactas están fijadas en `package.json` y `pnpm-lock.yaml`; el README resume las principales versiones instaladas. TypeScript permanece en la línea 6.0 porque `typescript-eslint` requiere una versión menor que 6.1.
 
-- `react` y `react-dom` en la línea 19.
-- `@xyflow/react` en la línea 13.
-- `zustand` en la línea 5.
-- Tailwind 4 vía plugin de Vite. El CSS de React Flow se importa después de Tailwind, dentro de una capa, como indica la documentación de `@xyflow/react` 13: `@import "tailwindcss";` y luego `@import "@xyflow/react/style.css";` dentro de `@layer base`, o el orden que la versión instalada documente para no perder los estilos del lienzo. Verificar en el navegador que el fondo del lienzo y los handles se ven.
-- Gestor único: pnpm. El lockfile es `pnpm-lock.yaml`. No puede quedar `package-lock.json`, `yarn.lock` ni `bun.lock`.
-- `package.json` incluye `packageManager` con la versión de pnpm usada, por ejemplo `pnpm@10.12.1`.
-- Instalar y agregar con `pnpm install` y `pnpm add`. Ejecutar scripts con `pnpm test`, `pnpm run lint`, `pnpm run build` y `pnpm run dev`.
-- Si un generador deja un lockfile de npm, borrarlo junto con `node_modules` y reinstalar con pnpm antes de cerrar la tarea.
-- Si un peer dependency no resuelve, bajar la versión menor conflictiva. Prohibido `--force` y `pnpm config set ignore-dep-scripts` para saltarse el problema. No usar `npm install` como escape.
-- Anotar en el README las versiones efectivamente instaladas.
-
-Node 22 o superior. Campo `engines` de `package.json`: `>=22`.
+En `src/index.css`, `@import "tailwindcss";` va antes de `@import "@xyflow/react/style.css" layer(base);` para conservar los estilos del lienzo.
 
 ## 4. Vista del sistema
 
@@ -80,8 +69,8 @@ flowchart LR
   end
 
   subgraph app [Aplicación]
-    Store[Zustand: circuito y UI]
-    Adapter[Adaptador toFlow / fromFlow]
+    Store[Zustand: circuito, UI y apariencia]
+    Adapter[Adaptador toFlow / canvasModel]
   end
 
   subgraph domain [Dominio puro]
@@ -123,7 +112,7 @@ El catálogo (`src/domain/catalog`) también es dominio puro. Describe cada tipo
 
 ### 5.2 Store (`src/store`)
 
-Única fuente de verdad en runtime del circuito editable, la selección, el historial y el progreso del tutorial. No guarda el resultado de la simulación. Ese resultado se deriva con un hook para que no pueda quedar viejo.
+Única fuente de verdad en runtime del circuito editable, la selección, el historial, el progreso del tutorial y la preferencia de ilustración. No guarda el resultado de la simulación. Ese resultado se deriva con un hook para que no pueda quedar viejo.
 
 ### 5.3 Editor (`src/editor`)
 
@@ -139,77 +128,92 @@ Pasos del tutorial, circuitos de ejemplo y strings compartidos. Datos, no lógic
 
 ## 6. Estructura de carpetas
 
-Crear solo lo que la tarea en curso necesita. El árbol completo previsto es:
+Resumen de la estructura implementada. Los tests se colocan junto al módulo que prueban; los helpers compartidos están en `src/test/`.
 
 ```
 src/
-  main.tsx
   App.tsx
+  main.tsx
   index.css
+  content/
+    examples.ts
+    tutorial.ts
   domain/
-    model/
+    analysis/
+      explain.ts
+      format.ts
+      topology.ts
+    catalog/
+      ammeter.ts
+      battery.ts
+      index.ts
+      junction.ts
+      lamp.ts
+      resistance.ts
+      resistor.ts
+      switch.ts
       types.ts
-      ids.ts
+      voltmeter.ts
+    model/
+      circuit.ts
       constants.ts
       geometry.ts
-      circuit.ts
-    catalog/
+      ids.ts
       types.ts
-      resistance.ts
-      battery.ts
-      resistor.ts
-      lamp.ts
-      switch.ts
-      ammeter.ts
-      voltmeter.ts
-      junction.ts
-      index.ts
     simulation/
-      types.ts
-      linear.ts
-      netlist.ts
-      mna.ts
       interpret.ts
+      linear.ts
+      mna.ts
+      netlist.ts
       simulate.ts
-    analysis/
-      topology.ts
-      explain.ts
+      types.ts
     tutorial/
       conditions.ts
-  content/
-    copy.ts
-    tutorial.ts
-    examples.ts
   store/
+    appearance.ts
     circuitStore.ts
+    persistence.ts
     useSimulation.ts
   editor/
-    constants.ts
-    toFlow.ts
     CircuitCanvas.tsx
-    nodes/
-      ComponentNode.tsx
-      symbols.tsx
+    canvasModel.ts
+    constants.ts
+    placement.ts
+    shortcuts.ts
+    toFlow.ts
     edges/
       WireEdge.tsx
+      wireEdgeModel.ts
+    inspector/
+      fields.tsx
+      Inspector.tsx
+      inspectorModel.ts
+      numberField.ts
+    nodes/
+      ComponentNode.tsx
+      componentNodeModel.ts
+      realistic.tsx
+      symbols.tsx
+      symbolSets.ts
     palette/
       Palette.tsx
-    inspector/
-      Inspector.tsx
     toolbar/
+      status.ts
       Toolbar.tsx
   tutorial/
+    advanceTutorial.ts
     TutorialCard.tsx
   ui/
     AppShell.tsx
-    ExplanationPanel.tsx
-    ExamplesDialog.tsx
     EmptyState.tsx
+    ExamplesDialog.tsx
+    ExplanationPanel.tsx
+    focusTrap.ts
     StatusBanner.tsx
   test/
     fixtures.ts
-    setup.ui.ts
     store.ts
+    setup.ui.ts
     mocks/
       reactFlow.tsx
 ```
@@ -649,11 +653,11 @@ interface Explanation {
 
 Prioridad:
 
-1. `short` o `empty` o `no-source` → el mensaje de estado, kind acorde.
+1. `short` o `empty` → el mensaje de estado. `no-source` usa el texto de diseño y el kind `empty`.
 2. `open` → texto de circuito abierto.
-3. Si hay un grupo en serie con al menos dos lámparas → `series`.
-4. Si hay un grupo en paralelo con al menos dos lámparas → `parallel`.
-5. Si se dan 3 y 4 → `mixed`.
+3. Si hay un grupo en serie y otro en paralelo, ambos con al menos dos cargas → `mixed`.
+4. Si solo hay un grupo en serie con al menos dos cargas → `series`.
+5. Si solo hay un grupo en paralelo con al menos dos cargas → `parallel`.
 6. Si no, `simple`.
 
 Los textos exactos están en el documento de diseño. `explain` rellena los números con el formateador de la sección 12. No inventa otras lecciones (Kirchhoff por nombre, mallas, potencias) en la v1.
@@ -670,7 +674,10 @@ interface CircuitStore {
     active: boolean
     stepIndex: number
     completed: boolean
+    switchToggled: boolean
   }
+  symbolSet: "schematic" | "realistic"
+  dirty: boolean
   addComponent: (...) => void
   moveComponent: (id: string, x: number, y: number) => void
   rotateComponent: (id: string) => void
@@ -685,6 +692,7 @@ interface CircuitStore {
   loadCircuit: (circuit: Circuit) => void
   select: (selection: CircuitStore["selection"]) => void
   setTutorial: (patch: Partial<CircuitStore["tutorial"]>) => void
+  setSymbolSet: (next: CircuitStore["symbolSet"]) => void
 }
 ```
 
@@ -697,6 +705,7 @@ Historial:
 - `moveComponent` no se llama por píxel. El lienzo llama una vez al soltar, con la posición final. Un arrastre = una entrada de deshacer.
 - `loadCircuit` y `clear` vacían el historial.
 - Las copias son `structuredClone`.
+- Las acciones que cambian el circuito y `setTutorial` marcan `dirty`; cargar un circuito lo deja en `false`. Cambiar `symbolSet` no altera el circuito, el historial ni `dirty`.
 
 La simulación no viaja en el store:
 
@@ -708,7 +717,7 @@ Deriva de `circuit` con `useMemo`. Circuitos de aula tienen menos de 30 componen
 
 ## 11. Adaptador de React Flow
 
-`toFlow(circuit, result)` produce nodos y edges controlados.
+`toFlow(circuit, selection)` produce nodos y edges controlados. La simulación se lee por separado desde los nodos y los edges.
 
 - `nodes` y `edges` son controlled. `onNodesChange` solo aplica cambios de posición y selección, traducidos al store. Ignorar borrados que vengan de React Flow si no pasaron por `removeSelected`, o traducirlos al comando de dominio. Una sola puerta de borrado.
 - Handles de tipo `source` en todos los bornes, con `connectionMode={ConnectionMode.Loose}` para que cualquier borne conecte con cualquier otro. Sin este prop los cables no se pueden crear.
@@ -716,9 +725,9 @@ Deriva de `circuit` con `useMemo`. Circuitos de aula tienen menos de 30 componen
 - Edges de tipo propio `wire`, nunca `default` ni `bezier`.
 - `ConnectionLineType.SmoothStep`.
 - Snap del lienzo a `GRID`.
-- Sin minimapa. Sin panel de atribución visible: `proOptions={{ hideAttribution: true }}` solo si la licencia de la versión instalada lo permite; si no, dejar la atribución. No ocultarla por CSS.
+- Sin minimapa. `CircuitCanvas` usa `proOptions={{ hideAttribution: import.meta.env.PROD }}`: la atribución se ve en desarrollo y se oculta en producción. No ocultarla por CSS; comprobar los términos de la versión instalada antes de cambiar este ajuste.
 
-Arrastre desde la paleta: el patrón oficial de React Flow (`onDragOver` + `onDrop` + `screenToFlowPosition`). Al soltar, el centro se snapea. Un clic en la paleta, sin arrastrar, también agrega el componente en el centro visible del lienzo, desplazado 24 px si ese punto está ocupado. El clic existe para teclado y para cuando el drag falla en un trackpad.
+Arrastre desde la paleta: el patrón oficial de React Flow (`onDragOver` + `onDrop` + `screenToFlowPosition`). Al soltar, el centro se snapea. Un clic en la paleta también agrega el componente cerca del centro visible del lienzo, en el lugar libre más cercano en pasos de 24 px. La búsqueda evita las cajas de componentes existentes y las zonas cubiertas por la tarjeta del tutorial, y prefiere un lugar dentro del área visible. El clic existe para teclado y para cuando el drag falla en un trackpad.
 
 ## 12. Formato de números
 
@@ -741,13 +750,13 @@ type StepCondition =
   | { type: "switchToggled" }
 ```
 
-`lampLit` es verdadero si alguna lámpara tiene brillo mayor que 0.05. `switchToggled` lo registra el store la primera vez que `toggleSwitch` ocurre con el tutorial activo; no es derivable del circuito. Guardar `switchToggled: boolean` dentro de `tutorial` en el store. La arquitectura lo fija aquí para que T07 deje el campo y T15 no reescriba el store.
+`lampLit` es verdadero si alguna lámpara tiene brillo mayor que 0.05. `switchToggled` lo registra el store cuando `toggleSwitch` ocurre con el tutorial activo; no es derivable del circuito. Se conserva como `boolean` dentro de `tutorial`.
 
 El contenido de los pasos está en el documento de diseño. El runner no bloquea el lienzo: si el alumno se adelanta, los pasos cuya condición ya se cumple se saltan al pulsar «Seguir» o al evaluar.
 
 ## 14. Persistencia
 
-Clave `circuito-electrico:v1`.
+El archivo del circuito se guarda en `localStorage` con la clave `circuito-electrico:v1`.
 
 ```ts
 interface SaveFile {
@@ -758,9 +767,11 @@ interface SaveFile {
 }
 ```
 
-Guardado automático 300 ms después del último cambio. Si `version` no es 1 o el JSON no tiene la forma esperada, ignorar y empezar vacío. No lanzar. `seedIds` después de hidratar.
+El guardado automático espera 300 ms después del último cambio en el circuito o el tutorial y escribe solo si `dirty` es verdadero. Si `version` no es 1 o el JSON no tiene la forma esperada, se ignora y se empieza vacío; los errores de almacenamiento no detienen la aplicación. `seedIds` se llama al hidratar un archivo y al cargar un ejemplo.
 
-Los ejemplos no se guardan hasta que el alumno modifica el circuito cargado. Cargar un ejemplo pide confirmación si el circuito actual tiene componentes.
+Al cargar un ejemplo, `dirty` queda en `false`, así que no se escribe inmediatamente. El primer cambio posterior en el circuito o el tutorial lo habilita para guardarse. Cargar un ejemplo pide confirmación si el circuito actual tiene componentes.
+
+La preferencia de ilustración se guarda aparte, en `circuito-electrico:symbol-set`, como `schematic` o `realistic` (sin JSON). Si falta, es inválida o el almacenamiento no está disponible, se usa `schematic`. No forma parte de `SaveFile`, del historial ni de `dirty`; se escribe al cambiar la preferencia.
 
 ## 15. Decisiones cerradas
 
@@ -778,11 +789,11 @@ Los ejemplos no se guardan hasta que el alumno modifica el circuito cargado. Car
 
 **ADR-007. Sin modos de herramienta.** No hay estado `tool: "wire" | "delete" | "select"`. Esos modos confunden en secundaria y no están en el diseño.
 
-**ADR-008. Una tarea, un dueño.** El plan asigna archivos. Una tarea no refactoriza archivos que no lista, aunque «queden más lindos».
+**ADR-008. pnpm.** Toda instalación y todo script pasan por pnpm. No se usan npm, yarn ni bun.
 
-**ADR-009. pnpm.** Toda instalación y todo script pasan por pnpm. Un `npm install`, un `package-lock.json` o un comando `npm test` en el cierre de una tarea es un defecto, aunque el resultado sea el mismo.
+**ADR-009. Catálogo, no clases.** Cada tipo de componente es un dato plano más una especificación sin estado. No se usan clases de componentes ni métodos de instancia que sellen la matriz. El rol eléctrico es el contrato entre el catálogo y el solver; `electricalOf()` es el único lugar que decide el comportamiento eléctrico por `component.type`.
 
-**ADR-010. Catálogo, no clases.** Cada tipo de componente es un dato plano más una especificación sin estado. Prohibido `class Component`, `extends` entre tipos, y métodos de instancia que sellen la matriz. El rol eléctrico es el contrato entre el catálogo y el solver. Un segundo `switch` sobre `component.type` para decidir rama, sello o serie es un defecto de la tarea que lo introdujo.
+**ADR-010. Preferencia de ilustración separada.** `schematic` o `realistic` se guarda fuera del circuito y del archivo `SaveFile`. No cambia el modelo eléctrico ni forma parte del historial.
 
 ## 16. Riesgos
 
@@ -793,13 +804,14 @@ Los ejemplos no se guardan hasta que el alumno modifica el circuito cargado. Car
 | Centro vs esquina superior izquierda | Conversión única en el adaptador, con test. |
 | Matriz singular mostrada como `NaN` | Cortocircuito topológico y captura de `SingularMatrixError`. |
 | El tutorial se traba exigiendo un cableado exacto | Las condiciones piden «lámpara encendida» o «interruptor accionado», no una topología concreta. Serie y paralelo se enseñan con ejemplos cargados. |
-| Subagentes agregan capacitores o cuentas | No objetivos y ADRs. El orquestador rechaza la tarea. |
-| Un subagente modela los tipos con clases | ADR-010. El dato tiene que seguir siendo JSON. |
+| Se agregan funciones fuera del alcance | No objetivos de la sección 2. |
+| El modelo de componentes se acopla a la presentación | ADR-009 y las reglas de capas. |
 
 ## 17. Calidad
 
-- `pnpm run format:check`, `pnpm run lint`, `pnpm test`, `pnpm run test:coverage` y `pnpm run build` en verde al cierre de cada tarea que toque código. Nunca `npm`, `yarn` ni `bun`.
-- Prettier es el formateador; `eslint-plugin-prettier/recommended` va al final de `eslint.config.js`. La cobertura debe superar los umbrales de `vite.config.ts` (95 % statements/líneas/funciones, 85 % ramas).
-- TypeScript `strict` y `noUncheckedIndexedAccess`. No usar `any`. No usar `as` para callar un error de dominio; un type guard es aceptable en el borde del JSON guardado.
-- Sin `console.log` dejado en el store o en el motor. Un error de persistencia puede usar `console.warn` una sola vez.
+- `vite.config.ts` exige 100 % de cobertura en statements, branches, functions y lines.
+- `eslint-plugin-prettier/recommended` integra Prettier al lint.
+- TypeScript usa `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax` y `erasableSyntaxOnly`. Usar `import type` para imports de tipos y evitar enums, namespaces y parameter properties.
+- No usar `any` ni `as` para silenciar errores de tipos del dominio; los type guards son válidos en el límite del JSON guardado.
+- No dejar `console.log` en `src/`. Un error de persistencia puede usar `console.warn` una sola vez.
 - Sin comentarios que narren el código. Sí comentarios donde el sello MNA o la conversión de coordenadas no se entienden solos.
