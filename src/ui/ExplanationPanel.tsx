@@ -8,7 +8,7 @@ import { StatusBanner } from "@/ui/StatusBanner"
  * El cuerpo llega como texto plano desde `explain`; aquí solo se parte donde
  * empieza un valor formateado (`0,45 A`, `4,5 V`) y esa parte se pinta en mono.
  */
-function bodyWithMonoValues(body: string): ReactNode[] {
+export function bodyWithMonoValues(body: string): ReactNode[] {
   const measurement = /\d[\d.,]*(?:\s?(?:[a-zA-Z]*Ω|[a-zA-Z]+))?/g
   const parts: ReactNode[] = []
   let cursor = 0

@@ -1,8 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
-import { addComponent } from "@/domain/model/circuit"
+import { addComponent, connect, createCircuit } from "@/domain/model/circuit"
 import { Inspector } from "@/editor/inspector/Inspector"
 import { useCircuitStore } from "@/store/circuitStore"
 import { litLampCircuit, singleBatteryCircuit } from "@/test/fixtures"
@@ -46,6 +46,38 @@ describe("Inspector", () => {
     expect(screen.getByRole("textbox", { name: "Tensión nominal" })).toBeInTheDocument()
   })
 
+  it("no agrega historial si el valor numérico no cambia", () => {
+    installCircuit(singleBatteryCircuit(), {
+      selection: { kind: "component", id: "battery_1" },
+    })
+    render(<Inspector />)
+
+    const voltage = screen.getByRole("textbox", { name: "Voltaje" })
+    fireEvent.focus(voltage)
+    fireEvent.blur(voltage)
+
+    expect(useCircuitStore.getState().past).toHaveLength(0)
+  })
+
+  it("no agrega historial si la etiqueta no cambia", () => {
+    installCircuit(singleBatteryCircuit(), {
+      selection: { kind: "component", id: "battery_1" },
+    })
+    render(<Inspector />)
+    const label = screen.getByRole("textbox", { name: "Etiqueta" })
+    fireEvent.focus(label)
+    act(() => {
+      useCircuitStore.getState().updateComponent("battery_1", { label: "Fuente" })
+    })
+
+    fireEvent.change(label, {
+      target: { value: "Fuente" },
+    })
+
+    expect(useCircuitStore.getState().past).toHaveLength(1)
+    expect(useCircuitStore.getState().circuit.components[0]?.label).toBe("Fuente")
+  })
+
   it("alterna un interruptor desde el inspector", async () => {
     const user = userEvent.setup()
     const circuit = addComponent(singleBatteryCircuit(), {
@@ -84,6 +116,35 @@ describe("Inspector", () => {
     await user.click(screen.getByRole("button", { name: "Quitar cable" }))
     expect(useCircuitStore.getState().circuit.wires).toHaveLength(1)
     expect(useCircuitStore.getState().selection).toBeNull()
+  })
+
+  it("muestra un cable sin lecturas cuando une bornes de la misma unión", () => {
+    const junction = addComponent(createCircuit(), { type: "junction", x: 0, y: 0 })
+    const circuit = connect(
+      junction,
+      { componentId: "junction_1", terminalId: "n" },
+      { componentId: "junction_1", terminalId: "e" }
+    )
+    const wire = circuit.wires[0]
+    if (wire === undefined) {
+      throw new Error("falta el cable")
+    }
+    installCircuit(circuit, { selection: { kind: "wire", id: wire.id } })
+    render(<Inspector />)
+
+    expect(screen.getByRole("heading", { name: "Cable" })).toBeInTheDocument()
+    expect(screen.queryByText("Corriente")).not.toBeInTheDocument()
+    expect(screen.queryByText("Voltaje")).not.toBeInTheDocument()
+  })
+
+  it("no muestra el control Rotar para una unión", () => {
+    const circuit = addComponent(createCircuit(), { type: "junction", x: 0, y: 0 })
+    installCircuit(circuit, {
+      selection: { kind: "component", id: "junction_1" },
+    })
+    render(<Inspector />)
+
+    expect(screen.queryByRole("button", { name: "Rotar" })).not.toBeInTheDocument()
   })
 
   it("no renderiza nada si la selección apunta a un elemento inexistente", () => {

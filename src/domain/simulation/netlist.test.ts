@@ -168,6 +168,42 @@ describe("buildNetlist", () => {
   })
 })
 
+describe("cables entre bornes de la misma unión", () => {
+  beforeEach(() => {
+    resetIds()
+  })
+
+  it("un cable entre dos bornes de la misma unión no genera rama", () => {
+    const withJunction = addComponent(createCircuit(), { type: "junction", x: 0, y: 0 })
+    const circuit = connect(
+      withJunction,
+      { componentId: "junction_1", terminalId: "n" },
+      { componentId: "junction_1", terminalId: "e" }
+    )
+
+    const netlist = buildNetlist(circuit)
+    expect(netlist.nodeByTerminal["junction_1:n"]).toBe(netlist.nodeByTerminal["junction_1:e"])
+    expect(netlist.branches).toEqual([])
+    expect(isShorted(circuit)).toBe(false)
+  })
+
+  it("un cable con un extremo inexistente no tiene nodo", () => {
+    const withBattery = addComponent(createCircuit(), { type: "battery", x: 0, y: 0 })
+    const circuit: Circuit = {
+      ...withBattery,
+      wires: [
+        {
+          id: "wire_2",
+          source: { componentId: "battery_1", terminalId: "b" },
+          target: { componentId: "missing_9", terminalId: "a" },
+        },
+      ],
+    }
+
+    expect(() => buildNetlist(circuit)).toThrow("borne sin nodo: missing_9:a")
+  })
+})
+
 describe("isShorted", () => {
   beforeEach(() => {
     resetIds()

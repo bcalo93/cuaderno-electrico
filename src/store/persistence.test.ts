@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { addComponent, createCircuit } from "../domain/model/circuit"
+import { addComponent, connect, createCircuit } from "../domain/model/circuit"
 import { resetIds } from "../domain/model/ids"
 import type { Circuit } from "../domain/model/types"
 import { useCircuitStore } from "./circuitStore"
 import {
   SAVE_DELAY_MS,
   STORAGE_KEY,
+  defaultStorage,
   initialStateFrom,
   installPersistence,
   parseSaveFile,
@@ -31,10 +32,14 @@ function fakeStorage(seed: string | null = null): StorageLike & { writes: string
   }
 }
 
-function rawSave(tutorialCompleted = false, tutorialStep = 0): string {
+function rawSave(
+  tutorialCompleted = false,
+  tutorialStep = 0,
+  circuit: unknown = { components: [], wires: [] }
+): string {
   return JSON.stringify({
     version: 1,
-    circuit: { components: [], wires: [] },
+    circuit,
     tutorialCompleted,
     tutorialStep,
   })
@@ -48,6 +53,8 @@ function sampleCircuit(): Circuit {
 }
 
 describe("parseSaveFile", () => {
+  beforeEach(() => resetIds())
+
   it("un JSON con version: 2 devuelve null", () => {
     const raw = JSON.stringify({
       version: 2,
@@ -73,6 +80,76 @@ describe("parseSaveFile", () => {
       dirty: true,
     }
     expect(parseSaveFile(JSON.stringify(toSaveFile(slice)))).toEqual(toSaveFile(slice))
+  })
+
+  it("valida componentes y cables guardados", () => {
+    const circuit = sampleCircuit()
+    const battery = circuit.components.find((component) => component.type === "battery")
+    const lamp = circuit.components.find((component) => component.type === "lamp")
+    if (battery === undefined || lamp === undefined) {
+      throw new Error("faltan componentes del circuito")
+    }
+    const connected = connect(
+      circuit,
+      { componentId: battery.id, terminalId: "b" },
+      { componentId: lamp.id, terminalId: "a" }
+    )
+
+    expect(parseSaveFile(rawSave(false, 0, connected))?.circuit).toEqual(connected)
+  })
+
+  it("acepta cada rotación permitida y rechaza una rotación inválida", () => {
+    const component = sampleCircuit().components[0]
+    if (component === undefined) {
+      throw new Error("falta el componente")
+    }
+
+    for (const rotation of [0, 90, 180, 270] as const) {
+      const circuit = { components: [{ ...component, rotation }], wires: [] }
+      expect(parseSaveFile(rawSave(false, 0, circuit))).not.toBeNull()
+    }
+
+    const invalidCircuit = { components: [{ ...component, rotation: 45 }], wires: [] }
+    expect(parseSaveFile(rawSave(false, 0, invalidCircuit))).toBeNull()
+  })
+
+  it("rechaza componentes y cables que no tienen la forma esperada", () => {
+    const component = sampleCircuit().components[0]
+    if (component === undefined) {
+      throw new Error("falta el componente")
+    }
+    const endpoint = { componentId: component.id, terminalId: "a" }
+    const otherEndpoint = { componentId: component.id, terminalId: "b" }
+    const invalidComponents: unknown[] = [
+      null,
+      { ...component, type: "capacitor" },
+      { ...component, props: null },
+    ]
+    const invalidWires: unknown[] = [
+      null,
+      { id: 3, source: endpoint, target: otherEndpoint },
+      { id: "wire", source: null, target: otherEndpoint },
+      { id: "wire", source: { componentId: 3, terminalId: "a" }, target: otherEndpoint },
+      {
+        id: "wire",
+        source: { componentId: component.id, terminalId: "invalid" },
+        target: otherEndpoint,
+      },
+      { id: "wire", source: { componentId: component.id, terminalId: 3 }, target: otherEndpoint },
+      { id: "wire", source: endpoint, target: null },
+      { id: "wire", source: endpoint, target: { componentId: component.id, terminalId: 3 } },
+    ]
+
+    for (const invalidComponent of invalidComponents) {
+      expect(
+        parseSaveFile(rawSave(false, 0, { components: [invalidComponent], wires: [] }))
+      ).toBeNull()
+    }
+    for (const invalidWire of invalidWires) {
+      expect(
+        parseSaveFile(rawSave(false, 0, { components: [component], wires: [invalidWire] }))
+      ).toBeNull()
+    }
   })
 
   it("un JSON inválido o con otra forma se ignora", () => {
@@ -101,6 +178,43 @@ describe("readSaveFile", () => {
     expect(readSaveFile(null)).toBeNull()
     expect(readSaveFile(fakeStorage(rawSave(false, 2)))?.tutorialStep).toBe(2)
     expect(readSaveFile(fakeStorage("{corrupto"))).toBeNull()
+  })
+
+  it("devuelve null si el almacenamiento lanza al leer", () => {
+    const storage: StorageLike = {
+      getItem() {
+        throw new Error("almacenamiento bloqueado")
+      },
+      setItem() {},
+    }
+
+    expect(readSaveFile(storage)).toBeNull()
+  })
+})
+
+describe("almacenamiento no disponible", () => {
+  it("devuelve null si acceder a localStorage lanza", () => {
+    vi.stubGlobal(
+      "window",
+      Object.defineProperty({}, "localStorage", {
+        get() {
+          throw new Error("almacenamiento bloqueado")
+        },
+      })
+    )
+
+    try {
+      expect(defaultStorage()).toBeNull()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it("la limpieza de persistencia sin almacenamiento es una función vacía", () => {
+    const stop = installPersistence(useCircuitStore, null)
+
+    expect(stop).not.toThrow()
+    stop()
   })
 })
 

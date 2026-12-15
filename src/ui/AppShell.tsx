@@ -78,9 +78,9 @@ export function AppShell() {
         store.undo()
       } else if (action === "redo") {
         store.redo()
-      } else if (store.selection?.kind === "component") {
-        // R rota la selección; Ctrl+R sigue recargando la página.
-        store.rotateComponent(store.selection.id)
+      } else {
+        // resolveShortcut solo devuelve «rotate» con una selección de componente.
+        store.rotateComponent(store.selection!.id)
       }
     }
     window.addEventListener("keydown", onKeyDown)

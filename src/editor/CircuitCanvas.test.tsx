@@ -123,7 +123,11 @@ describe("CircuitCanvas", () => {
     resetAppStore()
     const ref = createRef<CircuitCanvasHandle>()
     const { unmount } = render(<CircuitCanvas ref={ref} />)
+    const addAtViewCenter = ref.current?.addAtViewCenter
     unmount()
+    act(() => {
+      addAtViewCenter?.("battery")
+    })
     expect(useCircuitStore.getState().circuit.components).toHaveLength(0)
   })
 
@@ -186,6 +190,11 @@ describe("CircuitCanvas", () => {
     const props = flowProps()
 
     act(() => {
+      props.onNodesChange?.(nodeChanges([{ type: "select", id: "lamp_2", selected: false }]))
+    })
+    expect(useCircuitStore.getState().selection).toBeNull()
+
+    act(() => {
       props.onNodesChange?.(nodeChanges([{ type: "select", id: "battery_1", selected: true }]))
     })
     expect(useCircuitStore.getState().selection).toEqual({
@@ -213,6 +222,11 @@ describe("CircuitCanvas", () => {
     if (wireId === undefined) {
       throw new Error("falta el cable")
     }
+    act(() => {
+      props.onEdgesChange?.(edgeChanges([{ type: "select", id: "missing", selected: false }]))
+    })
+    expect(useCircuitStore.getState().selection).toBeNull()
+
     act(() => {
       props.onEdgesChange?.(edgeChanges([{ type: "select", id: wireId, selected: true }]))
     })

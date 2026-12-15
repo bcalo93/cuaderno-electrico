@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { createCircuit } from "@/domain/model/circuit"
 import { JUNCTION_SIZE } from "@/domain/model/constants"
-import type { CircuitComponent } from "@/domain/model/types"
+import type { Circuit, CircuitComponent } from "@/domain/model/types"
 
 import { toFlow } from "./toFlow"
 
@@ -56,5 +56,58 @@ describe("toFlow", () => {
 
     expect(nodes.find((node) => node.id === "battery_1")?.selected).toBe(false)
     expect(nodes.find((node) => node.id === "junction_1")?.selected).toBe(true)
+  })
+
+  it("separa cables paralelos con eje horizontal cuando los componentes están en vertical", () => {
+    const verticalJunction: CircuitComponent = { ...junction, y: 400 }
+    const circuit: Circuit = {
+      ...createCircuit(),
+      components: [battery, verticalJunction],
+      wires: [
+        {
+          id: "wire_1",
+          source: { componentId: "battery_1", terminalId: "a" },
+          target: { componentId: "junction_1", terminalId: "n" },
+        },
+        {
+          id: "wire_2",
+          source: { componentId: "battery_1", terminalId: "b" },
+          target: { componentId: "junction_1", terminalId: "e" },
+        },
+      ],
+    }
+
+    const { edges } = toFlow(circuit)
+
+    expect(edges[0]?.data?.offset.x).toBeCloseTo(36)
+    expect(edges[0]?.data?.offset.y).toBeCloseTo(0)
+    expect(edges[1]?.data?.offset.x).toBeCloseTo(-36)
+    expect(edges[1]?.data?.offset.y).toBeCloseTo(0)
+  })
+
+  it("usa un eje seguro si un cable referencia un componente inexistente", () => {
+    const circuit: Circuit = {
+      ...createCircuit(),
+      components: [battery],
+      wires: [
+        {
+          id: "wire_1",
+          source: { componentId: "battery_1", terminalId: "a" },
+          target: { componentId: "missing", terminalId: "a" },
+        },
+        {
+          id: "wire_2",
+          source: { componentId: "battery_1", terminalId: "b" },
+          target: { componentId: "missing", terminalId: "b" },
+        },
+      ],
+    }
+
+    const { edges } = toFlow(circuit)
+
+    expect(edges[0]?.data?.offset.x).toBeCloseTo(0)
+    expect(edges[0]?.data?.offset.y).toBeCloseTo(36)
+    expect(edges[1]?.data?.offset.x).toBeCloseTo(0)
+    expect(edges[1]?.data?.offset.y).toBeCloseTo(-36)
   })
 })

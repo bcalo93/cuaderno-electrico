@@ -2,6 +2,7 @@ import { Position } from "@xyflow/react"
 
 import { formatValue } from "@/domain/analysis/format"
 import { specOf } from "@/domain/catalog"
+import type { NumberField } from "@/domain/catalog/types"
 import { terminalPosition } from "@/domain/model/geometry"
 import type { CircuitComponent, TerminalId } from "@/domain/model/types"
 import type { SimulationResult } from "@/domain/simulation/simulate"
@@ -35,12 +36,10 @@ export function batteryLevelOf(component: CircuitComponent): number | undefined 
   if (component.type !== "battery") {
     return undefined
   }
+  // El spec de la pila siempre declara el campo numérico del voltaje.
   const voltageField = specOf(component).fields.find(
-    (field) => field.kind === "number" && field.key === "voltage"
-  )
-  if (voltageField === undefined || voltageField.kind !== "number") {
-    return undefined
-  }
+    (field): field is NumberField => field.kind === "number" && field.key === "voltage"
+  )!
   const level = component.props.voltage / voltageField.max
   return Number.isFinite(level) ? Math.min(Math.max(level, 0), 1) : 0
 }

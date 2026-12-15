@@ -36,4 +36,12 @@ describe("seedIds", () => {
     seedIds(circuit)
     expect(nextId("battery")).toBe("battery_1")
   })
+
+  it("un sufijo menor que el máximo ya visto no retrocede el contador", () => {
+    const newer: CircuitComponent = { ...battery, id: "battery_5" }
+    const older: CircuitComponent = { ...battery, id: "battery_2" }
+    seedIds({ components: [newer, older], wires: [] })
+
+    expect(nextId("battery")).toBe("battery_6")
+  })
 })

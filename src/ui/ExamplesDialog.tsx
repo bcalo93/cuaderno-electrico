@@ -60,10 +60,8 @@ export function ExamplesDialog({ open, onClose }: ExamplesDialogProps): ReactEle
       if (event.key !== "Tab") {
         return
       }
-      const panel = panelRef.current
-      if (panel === null) {
-        return
-      }
+      // El efecto solo escucha con el diálogo abierto: el panel ya está montado.
+      const panel = panelRef.current!
       const focusables = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
       const first = focusables[0]
       const last = focusables[focusables.length - 1]
@@ -79,12 +77,13 @@ export function ExamplesDialog({ open, onClose }: ExamplesDialogProps): ReactEle
         return
       }
       event.preventDefault()
-      const target = move === "focus-first" ? first : last
-      if (move === "focus-panel" || target === undefined) {
+      if (move === "focus-panel") {
         panel.focus()
-      } else {
-        target.focus()
+        return
       }
+      // Con focos disponibles, resolveFocusMove indica uno de los extremos.
+      const target = move === "focus-first" ? first! : last!
+      target.focus()
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)

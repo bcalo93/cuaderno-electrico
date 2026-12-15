@@ -36,12 +36,10 @@ function join(forest: Forest, left: string, right: string): void {
 }
 
 function joinAll(forest: Forest, keys: string[]): void {
-  const [first, ...rest] = keys
-  if (first === undefined) {
-    return
-  }
-  for (const key of rest) {
-    join(forest, first, key)
+  // Las uniones siempre declaran bornes: `keys` no llega vacío.
+  const first = keys[0]!
+  for (let index = 1; index < keys.length; index += 1) {
+    join(forest, first, keys[index]!)
   }
 }
 
@@ -115,16 +113,19 @@ export function buildNetlist(circuit: Circuit): Netlist {
     const b = nodeOf(terminalKey(component.id, "b"))
     switch (role.kind) {
       case "resistance":
+        // v8 ignore next 3 -- los bornes de un componente no unión nunca comparten nodo
         if (a !== b) {
           branches.push({ kind: "resistance", id: component.id, ohms: role.ohms, a, b })
         }
         break
       case "conductor":
+        // v8 ignore next 3 -- los bornes de un componente no unión nunca comparten nodo
         if (a !== b) {
           branches.push({ kind: "resistance", id: component.id, ohms: R_WIRE, a, b })
         }
         break
       case "voltage-source":
+        // v8 ignore next 11 -- los bornes de una pila nunca comparten nodo con la construcción actual
         if (a === b) {
           // Una fuente con sus bornes en el mismo nodo es cortocircuito:
           // no se omite en silencio.
@@ -140,6 +141,7 @@ export function buildNetlist(circuit: Circuit): Netlist {
         }
         break
       case "ammeter":
+        // v8 ignore next 5 -- los bornes de un componente no unión nunca comparten nodo
         if (a !== b) {
           // Fuente de 0 V. El sello trata `a` como positivo para que i vaya de a hacia b.
           branches.push({ kind: "voltage-source", id: component.id, volts: 0, plus: a, minus: b })

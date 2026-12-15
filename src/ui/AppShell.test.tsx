@@ -205,6 +205,24 @@ describe("AppShell", () => {
     expect(unused.defaultPrevented).toBe(false)
   })
 
+  it("no intercepta atajos si el foco está en contenido editable", () => {
+    installCircuit(singleBatteryCircuit(), {
+      selection: { kind: "component", id: "battery_1" },
+    })
+    render(<AppShell />)
+    const editable = document.createElement("div")
+    editable.contentEditable = "true"
+    Object.defineProperty(editable, "isContentEditable", { configurable: true, value: true })
+    document.body.appendChild(editable)
+
+    const rotate = createEvent.keyDown(editable, { key: "r" })
+    fireEvent(editable, rotate)
+
+    expect(rotate.defaultPrevented).toBe(false)
+    expect(useCircuitStore.getState().circuit.components[0]?.rotation).toBe(0)
+    editable.remove()
+  })
+
   it("guarda con debounce tras una edición y deja de guardar al desmontar", () => {
     vi.useFakeTimers()
     resetAppStore()

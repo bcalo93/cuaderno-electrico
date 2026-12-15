@@ -76,4 +76,40 @@ describe("Palette", () => {
     vi.runAllTimers()
     expect(document.body.querySelector('span[style*="-9999px"]')).toBeNull()
   })
+
+  it("no prepara imagen si el elemento encontrado no es HTML", () => {
+    resetAppStore()
+    render(<Palette onAdd={vi.fn()} />)
+    const button = screen.getByRole("button", { name: getSpec("battery").label })
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+    vi.spyOn(button, "querySelector").mockReturnValue(svg)
+    const setDragImage = vi.fn()
+
+    fireEvent.dragStart(button, {
+      dataTransfer: { setData: vi.fn(), setDragImage, effectAllowed: "" },
+    })
+
+    expect(setDragImage).not.toHaveBeenCalled()
+  })
+
+  it("no prepara imagen si la copia del símbolo no es HTML", () => {
+    resetAppStore()
+    render(<Palette onAdd={vi.fn()} />)
+    const button = screen.getByRole("button", { name: getSpec("battery").label })
+    const glyph = button.querySelector("[data-drag-ghost]")
+    if (!(glyph instanceof HTMLElement)) {
+      throw new Error("falta el símbolo de arrastre")
+    }
+    vi.spyOn(glyph, "cloneNode").mockReturnValue(
+      document.createElementNS("http://www.w3.org/2000/svg", "svg")
+    )
+    const setDragImage = vi.fn()
+
+    fireEvent.dragStart(button, {
+      dataTransfer: { setData: vi.fn(), setDragImage, effectAllowed: "" },
+    })
+
+    expect(setDragImage).not.toHaveBeenCalled()
+    expect(document.body.querySelector('svg[style*="-9999px"]')).toBeNull()
+  })
 })

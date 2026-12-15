@@ -163,4 +163,23 @@ describe("analyze", () => {
     expect(analysis.series.flatMap((group) => group.loadIds)).toEqual(["lamp_2"])
     expect(analysis.parallel.flatMap((group) => group.loadIds)).toEqual(["lamp_2"])
   })
+
+  it("un ciclo de cables entre bornes de la misma unión no rompe el análisis", () => {
+    let circuit = addComponent(createCircuit(), { type: "junction", x: 0, y: 0 })
+    circuit = connect(
+      circuit,
+      { componentId: "junction_1", terminalId: "n" },
+      { componentId: "junction_1", terminalId: "e" }
+    )
+    circuit = connect(
+      circuit,
+      { componentId: "junction_1", terminalId: "e" },
+      { componentId: "junction_1", terminalId: "s" }
+    )
+
+    const analysis = analyze(circuit)
+
+    expect(analysis.series).toEqual([])
+    expect(analysis.parallel).toEqual([])
+  })
 })

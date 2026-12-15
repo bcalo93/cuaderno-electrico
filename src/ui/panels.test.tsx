@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest"
 import { addComponent, connect, createCircuit } from "@/domain/model/circuit"
 import { useCircuitStore } from "@/store/circuitStore"
 import { EmptyState } from "@/ui/EmptyState"
-import { ExplanationPanel } from "@/ui/ExplanationPanel"
+import { bodyWithMonoValues, ExplanationPanel } from "@/ui/ExplanationPanel"
 import { litLampCircuit } from "@/test/fixtures"
 import { installCircuit, resetAppStore } from "@/test/store"
 
@@ -39,6 +39,11 @@ describe("EmptyState", () => {
 })
 
 describe("ExplanationPanel", () => {
+  it("omite fragmentos vacíos antes o después del valor", () => {
+    expect(bodyWithMonoValues("9 V de pila")).toHaveLength(2)
+    expect(bodyWithMonoValues("La pila entrega 9 V")).toHaveLength(2)
+  })
+
   it("muestra el título y el cuerpo de la explicación resaltando valores", () => {
     installCircuit(litLampCircuit())
     const { container } = render(<ExplanationPanel />)

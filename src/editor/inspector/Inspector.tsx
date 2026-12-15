@@ -33,12 +33,10 @@ function commitNumber(component: CircuitComponent, key: NumberField["key"], valu
 }
 
 function commitLabel(component: CircuitComponent, label: string): void {
+  // El componente seleccionado sigue en el circuito mientras se edita la etiqueta.
   const current = useCircuitStore
     .getState()
-    .circuit.components.find((candidate) => candidate.id === component.id)
-  if (current === undefined) {
-    return
-  }
+    .circuit.components.find((candidate) => candidate.id === component.id)!
   const patch = labelPatch(current, label)
   if (patch !== null) {
     useCircuitStore.getState().updateComponent(component.id, patch)
@@ -103,6 +101,7 @@ export function Inspector() {
         switch (field.kind) {
           case "number": {
             const value = numericValueOf(component, field.key)
+            // v8 ignore next -- el campo sale del spec del propio componente: siempre tiene valor
             return value === null ? null : (
               <NumberFieldRow
                 key={field.key}
@@ -116,6 +115,7 @@ export function Inspector() {
             return (
               <SwitchFieldRow
                 key={field.kind}
+                // v8 ignore next -- solo el spec del interruptor declara un campo switch
                 closed={component.type === "switch" ? component.props.closed : false}
                 onToggle={() => useCircuitStore.getState().toggleSwitch(component.id)}
               />

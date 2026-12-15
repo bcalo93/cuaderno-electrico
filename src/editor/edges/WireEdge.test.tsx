@@ -125,6 +125,19 @@ describe("WireEdge", () => {
     expect(screen.getByTestId("base-edge").getAttribute("style")).toContain("--wire")
   })
 
+  it("usa el desplazamiento y la selección por omisión si faltan en las props", () => {
+    installCircuit(createCircuit())
+    stubMatchMedia(false)
+    const { container } = render(
+      <svg>
+        <WireEdge {...edgeProps("wire_1", { data: undefined, selected: undefined })} />
+      </svg>
+    )
+
+    expect(screen.getByTestId("base-edge").getAttribute("style")).toContain("--wire")
+    expect(container.querySelectorAll('path[style*="accent-ink"]')).toHaveLength(0)
+  })
+
   it("con corriente dibuja tres puntos animados en el sentido correcto", () => {
     const circuit = litLampCircuit()
     const wire = circuit.wires[0]

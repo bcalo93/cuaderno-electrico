@@ -45,6 +45,30 @@ describe("solveLinear", () => {
     expect(x[1]).toBeCloseTo(2)
   })
 
+  it("lanza si la matriz no es cuadrada o no coincide con el vector", () => {
+    expect(() => solveLinear([[1, 2]], [1, 2])).toThrow("the matrix must be square")
+
+    expect(() =>
+      solveLinear(
+        [
+          [1, 0, 0],
+          [0, 1, 0],
+        ],
+        [1, 2]
+      )
+    ).toThrow("the matrix must be square")
+
+    expect(() =>
+      solveLinear(
+        [
+          [1, 0],
+          [0, 1, 0],
+        ],
+        [1, 2]
+      )
+    ).toThrow("the matrix must be square")
+  })
+
   it("no muta los arreglos de entrada", () => {
     const a = [
       [2, 1],

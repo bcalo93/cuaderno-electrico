@@ -3,9 +3,10 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { addComponent, connect, createCircuit, toggleSwitch } from "../model/circuit"
 import { resetIds } from "../model/ids"
 import type { Circuit } from "../model/types"
+import type { SimulationResult } from "../simulation/simulate"
 import { simulate } from "../simulation/simulate"
 import { explain, type Explanation } from "./explain"
-import { analyze } from "./topology"
+import { analyze, type TopologyAnalysis } from "./topology"
 
 const EMPTY_BODY =
   "Cuando armes un circuito, aquí vas a ver si está en serie, en paralelo o abierto."
@@ -315,5 +316,72 @@ describe("explain", () => {
 
   it("el título es el fijo del panel", () => {
     expect(explainOf(oneLampLoop()).title).toBe("Qué está pasando")
+  })
+
+  describe("valores de la pila ausentes", () => {
+    function okResult(): SimulationResult {
+      return {
+        status: "ok",
+        nodeVoltages: {},
+        branches: [],
+        wireCurrents: {},
+        lamps: {},
+        meters: {},
+        message: null,
+      }
+    }
+
+    function emptyAnalysis(): TopologyAnalysis {
+      return { series: [], parallel: [] }
+    }
+
+    it("sin pila formatea la corriente con el guion", () => {
+      const circuit = addComponent(createCircuit(), { type: "lamp", x: 0, y: 0 })
+      const explanation = explain(circuit, okResult(), emptyAnalysis())
+
+      expect(explanation.kind).toBe("simple")
+      expect(explanation.body).toContain("La pila entrega —.")
+    })
+
+    it("con pila pero sin ramas en el resultado también usa el guion", () => {
+      const circuit = addComponent(createCircuit(), { type: "battery", x: 0, y: 0 })
+      const explanation = explain(circuit, okResult(), emptyAnalysis())
+
+      expect(explanation.kind).toBe("simple")
+      expect(explanation.body).toContain("La pila entrega —.")
+    })
+
+    it("ignora cargas ausentes o que no son lámpara ni resistencia", () => {
+      let circuit = createCircuit()
+      circuit = addComponent(circuit, { type: "battery", x: 0, y: 0 })
+      circuit = addComponent(circuit, { type: "lamp", x: 160, y: 0 })
+      circuit = addComponent(circuit, { type: "ammeter", x: 320, y: 0 })
+      const analysis: TopologyAnalysis = {
+        series: [
+          { branchIds: ["lamp_2", "ammeter_3"], loadIds: ["lamp_2", "ammeter_3", "missing"] },
+        ],
+        parallel: [],
+      }
+
+      const explanation = explain(circuit, okResult(), analysis)
+
+      expect(explanation.kind).toBe("series")
+      expect(explanation.body).toContain("Estas lámparas están en serie")
+    })
+
+    it("un grupo sin lámparas ni resistencias dice «componentes»", () => {
+      let circuit = createCircuit()
+      circuit = addComponent(circuit, { type: "battery", x: 0, y: 0 })
+      circuit = addComponent(circuit, { type: "ammeter", x: 160, y: 0 })
+      const analysis: TopologyAnalysis = {
+        series: [{ branchIds: ["ammeter_2"], loadIds: ["ammeter_2", "missing"] }],
+        parallel: [],
+      }
+
+      const explanation = explain(circuit, okResult(), analysis)
+
+      expect(explanation.kind).toBe("series")
+      expect(explanation.body).toContain("Estas componentes están en serie")
+    })
   })
 })

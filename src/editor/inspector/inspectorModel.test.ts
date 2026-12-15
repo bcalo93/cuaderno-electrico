@@ -61,6 +61,9 @@ describe("patch de campos numéricos", () => {
     expect(numberPatch(component, "voltage", 9)).toBeNull()
     expect(numberPatch(component, "voltage", 12)).toEqual({ props: { voltage: 12 } })
     expect(numberPatch(component, "resistance", 12)).toBeNull()
+    expect(numberPatch(resistor(100), "resistance", 200)).toEqual({
+      props: { resistance: 200 },
+    })
   })
 
   it("cubre resistencia y tensión nominal de la lámpara", () => {

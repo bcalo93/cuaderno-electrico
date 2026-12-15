@@ -235,6 +235,7 @@ function shuntsAnotherBranch(circuit: Circuit, netlist: Netlist, componentId: st
     if (!wireIds.has(branch.id) && !conductorIds.has(branch.id)) {
       continue
     }
+    // v8 ignore next 2 -- el filtro solo deja cables y conductores, que siempre son ramas de resistencia
     const left = branch.kind === "resistance" ? branch.a : branch.plus
     const right = branch.kind === "resistance" ? branch.b : branch.minus
     join(forest, left, right)

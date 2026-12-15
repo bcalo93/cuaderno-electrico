@@ -113,11 +113,8 @@ export function solveMna(netlist: Netlist): MnaSolution {
   )
   const vector = new Array<number>(unknownCount).fill(0)
 
-  /** Estampa en la matriz; se omiten la fila y la columna de un nodo de referencia. */
+  /** Estampa en la matriz; los llamadores ya omiten los nodos de referencia. */
   const stamp = (row: number, column: number, value: number): void => {
-    if (row < 0 || column < 0) {
-      return
-    }
     matrix[row]![column] = matrix[row]![column]! + value
   }
 

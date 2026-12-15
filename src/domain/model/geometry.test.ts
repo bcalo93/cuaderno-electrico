@@ -29,6 +29,12 @@ describe("terminalPosition", () => {
     expect(position.y).toBeLessThan(battery270.y)
     expect(position).toEqual({ x: 160, y: 148 })
   })
+
+  it("lanza si el borne no pertenece al componente", () => {
+    expect(() => terminalPosition(battery270, "n")).toThrow(
+      "Terminal n does not belong to component battery_1"
+    )
+  })
 })
 
 describe("snap", () => {

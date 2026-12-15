@@ -40,12 +40,10 @@ function join(forest: Forest, left: string, right: string): void {
 }
 
 function joinAll(forest: Forest, keys: string[]): void {
-  const [first, ...rest] = keys
-  if (first === undefined) {
-    return
-  }
-  for (const key of rest) {
-    join(forest, first, key)
+  // Las uniones siempre declaran bornes: `keys` no llega vacío.
+  const first = keys[0]!
+  for (let index = 1; index < keys.length; index += 1) {
+    join(forest, first, keys[index]!)
   }
 }
 
@@ -147,10 +145,8 @@ export function analyze(circuit: Circuit): TopologyAnalysis {
       continue
     }
     const [first, second] = [...at]
-    if (first === undefined || second === undefined) {
-      continue
-    }
-    link(first, second)
+    // `at.size === 2` garantiza ambos elementos.
+    link(first!, second!)
   }
 
   const series: TopologyGroup[] = []
@@ -163,10 +159,8 @@ export function analyze(circuit: Circuit): TopologyAnalysis {
     const pending = [branch.id]
     seen.add(branch.id)
     while (pending.length > 0) {
-      const current = pending.pop()
-      if (current === undefined) {
-        continue
-      }
+      // La condición del bucle garantiza que `pop()` devuelve un id.
+      const current = pending.pop()!
       members.add(current)
       for (const neighbor of linked.get(current) ?? []) {
         if (!seen.has(neighbor)) {

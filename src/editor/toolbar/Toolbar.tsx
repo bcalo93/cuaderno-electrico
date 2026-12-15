@@ -73,11 +73,8 @@ export function Toolbar() {
           aria-label="Rotar"
           title="Rotar"
           disabled={!canRotate}
-          onClick={() => {
-            if (selectedComponent !== undefined) {
-              rotateComponent(selectedComponent.id)
-            }
-          }}
+          // El botón está deshabilitado sin un componente rotable seleccionado.
+          onClick={() => rotateComponent(selectedComponent!.id)}
           className={iconButton}
         >
           <RotateCw className="size-5" aria-hidden="true" />

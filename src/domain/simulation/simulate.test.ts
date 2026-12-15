@@ -1,8 +1,10 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { addComponent, connect, createCircuit } from "../model/circuit"
 import { resetIds } from "../model/ids"
 import type { Circuit } from "../model/types"
+import * as mna from "./mna"
+import { SingularMatrixError } from "./linear"
 import type { BranchReading, SimulationResult } from "./interpret"
 import { simulate } from "./simulate"
 
@@ -84,6 +86,10 @@ function batteryAndResistorWithTwoWires(): Circuit {
 describe("simulate", () => {
   beforeEach(() => {
     resetIds()
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
   it("1. pila 10 V, resistencia 100 Ω, dos cables: corriente ≈ 0.1 A y voltaje ≈ 10 V", () => {
@@ -472,5 +478,25 @@ describe("simulate", () => {
     const numbers: number[] = []
     collectNumbers(result, numbers)
     expect(numbers.every((value) => !Number.isNaN(value))).toBe(true)
+  })
+
+  it("convierte una matriz singular en circuito abierto", () => {
+    vi.spyOn(mna, "solveMna").mockImplementation(() => {
+      throw new SingularMatrixError()
+    })
+
+    const result = simulate(batteryAndResistorWithTwoWires())
+
+    expect(result.status).toBe("open")
+    expect(result.message).toBe(OPEN_MESSAGE)
+    expect(result.branches.every((branch) => branch.current === 0)).toBe(true)
+  })
+
+  it("propaga los errores que no son de matriz singular", () => {
+    vi.spyOn(mna, "solveMna").mockImplementation(() => {
+      throw new Error("fallo inesperado")
+    })
+
+    expect(() => simulate(batteryAndResistorWithTwoWires())).toThrow("fallo inesperado")
   })
 })

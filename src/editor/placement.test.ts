@@ -101,6 +101,19 @@ describe("findClickPlacement", () => {
     expect(contains(visible, boxAround(point, "battery"))).toBe(true)
   })
 
+  it("usa como fallback un punto libre si no hay posiciones visibles", () => {
+    const visible: Rect = { x: 0, y: 0, width: 16, height: 16 }
+    const point = findClickPlacement({
+      type: "battery",
+      preferred: { x: 1000, y: 1000 },
+      taken: [],
+      visible,
+    })
+
+    expect(isFree(point, "battery", [])).toBe(true)
+    expect(contains(visible, boxAround(point, "battery"))).toBe(false)
+  })
+
   it("aun sin área visible devuelve un punto sin solapes", () => {
     const node = boxAround(preferred, "battery")
     const point = findClickPlacement({ type: "battery", preferred, taken: [node] })

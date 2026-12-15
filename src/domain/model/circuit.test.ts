@@ -6,6 +6,7 @@ import {
   addComponent,
   connect,
   createCircuit,
+  disconnect,
   moveComponent,
   removeComponent,
   rotateComponent,
@@ -79,6 +80,15 @@ describe("connect", () => {
     expect(result.wires).toHaveLength(0)
     expect(result).toEqual(circuit)
   })
+
+  it("acepta otro borne destino del mismo par de componentes", () => {
+    const connected = connect(batteryAndResistor(), source, target)
+    const otherTarget: Wire["source"] = { componentId: "resistor_2", terminalId: "b" }
+    const second = connect(connected, source, otherTarget)
+
+    expect(second.wires).toHaveLength(2)
+    expect(second).not.toBe(connected)
+  })
 })
 
 describe("removeComponent", () => {
@@ -100,6 +110,11 @@ describe("removeComponent", () => {
     expect(result.components.map((component) => component.id)).toEqual(["battery_1"])
     expect(result.wires).toHaveLength(0)
   })
+
+  it("con un id inexistente devuelve el mismo circuito", () => {
+    const circuit = batteryAndResistor()
+    expect(removeComponent(circuit, "missing")).toBe(circuit)
+  })
 })
 
 describe("updateComponent", () => {
@@ -116,6 +131,19 @@ describe("updateComponent", () => {
     expect(low.components[0]?.props).toEqual({ resistance: field.min })
     const high = updateComponent(circuit, "resistor_1", { props: { resistance: 9e9 } })
     expect(high.components[0]?.props).toEqual({ resistance: field.max })
+  })
+
+  it("con un id inexistente devuelve el mismo circuito", () => {
+    const circuit = batteryAndResistor()
+    expect(updateComponent(circuit, "missing", { label: "Otro" })).toBe(circuit)
+  })
+
+  it("deja intactos los demás componentes", () => {
+    const circuit = batteryAndResistor()
+    const updated = updateComponent(circuit, "battery_1", { label: "Fuente" })
+
+    expect(updated.components[1]).toBe(circuit.components[1])
+    expect(updated.components[0]?.label).toBe("Fuente")
   })
 })
 
@@ -135,6 +163,18 @@ describe("rotateComponent", () => {
     const circuit = addComponent(createCircuit(), { type: "battery", x: 0, y: 0 })
     expect(rotateComponent(circuit, "battery_1").components[0]?.rotation).toBe(90)
   })
+
+  it("recorre 90, 180, 270 y vuelve a 0", () => {
+    const circuit = addComponent(createCircuit(), { type: "battery", x: 0, y: 0 })
+    const at90 = rotateComponent(circuit, "battery_1")
+    const at180 = rotateComponent(at90, "battery_1")
+    const at270 = rotateComponent(at180, "battery_1")
+    const back = rotateComponent(at270, "battery_1")
+
+    expect([at90, at180, at270, back].map((state) => state.components[0]?.rotation)).toEqual([
+      90, 180, 270, 0,
+    ])
+  })
 })
 
 describe("moveComponent", () => {
@@ -147,6 +187,46 @@ describe("moveComponent", () => {
     const moved = moveComponent(circuit, "battery_1", 170, 35)
     expect(moved.components[0]?.x).toBe(176)
     expect(moved.components[0]?.y).toBe(32)
+  })
+
+  it("con un id inexistente devuelve el mismo circuito", () => {
+    const circuit = batteryAndResistor()
+    expect(moveComponent(circuit, "missing", 16, 16)).toBe(circuit)
+  })
+
+  it("deja intactos los demás componentes", () => {
+    const circuit = batteryAndResistor()
+    const moved = moveComponent(circuit, "battery_1", 160, 160)
+
+    expect(moved.components[1]).toBe(circuit.components[1])
+    expect(moved.components[0]).toMatchObject({ x: 160, y: 160 })
+  })
+})
+
+describe("disconnect", () => {
+  beforeEach(() => {
+    resetIds()
+  })
+
+  it("quita el cable indicado", () => {
+    const connected = connect(
+      batteryAndResistor(),
+      { componentId: "battery_1", terminalId: "a" },
+      { componentId: "resistor_2", terminalId: "a" }
+    )
+    const result = disconnect(connected, "wire_3")
+
+    expect(result.wires).toHaveLength(0)
+    expect(result).not.toBe(connected)
+  })
+
+  it("con un id inexistente devuelve el mismo circuito", () => {
+    const connected = connect(
+      batteryAndResistor(),
+      { componentId: "battery_1", terminalId: "a" },
+      { componentId: "resistor_2", terminalId: "a" }
+    )
+    expect(disconnect(connected, "missing")).toBe(connected)
   })
 })
 

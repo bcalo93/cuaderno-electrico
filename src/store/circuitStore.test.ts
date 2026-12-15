@@ -43,6 +43,14 @@ describe("preferencia de ilustración", () => {
     expect(store().tutorial).toBe(before.tutorial)
   })
 
+  it("no hace nada si ya está activo el set de ilustración", () => {
+    const before = store()
+
+    store().setSymbolSet("schematic")
+
+    expect(store()).toBe(before)
+  })
+
   it("deshacer una edición del circuito no revierte el set", () => {
     store().addComponent({ type: "battery", x: 0, y: 0 })
     store().setSymbolSet("realistic")
@@ -161,6 +169,23 @@ describe("toggleSwitch", () => {
 })
 
 describe("flujo de comandos", () => {
+  it("removeSelected sin selección no modifica el estado", () => {
+    const before = store()
+
+    store().removeSelected()
+
+    expect(store()).toBe(before)
+  })
+
+  it("undo y redo vacíos conservan el estado", () => {
+    const before = store()
+
+    store().undo()
+    store().redo()
+
+    expect(store()).toBe(before)
+  })
+
   it("una conexión válida queda en el circuito y se puede deshacer", () => {
     store().addComponent({ type: "battery", x: 0, y: 0 })
     store().addComponent({ type: "resistor", x: 160, y: 0 })
@@ -172,6 +197,23 @@ describe("flujo de comandos", () => {
     expect(store().circuit.wires).toHaveLength(1)
 
     store().undo()
+    expect(store().circuit.wires).toHaveLength(0)
+  })
+
+  it("disconnect quita un cable existente", () => {
+    store().addComponent({ type: "battery", x: 0, y: 0 })
+    store().addComponent({ type: "resistor", x: 160, y: 0 })
+    store().connect(
+      { componentId: "battery_1", terminalId: "b" },
+      { componentId: "resistor_2", terminalId: "a" }
+    )
+    const wire = store().circuit.wires[0]
+    if (wire === undefined) {
+      throw new Error("falta el cable")
+    }
+
+    store().disconnect(wire.id)
+
     expect(store().circuit.wires).toHaveLength(0)
   })
 

@@ -134,14 +134,29 @@ describe("ExamplesDialog", () => {
     expect(origin).toHaveFocus()
   })
 
-  it("ignora Tab si el panel no está disponible", () => {
+  it("enfoca el panel si no hay controles disponibles al tabular", () => {
     render(<ExamplesDialog open={true} onClose={vi.fn()} />)
     const dialog = screen.getByRole("dialog")
-    const original = dialog.querySelector.bind(dialog)
-    vi.spyOn(dialog, "querySelector").mockImplementation((selector) => {
-      return selector === 'div[role="dialog"]' ? null : original(selector)
-    })
-    fireEvent.keyDown(window, { key: "Tab" })
-    expect(dialog).toBeInTheDocument()
+    vi.spyOn(dialog, "querySelectorAll").mockReturnValue(
+      document.createDocumentFragment().querySelectorAll<HTMLElement>("button")
+    )
+    const tab = createEvent.keyDown(window, { key: "Tab" })
+
+    fireEvent(window, tab)
+
+    expect(tab.defaultPrevented).toBe(true)
+    expect(dialog).toHaveFocus()
+  })
+
+  it("abre y cierra sin restaurar el foco si no había un elemento HTML previo", () => {
+    const activeElement = vi.spyOn(document, "activeElement", "get").mockReturnValue(null)
+    const onClose = vi.fn()
+    const { rerender } = render(<ExamplesDialog open={true} onClose={onClose} />)
+
+    expect(screen.getByRole("dialog", { name: "Ejemplos" })).toBeInTheDocument()
+    rerender(<ExamplesDialog open={false} onClose={onClose} />)
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    activeElement.mockRestore()
   })
 })
