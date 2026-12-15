@@ -23,6 +23,7 @@ Para arrancar: instala, corre `pnpm run dev` y abre la URL que imprime Vite. Las
 | [docs/arquitectura.md](docs/arquitectura.md) | Stack, capas, modelo de dominio, motor de simulación y decisiones que no se reabren |
 | [docs/diseno.md](docs/diseno.md) | Pedagogía, layout, símbolos, copy en español, tutorial y ejemplos |
 | [docs/plan-implementacion.md](docs/plan-implementacion.md) | Tareas atómicas (T01–T18) para subagentes, una por vez |
+| [docs/plan-set-realista.md](docs/plan-set-realista.md) | Set pictórico: assets ya dibujados y tareas R1–R3 para enchufarlos |
 
 Empieza por la arquitectura. No implementes fuera del plan.
 

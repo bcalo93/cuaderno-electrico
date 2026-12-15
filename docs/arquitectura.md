@@ -768,7 +768,7 @@ Los ejemplos no se guardan hasta que el alumno modifica el circuito cargado. Car
 
 **ADR-005. Español en la interfaz, inglés en el código.** Identificadores, archivos y commits en inglés. Strings visibles en español neutro de Latinoamérica, tuteo, sin voseo y sin «vosotros».
 
-**ADR-006. Esquema, no protoboard.** Símbolos IEC simplificados, descritos en el documento de diseño. Resistencia como rectángulo, no como zigzag.
+**ADR-006. Esquema, no protoboard.** Símbolos IEC simplificados, descritos en el documento de diseño. Resistencia como rectángulo, no como zigzag. Hay un set pictórico opcional, `realistic`, descrito en el diseño, sección 6. Dibuja el mismo componente como objeto de laboratorio. No cambia bornes, tamaños, rotación ni el modelo. El esquema sigue siendo el valor por defecto. No es una vista de protoboard.
 
 **ADR-007. Sin modos de herramienta.** No hay estado `tool: "wire" | "delete" | "select"`. Esos modos confunden en secundaria y no están en el diseño.
 

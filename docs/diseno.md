@@ -165,6 +165,12 @@ Círculo de radio 16. Letra `A` o `V` en Nunito 700, 16 px, centrada. Líneas ha
 
 Disco de 8 px. Si tiene tres o más cables, el disco pasa a 10 px y a `--ink` sólido, para que se lea como el punto de soldadura de un esquema. Con menos de tres, el disco es `--ink-soft`. Esto también se aplica a un borne normal de otro componente cuando tiene dos o más cables: el borne se rellena de `--ink`.
 
+### Set realista
+
+Hay dos ilustraciones. El esquema de esta sección es el valor por defecto. El otro set dibuja el mismo componente como objeto de laboratorio: pila cilíndrica, resistencia de bandas, bombilla, interruptor de cuchilla, medidores de aguja y un empalme. Se cambia desde la paleta, en el grupo «Ilustración», con «Esquema» y «Real».
+
+No es otra paleta de color y no es una protoboard. Los bornes, las etiquetas, el brillo, la sobretensión y el hueco del interruptor abierto siguen las reglas de esta sección. La aguja del medidor no es la lectura: la lectura sigue debajo del símbolo. Las bandas de la resistencia no codifican el valor.
+
 ### Selección
 
 Anillo de 2 px `--accent`, radio 10 px, a 4 px del borde del nodo. No cambiar el color del símbolo a azul.

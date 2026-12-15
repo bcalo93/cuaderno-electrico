@@ -1,4 +1,6 @@
 import type { DragEvent } from "react"
+import { FlaskConical, Pencil } from "lucide-react"
+
 import { getSpec } from "@/domain/catalog"
 import type { ComponentType } from "@/domain/model/types"
 import { symbolsOf } from "@/editor/nodes/symbolSets"
@@ -32,6 +34,11 @@ const GLYPH_PROPS: SymbolProps = {
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
 
+function symbolSetButtonClass(active: boolean): string {
+  const stateClass = active ? "bg-[var(--line)] font-semibold" : "hover:bg-[var(--line)]"
+  return `inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-2 text-sm whitespace-nowrap ${stateClass} ${focusRing}`
+}
+
 /** Tipo de dato del arrastre de la paleta; el lienzo lo lee en el drop. */
 export const PALETTE_DRAG_TYPE = "application/x-circuito-component"
 
@@ -59,6 +66,7 @@ interface PaletteProps {
 
 export function Palette({ onAdd }: PaletteProps) {
   const symbolSet = useCircuitStore((state) => state.symbolSet)
+  const setSymbolSet = useCircuitStore((state) => state.setSymbolSet)
   const symbols = symbolsOf(symbolSet)
 
   return (
@@ -68,6 +76,34 @@ export function Palette({ onAdd }: PaletteProps) {
         <p className="mt-1 text-[13px] text-[var(--ink-soft)] md:max-[1100px]:hidden">
           Arrastra al cuaderno o haz clic para agregar.
         </p>
+        <div
+          role="group"
+          aria-label="Ilustración"
+          className="mt-2 grid grid-cols-2 gap-1 md:max-[1100px]:grid-cols-1"
+        >
+          <button
+            type="button"
+            aria-label="Esquema"
+            title="Esquema"
+            aria-pressed={symbolSet === "schematic"}
+            onClick={() => setSymbolSet("schematic")}
+            className={symbolSetButtonClass(symbolSet === "schematic")}
+          >
+            <Pencil className="size-5 shrink-0" aria-hidden="true" />
+            <span className="md:max-[1100px]:hidden">Esquema</span>
+          </button>
+          <button
+            type="button"
+            aria-label="Real"
+            title="Real"
+            aria-pressed={symbolSet === "realistic"}
+            onClick={() => setSymbolSet("realistic")}
+            className={symbolSetButtonClass(symbolSet === "realistic")}
+          >
+            <FlaskConical className="size-5 shrink-0" aria-hidden="true" />
+            <span className="md:max-[1100px]:hidden">Real</span>
+          </button>
+        </div>
       </div>
       <div className="flex gap-2 overflow-x-auto px-2 py-2 md:min-h-0 md:flex-1 md:flex-col md:overflow-x-hidden md:overflow-y-auto">
         {PALETTE_ITEMS.map(({ type, tour }) => {
