@@ -46,7 +46,7 @@ export function interpret(
   netlist: Netlist,
   status: SimulationStatus,
   solution: MnaSolution,
-  openCircuit: boolean,
+  openCircuit: boolean
 ): SimulationResult {
   const branches = netlist.branches.map((branch) => readingOf(netlist, branch, solution))
   const currentByBranch = new Map(branches.map((branch) => [branch.componentId, branch.current]))
@@ -95,7 +95,7 @@ function readingOf(netlist: Netlist, branch: NetlistBranch, solution: MnaSolutio
 /** Brillo de cada lámpara desde `spec.brightness`; si el spec no lo define, no hay. */
 function lampsOf(
   circuit: Circuit,
-  currentByBranch: Map<string, number>,
+  currentByBranch: Map<string, number>
 ): SimulationResult["lamps"] {
   const lamps: SimulationResult["lamps"] = {}
   for (const component of circuit.components) {
@@ -112,7 +112,7 @@ function metersOf(
   circuit: Circuit,
   netlist: Netlist,
   solution: MnaSolution,
-  currentByBranch: Map<string, number>,
+  currentByBranch: Map<string, number>
 ): SimulationResult["meters"] {
   const meters: SimulationResult["meters"] = {}
   const grounded = groundedNodes(netlist)
@@ -146,7 +146,7 @@ function messageOf(
   circuit: Circuit,
   netlist: Netlist,
   status: SimulationStatus,
-  openCircuit: boolean,
+  openCircuit: boolean
 ): string | null {
   if (status === "short") {
     return SHORT_MESSAGE
@@ -162,16 +162,22 @@ function messageOf(
 function meterWarningOf(
   circuit: Circuit,
   netlist: Netlist,
-  status: SimulationStatus,
+  status: SimulationStatus
 ): string | null {
   for (const component of circuit.components) {
-    if (electricalOf(component).kind === "ammeter" && shuntsAnotherBranch(circuit, netlist, component.id)) {
+    if (
+      electricalOf(component).kind === "ammeter" &&
+      shuntsAnotherBranch(circuit, netlist, component.id)
+    ) {
       return AMMETER_WARNING
     }
   }
   if (status === "open") {
     for (const component of circuit.components) {
-      if (electricalOf(component).kind === "voltmeter" && wouldCloseCircuit(circuit, component.id)) {
+      if (
+        electricalOf(component).kind === "voltmeter" &&
+        wouldCloseCircuit(circuit, component.id)
+      ) {
         return VOLTMETER_WARNING
       }
     }
@@ -222,7 +228,7 @@ function shuntsAnotherBranch(circuit: Circuit, netlist: Netlist, componentId: st
   const conductorIds = new Set(
     circuit.components
       .filter((component) => electricalOf(component).kind === "conductor")
-      .map((component) => component.id),
+      .map((component) => component.id)
   )
   const forest: Forest = new Map()
   for (const branch of netlist.branches) {
@@ -254,7 +260,7 @@ function wouldCloseCircuit(circuit: Circuit, componentId: string): boolean {
   const closed = connect(
     circuit,
     { componentId, terminalId: "a" },
-    { componentId, terminalId: "b" },
+    { componentId, terminalId: "b" }
   )
   // Con la sonda como cable el estado no sería ok si quedara en corto.
   if (isShorted(closed)) {
@@ -262,7 +268,7 @@ function wouldCloseCircuit(circuit: Circuit, componentId: string): boolean {
   }
   const netlist = buildNetlist(closed)
   const batteries = circuit.components.filter(
-    (component) => electricalOf(component).kind === "voltage-source",
+    (component) => electricalOf(component).kind === "voltage-source"
   )
   return (
     batteries.length > 0 &&

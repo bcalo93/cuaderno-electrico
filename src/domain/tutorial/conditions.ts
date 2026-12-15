@@ -32,7 +32,7 @@ export function isConditionMet(condition: StepCondition, facts: ConditionFacts):
       return true
     case "count": {
       const count = facts.circuit.components.filter(
-        (component) => component.type === condition.component,
+        (component) => component.type === condition.component
       ).length
       return count >= condition.min
     }

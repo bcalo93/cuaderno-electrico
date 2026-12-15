@@ -20,7 +20,7 @@ function bodyWithMonoValues(body: string): ReactNode[] {
     parts.push(
       <span key={match.index} className="font-mono">
         {match[0]}
-      </span>,
+      </span>
     )
     cursor = match.index + match[0].length
     match = measurement.exec(body)

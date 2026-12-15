@@ -1,11 +1,5 @@
 export type ComponentType =
-  | "battery"
-  | "resistor"
-  | "lamp"
-  | "switch"
-  | "ammeter"
-  | "voltmeter"
-  | "junction"
+  "battery" | "resistor" | "lamp" | "switch" | "ammeter" | "voltmeter" | "junction"
 
 export type Rotation = 0 | 90 | 180 | 270
 

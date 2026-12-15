@@ -90,7 +90,12 @@ function lead(x1: number, y1: number, x2: number, y2: number): ReactElement {
   )
 }
 
-function polarity(x: number, y: number, sign: string, anchor: "start" | "middle" | "end"): ReactElement {
+function polarity(
+  x: number,
+  y: number,
+  sign: string,
+  anchor: "start" | "middle" | "end"
+): ReactElement {
   return (
     <text
       x={x}
@@ -345,7 +350,14 @@ export function RealisticSwitchSymbol({ rotation, closed }: SymbolProps): ReactE
           strokeWidth={3}
           strokeLinecap="round"
         />
-        <circle cx={PIVOT.x} cy={PIVOT.y} r={3.5} fill={BRASS} stroke="var(--ink)" strokeWidth={1} />
+        <circle
+          cx={PIVOT.x}
+          cy={PIVOT.y}
+          r={3.5}
+          fill={BRASS}
+          stroke="var(--ink)"
+          strokeWidth={1}
+        />
         <circle
           cx={CONTACT.x}
           cy={CONTACT.y}
@@ -365,7 +377,14 @@ export function RealisticSwitchSymbol({ rotation, closed }: SymbolProps): ReactE
               strokeWidth={3.5}
               strokeLinecap="round"
             />
-            <circle cx={70} cy={SYMBOL_CY} r={5.5} fill="var(--panel)" stroke="var(--ink)" strokeWidth={1.5} />
+            <circle
+              cx={70}
+              cy={SYMBOL_CY}
+              r={5.5}
+              fill="var(--panel)"
+              stroke="var(--ink)"
+              strokeWidth={1.5}
+            />
           </>
         ) : (
           <>
@@ -378,7 +397,14 @@ export function RealisticSwitchSymbol({ rotation, closed }: SymbolProps): ReactE
               strokeWidth={3.5}
               strokeLinecap="round"
             />
-            <circle cx={66} cy={20} r={5.5} fill="var(--panel)" stroke="var(--ink)" strokeWidth={1.5} />
+            <circle
+              cx={66}
+              cy={20}
+              r={5.5}
+              fill="var(--panel)"
+              stroke="var(--ink)"
+              strokeWidth={1.5}
+            />
           </>
         )}
         {terminal(TERMINAL_INSET, SYMBOL_CY)}
@@ -407,12 +433,10 @@ const NEEDLE_END_ANGLE = Math.atan2(-7, 8)
 
 function needleTip(
   reading: number | null | undefined,
-  fullScale: number,
+  fullScale: number
 ): { x: number; y: number } {
   const fraction =
-    reading === null || reading === undefined
-      ? 0
-      : clampUnit(Math.abs(reading) / fullScale)
+    reading === null || reading === undefined ? 0 : clampUnit(Math.abs(reading) / fullScale)
   const angle = NEEDLE_START_ANGLE + (NEEDLE_END_ANGLE - NEEDLE_START_ANGLE) * fraction
   return {
     x: SYMBOL_CX + NEEDLE_LENGTH * Math.cos(angle),
@@ -427,7 +451,7 @@ function panelMeter(
   rotation: Rotation,
   letter: keyof typeof METER_FULL_SCALE,
   scale: string,
-  reading: number | null | undefined,
+  reading: number | null | undefined
 ): ReactElement {
   const tip = needleTip(reading, METER_FULL_SCALE[letter])
   return (
@@ -571,7 +595,14 @@ export function RealisticJunctionSymbol({ rotation }: SymbolProps): ReactElement
           strokeWidth={2.5}
           strokeLinecap="round"
         />
-        <circle cx={JUNCTION_C} cy={JUNCTION_C} r={5} fill={COPPER} stroke="var(--ink)" strokeWidth={1.5} />
+        <circle
+          cx={JUNCTION_C}
+          cy={JUNCTION_C}
+          r={5}
+          fill={COPPER}
+          stroke="var(--ink)"
+          strokeWidth={1.5}
+        />
         <circle cx={JUNCTION_C - 1.4} cy={JUNCTION_C - 1.4} r={1.5} fill={COPPER_HI} />
         {terminal(JUNCTION_C, JUNCTION_C - JUNCTION_ARM)}
         {terminal(JUNCTION_C + JUNCTION_ARM, JUNCTION_C)}

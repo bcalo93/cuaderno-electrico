@@ -16,27 +16,27 @@ function twoLampsInSeries(): Circuit {
   circuit = connect(
     circuit,
     { componentId: "battery_1", terminalId: "b" },
-    { componentId: "lamp_2", terminalId: "a" },
+    { componentId: "lamp_2", terminalId: "a" }
   )
   circuit = connect(
     circuit,
     { componentId: "lamp_2", terminalId: "b" },
-    { componentId: "lamp_3", terminalId: "a" },
+    { componentId: "lamp_3", terminalId: "a" }
   )
   circuit = connect(
     circuit,
     { componentId: "lamp_3", terminalId: "b" },
-    { componentId: "junction_4", terminalId: "n" },
+    { componentId: "junction_4", terminalId: "n" }
   )
   circuit = connect(
     circuit,
     { componentId: "junction_4", terminalId: "w" },
-    { componentId: "junction_5", terminalId: "e" },
+    { componentId: "junction_5", terminalId: "e" }
   )
   return connect(
     circuit,
     { componentId: "junction_5", terminalId: "n" },
-    { componentId: "battery_1", terminalId: "a" },
+    { componentId: "battery_1", terminalId: "a" }
   )
 }
 
@@ -51,32 +51,32 @@ function twoLampsInParallel(): Circuit {
   circuit = connect(
     circuit,
     { componentId: "battery_1", terminalId: "b" },
-    { componentId: "junction_2", terminalId: "w" },
+    { componentId: "junction_2", terminalId: "w" }
   )
   circuit = connect(
     circuit,
     { componentId: "junction_2", terminalId: "n" },
-    { componentId: "lamp_3", terminalId: "a" },
+    { componentId: "lamp_3", terminalId: "a" }
   )
   circuit = connect(
     circuit,
     { componentId: "junction_2", terminalId: "s" },
-    { componentId: "lamp_4", terminalId: "a" },
+    { componentId: "lamp_4", terminalId: "a" }
   )
   circuit = connect(
     circuit,
     { componentId: "lamp_3", terminalId: "b" },
-    { componentId: "junction_5", terminalId: "n" },
+    { componentId: "junction_5", terminalId: "n" }
   )
   circuit = connect(
     circuit,
     { componentId: "lamp_4", terminalId: "b" },
-    { componentId: "junction_5", terminalId: "s" },
+    { componentId: "junction_5", terminalId: "s" }
   )
   return connect(
     circuit,
     { componentId: "junction_5", terminalId: "w" },
-    { componentId: "battery_1", terminalId: "a" },
+    { componentId: "battery_1", terminalId: "a" }
   )
 }
 
@@ -88,12 +88,12 @@ function oneLampLoop(): Circuit {
   circuit = connect(
     circuit,
     { componentId: "battery_1", terminalId: "b" },
-    { componentId: "lamp_2", terminalId: "a" },
+    { componentId: "lamp_2", terminalId: "a" }
   )
   return connect(
     circuit,
     { componentId: "lamp_2", terminalId: "b" },
-    { componentId: "battery_1", terminalId: "a" },
+    { componentId: "battery_1", terminalId: "a" }
   )
 }
 
@@ -107,22 +107,22 @@ function twoLampsWithSwitch(): Circuit {
   circuit = connect(
     circuit,
     { componentId: "battery_1", terminalId: "b" },
-    { componentId: "lamp_2", terminalId: "a" },
+    { componentId: "lamp_2", terminalId: "a" }
   )
   circuit = connect(
     circuit,
     { componentId: "lamp_2", terminalId: "b" },
-    { componentId: "switch_3", terminalId: "a" },
+    { componentId: "switch_3", terminalId: "a" }
   )
   circuit = connect(
     circuit,
     { componentId: "switch_3", terminalId: "b" },
-    { componentId: "lamp_4", terminalId: "a" },
+    { componentId: "lamp_4", terminalId: "a" }
   )
   return connect(
     circuit,
     { componentId: "lamp_4", terminalId: "b" },
-    { componentId: "battery_1", terminalId: "a" },
+    { componentId: "battery_1", terminalId: "a" }
   )
 }
 

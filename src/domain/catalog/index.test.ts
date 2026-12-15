@@ -26,7 +26,7 @@ const resistor: CircuitComponent = {
 describe("catalog", () => {
   it("tiene exactamente las siete claves de ComponentType", () => {
     expect(Object.keys(catalog).sort()).toEqual(
-      ["ammeter", "battery", "junction", "lamp", "resistor", "switch", "voltmeter"].sort(),
+      ["ammeter", "battery", "junction", "lamp", "resistor", "switch", "voltmeter"].sort()
     )
   })
 })

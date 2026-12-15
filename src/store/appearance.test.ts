@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  SYMBOL_SET_STORAGE_KEY,
-  parseSymbolSet,
-  readSymbolSet,
-  writeSymbolSet,
-} from "./appearance"
+import { SYMBOL_SET_STORAGE_KEY, parseSymbolSet, readSymbolSet, writeSymbolSet } from "./appearance"
 import type { StorageLike } from "./persistence"
 
 function fakeStorage(seed: string | null = null): StorageLike & { writes: string[] } {

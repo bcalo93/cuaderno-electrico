@@ -88,7 +88,7 @@ export function analyze(circuit: Circuit): TopologyAnalysis {
     join(
       forest,
       terminalKey(wire.source.componentId, wire.source.terminalId),
-      terminalKey(wire.target.componentId, wire.target.terminalId),
+      terminalKey(wire.target.componentId, wire.target.terminalId)
     )
   }
   for (const component of circuit.components) {
@@ -98,7 +98,7 @@ export function analyze(circuit: Circuit): TopologyAnalysis {
     } else if (role.kind === "junction") {
       joinAll(
         forest,
-        specOf(component).terminals.map((terminalId) => terminalKey(component.id, terminalId)),
+        specOf(component).terminals.map((terminalId) => terminalKey(component.id, terminalId))
       )
     }
   }
@@ -125,9 +125,7 @@ export function analyze(circuit: Circuit): TopologyAnalysis {
   }
 
   const groupOf = (members: Set<string>): TopologyGroup => {
-    const branchIds = branches
-      .filter((branch) => members.has(branch.id))
-      .map((branch) => branch.id)
+    const branchIds = branches.filter((branch) => members.has(branch.id)).map((branch) => branch.id)
     return { branchIds, loadIds: branchIds.filter((id) => loads.has(id)) }
   }
 

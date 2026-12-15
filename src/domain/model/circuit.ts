@@ -1,14 +1,7 @@
 import { getSpec } from "../catalog"
 import { snap } from "./geometry"
 import { nextId } from "./ids"
-import type {
-  Circuit,
-  CircuitComponent,
-  ComponentType,
-  PropsByType,
-  Rotation,
-  Wire,
-} from "./types"
+import type { Circuit, CircuitComponent, ComponentType, PropsByType, Rotation, Wire } from "./types"
 
 export function createCircuit(): Circuit {
   return { components: [], wires: [] }
@@ -17,7 +10,7 @@ export function createCircuit(): Circuit {
 export function exampleLabel(type: ComponentType, existing: readonly CircuitComponent[]): string {
   const base = getSpec(type).label
   const taken = new Set(
-    existing.filter((component) => component.type === type).map((component) => component.label),
+    existing.filter((component) => component.type === type).map((component) => component.label)
   )
   if (!taken.has(base)) {
     return base
@@ -64,7 +57,7 @@ export type AddComponentInput<K extends ComponentType = ComponentType> = {
 
 export function addComponent<K extends ComponentType>(
   circuit: Circuit,
-  input: AddComponentInput<K>,
+  input: AddComponentInput<K>
 ): Circuit {
   const spec = getSpec(input.type)
   const props = spec.clamp({ ...spec.defaults, ...input.props })
@@ -85,7 +78,7 @@ export function moveComponent(circuit: Circuit, id: string, x: number, y: number
   return {
     ...circuit,
     components: circuit.components.map((component) =>
-      component.id === id ? { ...component, x: snap(x), y: snap(y) } : component,
+      component.id === id ? { ...component, x: snap(x), y: snap(y) } : component
     ),
   }
 }
@@ -111,9 +104,7 @@ export function rotateComponent(circuit: Circuit, id: string): Circuit {
   return {
     ...circuit,
     components: circuit.components.map((candidate) =>
-      candidate.id === id
-        ? { ...candidate, rotation: nextRotation(candidate.rotation) }
-        : candidate,
+      candidate.id === id ? { ...candidate, rotation: nextRotation(candidate.rotation) } : candidate
     ),
   }
 }
@@ -149,7 +140,7 @@ export function removeComponent(circuit: Circuit, id: string): Circuit {
   return {
     components: circuit.components.filter((component) => component.id !== id),
     wires: circuit.wires.filter(
-      (wire) => wire.source.componentId !== id && wire.target.componentId !== id,
+      (wire) => wire.source.componentId !== id && wire.target.componentId !== id
     ),
   }
 }
@@ -176,11 +167,7 @@ function connectsSamePair(wire: Wire, source: Wire["source"], target: Wire["targ
   return forward || backward
 }
 
-export function connect(
-  circuit: Circuit,
-  source: Wire["source"],
-  target: Wire["target"],
-): Circuit {
+export function connect(circuit: Circuit, source: Wire["source"], target: Wire["target"]): Circuit {
   const sameTerminal =
     source.componentId === target.componentId && source.terminalId === target.terminalId
   if (sameTerminal || !endpointExists(circuit, source) || !endpointExists(circuit, target)) {
@@ -210,7 +197,7 @@ export function toggleSwitch(circuit: Circuit, id: string): Circuit {
     components: circuit.components.map((candidate) =>
       candidate.type === "switch" && candidate.id === id
         ? { ...candidate, props: { closed: !candidate.props.closed } }
-        : candidate,
+        : candidate
     ),
   }
 }

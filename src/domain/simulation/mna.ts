@@ -109,7 +109,7 @@ export function solveMna(netlist: Netlist): MnaSolution {
   }
 
   const matrix: number[][] = Array.from({ length: unknownCount }, () =>
-    new Array<number>(unknownCount).fill(0),
+    new Array<number>(unknownCount).fill(0)
   )
   const vector = new Array<number>(unknownCount).fill(0)
 
@@ -179,7 +179,7 @@ export function solveMna(netlist: Netlist): MnaSolution {
  */
 export function hasConductivePath(netlist: Netlist, branchId: string): boolean {
   const target = netlist.branches.find(
-    (branch): branch is SourceBranch => isSource(branch) && branch.id === branchId,
+    (branch): branch is SourceBranch => isSource(branch) && branch.id === branchId
   )
   if (target === undefined) {
     return false

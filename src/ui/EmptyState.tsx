@@ -36,7 +36,7 @@ function GhostCircuit(): ReactElement {
 
 export function EmptyState(): ReactElement | null {
   const visible = useCircuitStore(
-    (state) => state.circuit.components.length === 0 && !state.tutorial.active,
+    (state) => state.circuit.components.length === 0 && !state.tutorial.active
   )
   if (!visible) {
     return null

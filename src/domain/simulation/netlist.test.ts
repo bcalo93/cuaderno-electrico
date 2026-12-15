@@ -22,7 +22,10 @@ function ohmsOf(netlist: Netlist, id: string): number {
   return branch.ohms
 }
 
-function sourceOf(netlist: Netlist, id: string): Extract<NetlistBranch, { kind: "voltage-source" }> {
+function sourceOf(
+  netlist: Netlist,
+  id: string
+): Extract<NetlistBranch, { kind: "voltage-source" }> {
   const branch = branchOf(netlist, id)
   if (branch.kind !== "voltage-source") {
     throw new Error(`la rama ${id} no es fuente`)
@@ -41,12 +44,12 @@ function batteryAndResistorWithTwoWires(): Circuit {
   const out = connect(
     withResistor,
     { componentId: "battery_1", terminalId: "b" },
-    { componentId: "resistor_2", terminalId: "a" },
+    { componentId: "resistor_2", terminalId: "a" }
   )
   return connect(
     out,
     { componentId: "resistor_2", terminalId: "b" },
-    { componentId: "battery_1", terminalId: "a" },
+    { componentId: "battery_1", terminalId: "a" }
   )
 }
 
@@ -61,12 +64,12 @@ function batterySwitchedLoop(closed: boolean): Circuit {
   const out = connect(
     withSwitch,
     { componentId: "battery_1", terminalId: "a" },
-    { componentId: "switch_2", terminalId: "a" },
+    { componentId: "switch_2", terminalId: "a" }
   )
   return connect(
     out,
     { componentId: "switch_2", terminalId: "b" },
-    { componentId: "battery_1", terminalId: "b" },
+    { componentId: "battery_1", terminalId: "b" }
   )
 }
 
@@ -82,7 +85,7 @@ describe("buildNetlist", () => {
     expect(netlist.nodes.length).toBeGreaterThanOrEqual(2)
 
     const resistorBranches = netlist.branches.filter(
-      (branch) => branch.kind === "resistance" && branch.ohms === 10,
+      (branch) => branch.kind === "resistance" && branch.ohms === 10
     )
     expect(resistorBranches).toHaveLength(1)
     expect(ohmsOf(netlist, "resistor_2")).toBe(10)
@@ -175,7 +178,7 @@ describe("isShorted", () => {
     const circuit = connect(
       withBattery,
       { componentId: "battery_1", terminalId: "a" },
-      { componentId: "battery_1", terminalId: "b" },
+      { componentId: "battery_1", terminalId: "b" }
     )
     expect(isShorted(circuit)).toBe(true)
   })

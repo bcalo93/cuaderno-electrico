@@ -22,7 +22,7 @@ function batteryAndResistor(): Circuit {
 
 function resistanceField(): NumberField {
   const field = getSpec("resistor").fields.find(
-    (candidate) => candidate.kind === "number" && candidate.key === "resistance",
+    (candidate) => candidate.kind === "number" && candidate.key === "resistance"
   )
   if (field === undefined || field.kind !== "number") {
     throw new Error("el spec de la resistencia debe declarar el campo resistance")
@@ -88,10 +88,14 @@ describe("removeComponent", () => {
 
   it("elimina los cables incidentes", () => {
     const circuit = batteryAndResistor()
-    const connected = connect(circuit, { componentId: "battery_1", terminalId: "a" }, {
-      componentId: "resistor_2",
-      terminalId: "a",
-    })
+    const connected = connect(
+      circuit,
+      { componentId: "battery_1", terminalId: "a" },
+      {
+        componentId: "resistor_2",
+        terminalId: "a",
+      }
+    )
     const result = removeComponent(connected, "resistor_2")
     expect(result.components.map((component) => component.id)).toEqual(["battery_1"])
     expect(result.wires).toHaveLength(0)

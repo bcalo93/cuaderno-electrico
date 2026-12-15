@@ -13,7 +13,7 @@ function factsWith(overrides: Partial<ConditionFacts> = {}): ConditionFacts {
 function circuitWith(...types: ComponentType[]): Circuit {
   return types.reduce<Circuit>(
     (circuit, type, index) => addComponent(circuit, { type, x: index * 160, y: 0 }),
-    createCircuit(),
+    createCircuit()
   )
 }
 

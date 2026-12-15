@@ -36,16 +36,16 @@ describe("interpret", () => {
           connect(
             withAmmeter,
             { componentId: "battery_1", terminalId: "b" },
-            { componentId: "resistor_2", terminalId: "a" },
+            { componentId: "resistor_2", terminalId: "a" }
           ),
           { componentId: "resistor_2", terminalId: "b" },
-          { componentId: "battery_1", terminalId: "a" },
+          { componentId: "battery_1", terminalId: "a" }
         ),
         { componentId: "ammeter_3", terminalId: "a" },
-        { componentId: "resistor_2", terminalId: "a" },
+        { componentId: "resistor_2", terminalId: "a" }
       ),
       { componentId: "ammeter_3", terminalId: "b" },
-      { componentId: "resistor_2", terminalId: "b" },
+      { componentId: "resistor_2", terminalId: "b" }
     )
 
     const result = simulate(wires)
@@ -60,17 +60,17 @@ describe("interpret", () => {
     const firstWire = connect(
       withVoltmeter,
       { componentId: "battery_1", terminalId: "b" },
-      { componentId: "voltmeter_3", terminalId: "a" },
+      { componentId: "voltmeter_3", terminalId: "a" }
     )
     const secondWire = connect(
       firstWire,
       { componentId: "voltmeter_3", terminalId: "b" },
-      { componentId: "lamp_2", terminalId: "a" },
+      { componentId: "lamp_2", terminalId: "a" }
     )
     const circuit = connect(
       secondWire,
       { componentId: "lamp_2", terminalId: "b" },
-      { componentId: "battery_1", terminalId: "a" },
+      { componentId: "battery_1", terminalId: "a" }
     )
 
     const result = simulate(circuit)
@@ -84,17 +84,17 @@ describe("interpret", () => {
     const shortWire = connect(
       withAmmeter,
       { componentId: "battery_1", terminalId: "a" },
-      { componentId: "battery_1", terminalId: "b" },
+      { componentId: "battery_1", terminalId: "b" }
     )
     const firstWire = connect(
       shortWire,
       { componentId: "ammeter_2", terminalId: "a" },
-      { componentId: "battery_1", terminalId: "b" },
+      { componentId: "battery_1", terminalId: "b" }
     )
     const circuit: Circuit = connect(
       firstWire,
       { componentId: "ammeter_2", terminalId: "b" },
-      { componentId: "battery_1", terminalId: "a" },
+      { componentId: "battery_1", terminalId: "a" }
     )
 
     const result = simulate(circuit)

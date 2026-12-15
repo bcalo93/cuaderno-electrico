@@ -22,7 +22,7 @@ export function simulate(circuit: Circuit): SimulationResult {
 
   // 2. Sin pila: hay componentes, pero ningún rol voltage-source.
   const batteries = circuit.components.filter(
-    (component) => electricalOf(component).kind === "voltage-source",
+    (component) => electricalOf(component).kind === "voltage-source"
   )
   if (batteries.length === 0) {
     return interpret(circuit, netlist, "no-source", zeroSolution(netlist), false)

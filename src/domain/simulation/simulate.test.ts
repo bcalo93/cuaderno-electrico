@@ -21,7 +21,7 @@ function readingOf(result: SimulationResult, componentId: string): BranchReading
 
 function lampOf(
   result: SimulationResult,
-  componentId: string,
+  componentId: string
 ): { brightness: number; overdriven: boolean } {
   const lamp = result.lamps[componentId]
   if (lamp === undefined) {
@@ -32,7 +32,7 @@ function lampOf(
 
 function meterOf(
   result: SimulationResult,
-  componentId: string,
+  componentId: string
 ): { kind: "ammeter" | "voltmeter"; value: number | null } {
   const meter = result.meters[componentId]
   if (meter === undefined) {
@@ -72,12 +72,12 @@ function batteryAndResistorWithTwoWires(): Circuit {
   const out = connect(
     withResistor,
     { componentId: "battery_1", terminalId: "b" },
-    { componentId: "resistor_2", terminalId: "a" },
+    { componentId: "resistor_2", terminalId: "a" }
   )
   return connect(
     out,
     { componentId: "resistor_2", terminalId: "b" },
-    { componentId: "battery_1", terminalId: "a" },
+    { componentId: "battery_1", terminalId: "a" }
   )
 }
 
@@ -118,17 +118,17 @@ describe("simulate", () => {
     const firstWire = connect(
       withSecond,
       { componentId: "battery_1", terminalId: "b" },
-      { componentId: "resistor_2", terminalId: "a" },
+      { componentId: "resistor_2", terminalId: "a" }
     )
     const secondWire = connect(
       firstWire,
       { componentId: "resistor_2", terminalId: "b" },
-      { componentId: "resistor_3", terminalId: "a" },
+      { componentId: "resistor_3", terminalId: "a" }
     )
     const circuit = connect(
       secondWire,
       { componentId: "resistor_3", terminalId: "b" },
-      { componentId: "battery_1", terminalId: "a" },
+      { componentId: "battery_1", terminalId: "a" }
     )
 
     const result = simulate(circuit)
@@ -166,16 +166,16 @@ describe("simulate", () => {
           connect(
             withSecond,
             { componentId: "battery_1", terminalId: "b" },
-            { componentId: "resistor_2", terminalId: "a" },
+            { componentId: "resistor_2", terminalId: "a" }
           ),
           { componentId: "battery_1", terminalId: "b" },
-          { componentId: "resistor_3", terminalId: "a" },
+          { componentId: "resistor_3", terminalId: "a" }
         ),
         { componentId: "resistor_2", terminalId: "b" },
-        { componentId: "battery_1", terminalId: "a" },
+        { componentId: "battery_1", terminalId: "a" }
       ),
       { componentId: "resistor_3", terminalId: "b" },
-      { componentId: "battery_1", terminalId: "a" },
+      { componentId: "battery_1", terminalId: "a" }
     )
 
     const result = simulate(wires)
@@ -197,17 +197,17 @@ describe("simulate", () => {
     const firstWire = connect(
       withSwitch,
       { componentId: "battery_1", terminalId: "b" },
-      { componentId: "lamp_2", terminalId: "a" },
+      { componentId: "lamp_2", terminalId: "a" }
     )
     const secondWire = connect(
       firstWire,
       { componentId: "lamp_2", terminalId: "b" },
-      { componentId: "switch_3", terminalId: "a" },
+      { componentId: "switch_3", terminalId: "a" }
     )
     const circuit = connect(
       secondWire,
       { componentId: "switch_3", terminalId: "b" },
-      { componentId: "battery_1", terminalId: "a" },
+      { componentId: "battery_1", terminalId: "a" }
     )
 
     const result = simulate(circuit)
@@ -224,7 +224,7 @@ describe("simulate", () => {
     const circuit = connect(
       withBattery,
       { componentId: "battery_1", terminalId: "a" },
-      { componentId: "battery_1", terminalId: "b" },
+      { componentId: "battery_1", terminalId: "b" }
     )
 
     const result = simulate(circuit)
@@ -257,16 +257,16 @@ describe("simulate", () => {
           connect(
             withVoltmeter,
             { componentId: "battery_1", terminalId: "b" },
-            { componentId: "resistor_2", terminalId: "a" },
+            { componentId: "resistor_2", terminalId: "a" }
           ),
           { componentId: "resistor_2", terminalId: "b" },
-          { componentId: "battery_1", terminalId: "a" },
+          { componentId: "battery_1", terminalId: "a" }
         ),
         { componentId: "voltmeter_3", terminalId: "a" },
-        { componentId: "resistor_2", terminalId: "a" },
+        { componentId: "resistor_2", terminalId: "a" }
       ),
       { componentId: "voltmeter_3", terminalId: "b" },
-      { componentId: "resistor_2", terminalId: "b" },
+      { componentId: "resistor_2", terminalId: "b" }
     )
 
     const result = simulate(wires)
@@ -292,17 +292,17 @@ describe("simulate", () => {
     const firstWire = connect(
       withAmmeter,
       { componentId: "battery_1", terminalId: "b" },
-      { componentId: "ammeter_3", terminalId: "a" },
+      { componentId: "ammeter_3", terminalId: "a" }
     )
     const secondWire = connect(
       firstWire,
       { componentId: "ammeter_3", terminalId: "b" },
-      { componentId: "resistor_2", terminalId: "a" },
+      { componentId: "resistor_2", terminalId: "a" }
     )
     const circuit = connect(
       secondWire,
       { componentId: "resistor_2", terminalId: "b" },
-      { componentId: "battery_1", terminalId: "a" },
+      { componentId: "battery_1", terminalId: "a" }
     )
 
     const result = simulate(circuit)
@@ -327,12 +327,12 @@ describe("simulate", () => {
     const firstWire = connect(
       withLamp,
       { componentId: "battery_1", terminalId: "b" },
-      { componentId: "lamp_2", terminalId: "a" },
+      { componentId: "lamp_2", terminalId: "a" }
     )
     const circuit = connect(
       firstWire,
       { componentId: "lamp_2", terminalId: "b" },
-      { componentId: "battery_1", terminalId: "a" },
+      { componentId: "battery_1", terminalId: "a" }
     )
 
     const result = simulate(circuit)
@@ -363,17 +363,17 @@ describe("simulate", () => {
     const firstWire = connect(
       withSecond,
       { componentId: "battery_1", terminalId: "b" },
-      { componentId: "lamp_2", terminalId: "a" },
+      { componentId: "lamp_2", terminalId: "a" }
     )
     const secondWire = connect(
       firstWire,
       { componentId: "lamp_2", terminalId: "b" },
-      { componentId: "lamp_3", terminalId: "a" },
+      { componentId: "lamp_3", terminalId: "a" }
     )
     const circuit = connect(
       secondWire,
       { componentId: "lamp_3", terminalId: "b" },
-      { componentId: "battery_1", terminalId: "a" },
+      { componentId: "battery_1", terminalId: "a" }
     )
 
     const result = simulate(circuit)
@@ -394,7 +394,7 @@ describe("simulate", () => {
     const noSource = connect(
       withLamp,
       { componentId: "resistor_1", terminalId: "b" },
-      { componentId: "lamp_2", terminalId: "a" },
+      { componentId: "lamp_2", terminalId: "a" }
     )
     expect(simulate(noSource).status).toBe("no-source")
   })

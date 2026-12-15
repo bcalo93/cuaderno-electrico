@@ -159,7 +159,13 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
 
     loadCircuit: (circuit) => {
       // Un ejemplo recién cargado no se guarda hasta la próxima edición.
-      set({ circuit: structuredClone(circuit), selection: null, past: [], future: [], dirty: false })
+      set({
+        circuit: structuredClone(circuit),
+        selection: null,
+        past: [],
+        future: [],
+        dirty: false,
+      })
     },
 
     select: (selection) => set({ selection }),

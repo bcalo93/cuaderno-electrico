@@ -86,8 +86,8 @@ describe("parseSaveFile", () => {
           circuit: { components: "no", wires: [] },
           tutorialCompleted: false,
           tutorialStep: 0,
-        }),
-      ),
+        })
+      )
     ).toBeNull()
     expect(parseSaveFile(rawSave(false, -1))).toBeNull()
   })
@@ -145,8 +145,8 @@ describe("initialStateFrom", () => {
           circuit: saved,
           tutorialCompleted: false,
           tutorialStep: 0,
-        }),
-      ),
+        })
+      )
     )
 
     const added = addComponent(createCircuit(), { type: "lamp", x: 0, y: 0 })

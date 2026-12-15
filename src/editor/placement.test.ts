@@ -16,7 +16,11 @@ import type { Rect } from "./placement"
 
 const preferred = { x: 320, y: 240 }
 
-function isFree(point: { x: number; y: number }, type: ComponentType, taken: readonly Rect[]): boolean {
+function isFree(
+  point: { x: number; y: number },
+  type: ComponentType,
+  taken: readonly Rect[]
+): boolean {
   const box = boxAround(point, type)
   return !taken.some((other) => overlaps(box, other))
 }

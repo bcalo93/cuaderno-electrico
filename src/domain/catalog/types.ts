@@ -38,6 +38,6 @@ export type ComponentSpec<K extends ComponentType> = {
   electrical: (props: PropsByType[K]) => ElectricalRole
   brightness?: (
     props: PropsByType[K],
-    current: number,
+    current: number
   ) => { brightness: number; overdriven: boolean }
 }

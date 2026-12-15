@@ -23,12 +23,12 @@ function batteryAndResistorWithTwoWires(): Circuit {
   const out = connect(
     withResistor,
     { componentId: "battery_1", terminalId: "b" },
-    { componentId: "resistor_2", terminalId: "a" },
+    { componentId: "resistor_2", terminalId: "a" }
   )
   return connect(
     out,
     { componentId: "resistor_2", terminalId: "b" },
-    { componentId: "battery_1", terminalId: "a" },
+    { componentId: "battery_1", terminalId: "a" }
   )
 }
 

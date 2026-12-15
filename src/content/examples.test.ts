@@ -45,7 +45,7 @@ describe("ejemplos del diseño 15", () => {
   it("los cables de cada ejemplo nacen y terminan en bornes existentes", () => {
     for (const example of EXAMPLES) {
       const components = new Map(
-        example.circuit.components.map((component) => [component.id, component]),
+        example.circuit.components.map((component) => [component.id, component])
       )
       for (const wire of example.circuit.wires) {
         for (const endpoint of [wire.source, wire.target]) {

@@ -32,7 +32,7 @@ type Word = "lámparas" | "resistencias" | "componentes"
 export function explain(
   circuit: Circuit,
   result: SimulationResult,
-  analysis: TopologyAnalysis,
+  analysis: TopologyAnalysis
 ): Explanation {
   if (result.status === "empty") {
     return { title: TITLE, body: EMPTY_BODY, kind: "empty" }
@@ -104,7 +104,7 @@ export function explain(
 function batteryNumber(
   circuit: Circuit,
   result: SimulationResult,
-  which: "current" | "voltage",
+  which: "current" | "voltage"
 ): number | null {
   const battery = circuit.components.find((component) => component.type === "battery")
   if (battery === undefined) {

@@ -67,7 +67,7 @@ function isRotation(value: unknown): value is Rotation {
 }
 
 const TERMINAL_IDS: ReadonlySet<string> = new Set(
-  Object.values(catalog).flatMap((spec) => [...spec.terminals]),
+  Object.values(catalog).flatMap((spec) => [...spec.terminals])
 )
 
 function isTerminalId(value: unknown): value is TerminalId {
@@ -92,9 +92,7 @@ function isComponent(value: unknown): value is CircuitComponent {
 }
 
 function isEndpoint(value: unknown): value is Wire["source"] {
-  return (
-    isRecord(value) && typeof value.componentId === "string" && isTerminalId(value.terminalId)
-  )
+  return isRecord(value) && typeof value.componentId === "string" && isTerminalId(value.terminalId)
 }
 
 function isWire(value: unknown): value is Wire {
@@ -215,7 +213,7 @@ export function initialStateFrom(storage: StorageLike | null): PersistedSlice {
 export function installPersistence(
   store: StoreLike,
   storage: StorageLike | null,
-  delayMs: number = SAVE_DELAY_MS,
+  delayMs: number = SAVE_DELAY_MS
 ): () => void {
   if (storage === null) {
     return () => {}

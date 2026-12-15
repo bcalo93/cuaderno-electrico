@@ -130,7 +130,13 @@ export function buildNetlist(circuit: Circuit): Netlist {
           // no se omite en silencio.
           shortedSources.push(component.id)
         } else {
-          branches.push({ kind: "voltage-source", id: component.id, volts: role.voltage, plus: b, minus: a })
+          branches.push({
+            kind: "voltage-source",
+            id: component.id,
+            volts: role.voltage,
+            plus: b,
+            minus: a,
+          })
         }
         break
       case "ammeter":
@@ -174,7 +180,7 @@ export function isShorted(circuit: Circuit): boolean {
     join(
       forest,
       terminalKey(wire.source.componentId, wire.source.terminalId),
-      terminalKey(wire.target.componentId, wire.target.terminalId),
+      terminalKey(wire.target.componentId, wire.target.terminalId)
     )
   }
   for (const component of circuit.components) {

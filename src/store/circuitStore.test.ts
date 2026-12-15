@@ -71,7 +71,10 @@ describe("historial", () => {
     store().addComponent({ type: "battery", x: 0, y: 0 })
     expect(store().past).toHaveLength(1)
 
-    store().connect({ componentId: "battery_1", terminalId: "a" }, { componentId: "battery_1", terminalId: "a" })
+    store().connect(
+      { componentId: "battery_1", terminalId: "a" },
+      { componentId: "battery_1", terminalId: "a" }
+    )
     expect(store().circuit.wires).toHaveLength(0)
     expect(store().past).toHaveLength(1)
     expect(store().future).toHaveLength(0)
@@ -161,7 +164,10 @@ describe("flujo de comandos", () => {
   it("una conexión válida queda en el circuito y se puede deshacer", () => {
     store().addComponent({ type: "battery", x: 0, y: 0 })
     store().addComponent({ type: "resistor", x: 160, y: 0 })
-    store().connect({ componentId: "battery_1", terminalId: "b" }, { componentId: "resistor_2", terminalId: "a" })
+    store().connect(
+      { componentId: "battery_1", terminalId: "b" },
+      { componentId: "resistor_2", terminalId: "a" }
+    )
 
     expect(store().circuit.wires).toHaveLength(1)
 
@@ -172,7 +178,11 @@ describe("flujo de comandos", () => {
   it("removeSelected borra el cable seleccionado", () => {
     let circuit: Circuit = addComponent(createCircuit(), { type: "battery", x: 0, y: 0 })
     circuit = addComponent(circuit, { type: "resistor", x: 160, y: 0 })
-    circuit = connect(circuit, { componentId: "battery_1", terminalId: "b" }, { componentId: "resistor_2", terminalId: "a" })
+    circuit = connect(
+      circuit,
+      { componentId: "battery_1", terminalId: "b" },
+      { componentId: "resistor_2", terminalId: "a" }
+    )
     store().loadCircuit(circuit)
 
     store().select({ kind: "wire", id: "wire_3" })

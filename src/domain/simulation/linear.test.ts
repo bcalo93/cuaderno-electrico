@@ -18,7 +18,7 @@ describe("solveLinear", () => {
         [2, 1],
         [1, 3],
       ],
-      [5, 5],
+      [5, 5]
     )
     expect(x[0]).toBeCloseTo(2)
     expect(x[1]).toBeCloseTo(1)
@@ -39,7 +39,7 @@ describe("solveLinear", () => {
         [0, 1],
         [1, 0],
       ],
-      [2, 3],
+      [2, 3]
     )
     expect(x[0]).toBeCloseTo(3)
     expect(x[1]).toBeCloseTo(2)

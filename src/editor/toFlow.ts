@@ -48,7 +48,7 @@ export function toFlow(circuit: Circuit, selection: Selection | null = null): Fl
 function toNode(
   component: CircuitComponent,
   wires: Wire[],
-  selection: Selection | null,
+  selection: Selection | null
 ): ComponentFlowNode {
   const { width, height } = getSpec(component.type).size
   const wiresPerTerminal: Partial<Record<TerminalId, number>> = {}
@@ -74,11 +74,7 @@ function toNode(
   }
 }
 
-function toEdge(
-  wire: Wire,
-  offset: Point | undefined,
-  selection: Selection | null,
-): WireFlowEdge {
+function toEdge(wire: Wire, offset: Point | undefined, selection: Selection | null): WireFlowEdge {
   return {
     id: wire.id,
     type: "wire",

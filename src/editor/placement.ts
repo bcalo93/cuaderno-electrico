@@ -119,5 +119,10 @@ export function findClickPlacement(input: ClickPlacement): Point {
     // Libre pero fuera del área visible: se guarda y solo gana si dentro no hay.
     fallback ??= center
   }
-  return fallback ?? { x: snap(input.preferred.x + CLICK_SHIFT), y: snap(input.preferred.y + CLICK_SHIFT) }
+  return (
+    fallback ?? {
+      x: snap(input.preferred.x + CLICK_SHIFT),
+      y: snap(input.preferred.y + CLICK_SHIFT),
+    }
+  )
 }
