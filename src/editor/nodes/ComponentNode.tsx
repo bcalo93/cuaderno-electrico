@@ -63,6 +63,20 @@ function captionOf(component: CircuitComponent, result: SimulationResult): strin
   }
 }
 
+function batteryLevelOf(component: CircuitComponent): number | undefined {
+  if (component.type !== "battery") {
+    return undefined
+  }
+  const voltageField = specOf(component).fields.find(
+    (field) => field.kind === "number" && field.key === "voltage",
+  )
+  if (voltageField === undefined || voltageField.kind !== "number") {
+    return undefined
+  }
+  const level = component.props.voltage / voltageField.max
+  return Number.isFinite(level) ? Math.min(Math.max(level, 0), 1) : 0
+}
+
 /** Punto del borne dentro de la caja del nodo: la geometría del dominio, sin duplicarla. */
 function handlePoint(component: CircuitComponent, terminalId: TerminalId): { x: number; y: number } {
   const { width, height } = specOf(component).size
@@ -89,11 +103,15 @@ export function ComponentNode({ data, selected }: NodeProps<ComponentFlowNode>):
   // brillo y la sobretensión de la lámpara y las lecturas de los medidores.
   const { result } = useSimulation()
   const lamp = result.lamps[component.id] ?? { brightness: 0, overdriven: false }
+  const batteryLevel = batteryLevelOf(component)
+  const meterReading = result.meters[component.id]?.value ?? null
   const symbolProps: SymbolProps = {
     rotation: component.rotation,
     closed: component.type === "switch" ? component.props.closed : false,
     brightness: lamp.brightness,
     overdriven: lamp.overdriven,
+    batteryLevel,
+    meterReading,
   }
   const caption = captionOf(component, result)
   return (

@@ -17,8 +17,8 @@ import {
 import type { SymbolProps } from "@/editor/nodes/symbols"
 
 /**
- * Set pictórico. Misma caja, mismos bornes y mismas props que `symbols.tsx`.
- * No está conectado al lienzo: el cambio de set es otra tarea.
+ * Set pictórico. Misma caja, bornes y props compartidas que `symbols.tsx`.
+ * Las lecturas y el nivel de batería llegan como datos derivados del circuito.
  *
  * Los bornes siguen en `(8, 36)` y `(112, 36)` — o en cruz, en la unión —
  * porque ahí enganchan los cables. El objeto real vive entre ellos.
@@ -40,6 +40,11 @@ const JUNCTION_VIEWBOX = `0 0 ${JUNCTION_SIZE} ${JUNCTION_SIZE}`
 const LEAD_L = TERMINAL_INSET + TERMINAL_R
 const LEAD_R = NODE_W - TERMINAL_INSET - TERMINAL_R
 
+const BATTERY_BAR_LEFT = 49
+const BATTERY_BAR_TOP = 31
+const BATTERY_BAR_WIDTH = 20
+const BATTERY_BAR_HEIGHT = 10
+
 const ink = {
   fill: "none",
   stroke: "var(--ink)",
@@ -52,6 +57,10 @@ const uiText = { fontFamily: "var(--font-ui)" } as const
 
 function rotate(rotation: Rotation, cx: number, cy: number): string {
   return `rotate(${rotation} ${cx} ${cy})`
+}
+
+function clampUnit(value: number): number {
+  return Number.isFinite(value) ? Math.min(Math.max(value, 0), 1) : 0
 }
 
 function terminal(x: number, y: number): ReactElement {
@@ -100,10 +109,11 @@ function polarity(x: number, y: number, sign: string, anchor: "start" | "middle"
 
 /**
  * Pila cilíndrica, acostada. El borne `a` (izquierda) es el negativo y el `b`
- * el positivo, igual que en el esquema. No lleva un voltaje escrito: el de la
- * etiqueta cambia.
+ * el positivo, igual que en el esquema. La barra se llena horizontalmente
+ * según el voltaje relativo al máximo; la etiqueta conserva el valor exacto.
  */
-export function RealisticBatterySymbol({ rotation }: SymbolProps): ReactElement {
+export function RealisticBatterySymbol({ rotation, batteryLevel }: SymbolProps): ReactElement {
+  const barWidth = BATTERY_BAR_WIDTH * clampUnit(batteryLevel ?? 0)
   return (
     <svg
       aria-hidden="true"
@@ -129,6 +139,13 @@ export function RealisticBatterySymbol({ rotation }: SymbolProps): ReactElement 
         {/* Tapa plana, el extremo negativo. */}
         <path d="M34 22 H40 V50 H34 A4 4 0 0 1 30 46 V26 A4 4 0 0 1 34 22 Z" fill="var(--ink)" />
         <rect x={46} y={26} width={26} height={20} fill="var(--line)" />
+        <rect
+          x={BATTERY_BAR_LEFT}
+          y={BATTERY_BAR_TOP}
+          width={barWidth}
+          height={BATTERY_BAR_HEIGHT}
+          fill="var(--ink)"
+        />
         {/* Botón positivo. */}
         <rect x={84} y={30} width={7} height={12} rx={2} fill="var(--ink)" />
         {lead(91, SYMBOL_CY, LEAD_R, SYMBOL_CY)}
@@ -382,12 +399,37 @@ const METER_TICKS: readonly [number, number, number, number][] = [
 
 const METER_CY = 33
 const METER_R = 19
+const METER_FULL_SCALE = { A: 2, V: 24 } as const
+const NEEDLE_PIVOT_Y = 36
+const NEEDLE_LENGTH = Math.hypot(8, 7)
+const NEEDLE_START_ANGLE = Math.atan2(-7, -8)
+const NEEDLE_END_ANGLE = Math.atan2(-7, 8)
+
+function needleTip(
+  reading: number | null | undefined,
+  fullScale: number,
+): { x: number; y: number } {
+  const fraction =
+    reading === null || reading === undefined
+      ? 0
+      : clampUnit(Math.abs(reading) / fullScale)
+  const angle = NEEDLE_START_ANGLE + (NEEDLE_END_ANGLE - NEEDLE_START_ANGLE) * fraction
+  return {
+    x: SYMBOL_CX + NEEDLE_LENGTH * Math.cos(angle),
+    y: NEEDLE_PIVOT_Y + NEEDLE_LENGTH * Math.sin(angle),
+  }
+}
 
 /**
- * Instrumento de aguja. La aguja está en el cero de la escala: no es la
- * lectura. La lectura sigue en la etiqueta de debajo.
+ * La aguja indica la lectura en la escala; la etiqueta conserva el valor exacto.
  */
-function panelMeter(rotation: Rotation, letter: string, scale: string): ReactElement {
+function panelMeter(
+  rotation: Rotation,
+  letter: keyof typeof METER_FULL_SCALE,
+  scale: string,
+  reading: number | null | undefined,
+): ReactElement {
+  const tip = needleTip(reading, METER_FULL_SCALE[letter])
   return (
     <svg
       aria-hidden="true"
@@ -422,12 +464,11 @@ function panelMeter(rotation: Rotation, letter: string, scale: string): ReactEle
             strokeLinecap="round"
           />
         ))}
-        {/* Reposo, en el extremo izquierdo de la escala. No sigue la medición. */}
         <line
           x1={SYMBOL_CX}
-          y1={36}
-          x2={52}
-          y2={29}
+          y1={NEEDLE_PIVOT_Y}
+          x2={tip.x}
+          y2={tip.y}
           stroke="var(--ink)"
           strokeWidth={1.5}
           strokeLinecap="round"
@@ -468,12 +509,12 @@ function panelMeter(rotation: Rotation, letter: string, scale: string): ReactEle
   )
 }
 
-export function RealisticAmmeterSymbol({ rotation }: SymbolProps): ReactElement {
-  return panelMeter(rotation, "A", "var(--current)")
+export function RealisticAmmeterSymbol({ rotation, meterReading }: SymbolProps): ReactElement {
+  return panelMeter(rotation, "A", "var(--current)", meterReading)
 }
 
-export function RealisticVoltmeterSymbol({ rotation }: SymbolProps): ReactElement {
-  return panelMeter(rotation, "V", "var(--accent)")
+export function RealisticVoltmeterSymbol({ rotation, meterReading }: SymbolProps): ReactElement {
+  return panelMeter(rotation, "V", "var(--accent)", meterReading)
 }
 
 /**

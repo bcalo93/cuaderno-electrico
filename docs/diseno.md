@@ -169,7 +169,7 @@ Disco de 8 px. Si tiene tres o más cables, el disco pasa a 10 px y a `--ink` s�
 
 Hay dos ilustraciones. El esquema de esta sección es el valor por defecto. El otro set dibuja el mismo componente como objeto de laboratorio: pila cilíndrica, resistencia de bandas, bombilla, interruptor de cuchilla, medidores de aguja y un empalme. Se cambia desde la paleta, en el grupo «Ilustración», con «Esquema» y «Real».
 
-No es otra paleta de color y no es una protoboard. Los bornes, las etiquetas, el brillo, la sobretensión y el hueco del interruptor abierto siguen las reglas de esta sección. La aguja del medidor no es la lectura: la lectura sigue debajo del símbolo. Las bandas de la resistencia no codifican el valor.
+No es otra paleta de color y no es una protoboard. Los bornes, las etiquetas, el brillo, la sobretensión y el hueco del interruptor abierto siguen las reglas de esta sección. La barra de la pila se llena horizontalmente con el voltaje actual frente al máximo de 24 V. Las agujas indican la lectura actual en escalas de 0–2 A y 0–24 V; el valor exacto sigue debajo del símbolo. Las bandas de la resistencia no codifican el valor.
 
 ### Selección
 

@@ -14,15 +14,16 @@ import {
   TERMINAL_R,
 } from "@/editor/constants"
 
-/**
- * Props de los símbolos (diseño 6). Los siete componentes aceptan las cuatro;
- * cada uno ignora las que no aplican.
- */
+/** Props compartidas; las métricas son opcionales para el set pictórico. */
 export interface SymbolProps {
   rotation: Rotation
   closed: boolean
   brightness: number
   overdriven: boolean
+  /** Fracción del voltaje máximo, solo para la pila del set realista. */
+  batteryLevel?: number
+  /** Lectura actual, solo para los medidores del set realista. */
+  meterReading?: number | null
 }
 
 const VIEWBOX = `0 0 ${NODE_W} ${NODE_H}`
