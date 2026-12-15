@@ -1,6 +1,6 @@
 import { useId } from "react"
 import type { ReactElement } from "react"
-import type { Rotation } from "@/domain/model/types"
+import type { ComponentType, Rotation } from "@/domain/model/types"
 import {
   JUNCTION_ARM,
   JUNCTION_C,
@@ -328,4 +328,14 @@ export function JunctionSymbol({ rotation }: SymbolProps): ReactElement {
       </g>
     </svg>
   )
+}
+
+export const schematicSymbols: Record<ComponentType, (props: SymbolProps) => ReactElement> = {
+  battery: BatterySymbol,
+  resistor: ResistorSymbol,
+  lamp: LampSymbol,
+  switch: SwitchSymbol,
+  ammeter: AmmeterSymbol,
+  voltmeter: VoltmeterSymbol,
+  junction: JunctionSymbol,
 }

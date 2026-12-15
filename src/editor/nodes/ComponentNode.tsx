@@ -6,32 +6,14 @@ import type { NodeProps } from "@xyflow/react"
 import { formatValue } from "@/domain/analysis/format"
 import { specOf } from "@/domain/catalog"
 import { terminalPosition } from "@/domain/model/geometry"
-import type { CircuitComponent, ComponentType, TerminalId } from "@/domain/model/types"
+import type { CircuitComponent, TerminalId } from "@/domain/model/types"
 import type { SimulationResult } from "@/domain/simulation/simulate"
 import { SYMBOL_STROKE, TERMINAL_R } from "@/editor/constants"
+import { symbolsOf } from "@/editor/nodes/symbolSets"
 import type { ComponentFlowNode } from "@/editor/toFlow"
-import {
-  AmmeterSymbol,
-  BatterySymbol,
-  JunctionSymbol,
-  LampSymbol,
-  ResistorSymbol,
-  SwitchSymbol,
-  VoltmeterSymbol,
-} from "@/editor/nodes/symbols"
 import type { SymbolProps } from "@/editor/nodes/symbols"
 import { useCircuitStore } from "@/store/circuitStore"
 import { useSimulation } from "@/store/useSimulation"
-
-const SYMBOLS: Record<ComponentType, (props: SymbolProps) => ReactElement> = {
-  battery: BatterySymbol,
-  resistor: ResistorSymbol,
-  lamp: LampSymbol,
-  switch: SwitchSymbol,
-  ammeter: AmmeterSymbol,
-  voltmeter: VoltmeterSymbol,
-  junction: JunctionSymbol,
-}
 
 /** Área de clic del borne (diseño 16): se ve de 14 px, se elige con 32. */
 const TERMINAL_HIT = 32
@@ -100,7 +82,8 @@ export function ComponentNode({ data, selected }: NodeProps<ComponentFlowNode>):
   const component = data.component
   const spec = specOf(component)
   const { width, height } = spec.size
-  const Glyph = SYMBOLS[component.type]
+  const symbolSet = useCircuitStore((state) => state.symbolSet)
+  const Glyph = symbolsOf(symbolSet)[component.type]
   const toggleSwitch = useCircuitStore((state) => state.toggleSwitch)
   // Una sola estrategia de datos: el nodo lee la simulación. De ahí salen el
   // brillo y la sobretensión de la lámpara y las lecturas de los medidores.

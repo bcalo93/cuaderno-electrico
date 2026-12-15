@@ -1,31 +1,23 @@
-import type { DragEvent, ReactElement } from "react"
+import type { DragEvent } from "react"
 import { getSpec } from "@/domain/catalog"
 import type { ComponentType } from "@/domain/model/types"
-import {
-  AmmeterSymbol,
-  BatterySymbol,
-  JunctionSymbol,
-  LampSymbol,
-  ResistorSymbol,
-  SwitchSymbol,
-  VoltmeterSymbol,
-} from "@/editor/nodes/symbols"
+import { symbolsOf } from "@/editor/nodes/symbolSets"
 import type { SymbolProps } from "@/editor/nodes/symbols"
+import { useCircuitStore } from "@/store/circuitStore"
 
 // Orden de la paleta y ganchos del recorrido, tal como salen en el diseño.
 // Los nombres visibles salen de getSpec(type).label; no se copian aquí.
 const PALETTE_ITEMS: readonly {
   type: ComponentType
   tour: `palette-${ComponentType}`
-  glyph: (props: SymbolProps) => ReactElement
 }[] = [
-  { type: "battery", tour: "palette-battery", glyph: BatterySymbol },
-  { type: "resistor", tour: "palette-resistor", glyph: ResistorSymbol },
-  { type: "lamp", tour: "palette-lamp", glyph: LampSymbol },
-  { type: "switch", tour: "palette-switch", glyph: SwitchSymbol },
-  { type: "ammeter", tour: "palette-ammeter", glyph: AmmeterSymbol },
-  { type: "voltmeter", tour: "palette-voltmeter", glyph: VoltmeterSymbol },
-  { type: "junction", tour: "palette-junction", glyph: JunctionSymbol },
+  { type: "battery", tour: "palette-battery" },
+  { type: "resistor", tour: "palette-resistor" },
+  { type: "lamp", tour: "palette-lamp" },
+  { type: "switch", tour: "palette-switch" },
+  { type: "ammeter", tour: "palette-ammeter" },
+  { type: "voltmeter", tour: "palette-voltmeter" },
+  { type: "junction", tour: "palette-junction" },
 ]
 
 // Miniatura de la paleta: sin rotación, apagada y con el interruptor abierto,
@@ -66,6 +58,9 @@ interface PaletteProps {
 }
 
 export function Palette({ onAdd }: PaletteProps) {
+  const symbolSet = useCircuitStore((state) => state.symbolSet)
+  const symbols = symbolsOf(symbolSet)
+
   return (
     <div className="flex w-full flex-col border-b border-[var(--line-strong)] bg-[var(--panel)] md:max-[1100px]:w-[72px] md:shrink-0 md:border-b-0 md:border-r min-[1100px]:w-[220px]">
       <div className="px-2 pt-2">
@@ -75,8 +70,9 @@ export function Palette({ onAdd }: PaletteProps) {
         </p>
       </div>
       <div className="flex gap-2 overflow-x-auto px-2 py-2 md:min-h-0 md:flex-1 md:flex-col md:overflow-x-hidden md:overflow-y-auto">
-        {PALETTE_ITEMS.map(({ type, tour, glyph: Glyph }) => {
+        {PALETTE_ITEMS.map(({ type, tour }) => {
           const { label } = getSpec(type)
+          const Glyph = symbols[type]
           return (
             <button
               key={type}
