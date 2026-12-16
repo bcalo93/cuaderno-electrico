@@ -1,6 +1,6 @@
 # Arquitectura
 
-Simulador de circuitos de corriente continua para secundaria. Una sola página, todo en el navegador, sin cuentas y sin servidor.
+Cuaderno eléctrico es un simulador de circuitos de corriente continua para secundaria y una herramienta de Mesa de Ciencia. Una sola página, todo en el navegador, sin cuentas y sin servidor.
 
 Este documento es normativo para el modelo, las capas, la simulación y la persistencia. Para la presentación y los textos visibles, rige [el documento de diseño](diseno.md). Si se cambia una decisión cerrada, se actualiza este documento en la misma tarea y se registra la nueva decisión como ADR; no se reabre por preferencia personal.
 

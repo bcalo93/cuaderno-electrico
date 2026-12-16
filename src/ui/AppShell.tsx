@@ -123,7 +123,7 @@ export function AppShell() {
   return (
     <div className="flex h-screen flex-col bg-[var(--paper)] text-[var(--ink)]">
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--line-strong)] px-5">
-        <h1 className="text-lg font-bold">Circuito eléctrico</h1>
+        <h1 className="text-lg font-bold">Cuaderno eléctrico</h1>
         <nav className="flex items-center gap-2">
           <button
             type="button"

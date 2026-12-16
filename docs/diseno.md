@@ -1,8 +1,10 @@
 # Diseño
 
-Cómo se ve, cómo se habla y cómo se enseña. La interfaz es un cuaderno de esquemas, no un CAD ni un juego. Un alumno de 13 a 17 años tiene que entender qué hacer sin que un docente explique la herramienta.
+Cuaderno eléctrico forma parte de **Mesa de Ciencia**, una colección de laboratorios digitales para explorar las ciencias. La interfaz es un cuaderno de esquemas, no un CAD ni un juego. Un alumno de 13 a 17 años tiene que entender qué hacer sin que un docente explique la herramienta.
 
 Si este documento y la arquitectura discrepan en comportamiento, gana la arquitectura. Si discrepan en copy, color o layout, gana este documento.
+
+El dominio paraguas recomendado es `mesadeciencia.org`; queda pendiente de registro y de confirmar disponibilidad antes de publicar. La página raíz puede servir como catálogo y enlazar estaciones como circuitos y moléculas. El favicon común (`public/favicon.svg`) representa una mesa de laboratorio con conexiones, usando el acento teal y el papel de esta guía para identificar herramientas de distintas ciencias.
 
 ## 1. Principios
 
@@ -32,7 +34,7 @@ Escritorio, ancho ≥ 1100 px:
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Circuito eléctrico          Tutorial    Ejemplos            │
+│ Cuaderno eléctrico          Tutorial    Ejemplos            │
 ├────────────┬─────────────────────────────────┬───────────────┤
 │ Paleta     │                                 │ Inspector     │
 │            │                                 │               │

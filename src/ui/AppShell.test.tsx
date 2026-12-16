@@ -68,6 +68,7 @@ describe("AppShell", () => {
   it("conecta la paleta con el lienzo y muestra los paneles", () => {
     resetAppStore()
     render(<AppShell />)
+    expect(screen.getByRole("heading", { name: "Cuaderno eléctrico" })).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Agregar desde paleta" }))
     expect(canvasMock.addAtViewCenter).toHaveBeenCalledWith("battery")
     expect(screen.getByTestId("toolbar")).toBeInTheDocument()

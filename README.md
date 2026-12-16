@@ -1,6 +1,8 @@
-# Circuito eléctrico
+# Cuaderno eléctrico
 
-Simulador web de circuitos de corriente continua para estudiantes de secundaria. Permite armar circuitos con pilas, resistencias, lámparas, interruptores y medidores; observar corriente y brillo; y explorar serie y paralelo con un tutorial y cinco ejemplos. Incluye ilustraciones esquemáticas y realistas, y guarda el circuito localmente en el navegador.
+Herramienta educativa de **Mesa de Ciencia**: un simulador web de circuitos de corriente continua para estudiantes de secundaria. Permite armar circuitos con pilas, resistencias, lámparas, interruptores y medidores; observar corriente y brillo; y explorar serie y paralelo con un tutorial y cinco ejemplos. Incluye ilustraciones esquemáticas y realistas, y guarda el circuito localmente en el navegador.
+
+El dominio paraguas recomendado para la colección es `mesadeciencia.org`; su registro y disponibilidad deben confirmarse antes de publicar.
 
 ## Inicio rápido
 

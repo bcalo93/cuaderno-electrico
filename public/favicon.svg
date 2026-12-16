@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Mesa de Ciencia</title>
+  <rect width="64" height="64" rx="14" fill="#0f6e6b" />
+  <path
+    d="M17 30v-9h11v12h9v-8h10"
+    fill="none"
+    stroke="#fbf8f1"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="3"
+  />
+  <circle cx="17" cy="30" r="3" fill="#fbf8f1" />
+  <circle cx="28" cy="21" r="3" fill="#fbf8f1" />
+  <circle cx="37" cy="33" r="3" fill="#fbf8f1" />
+  <circle cx="47" cy="25" r="3" fill="#fbf8f1" />
+  <rect x="10" y="39" width="44" height="5" rx="2.5" fill="#fbf8f1" />
+  <path d="M18 44v8m28-8v8" stroke="#fbf8f1" stroke-linecap="round" stroke-width="4" />
+</svg>
