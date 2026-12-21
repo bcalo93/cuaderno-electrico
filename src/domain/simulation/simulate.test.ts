@@ -102,6 +102,87 @@ describe("simulate", () => {
     expect(readingOf(result, "battery_1").current).toBeCloseTo(0.1, 2)
   })
 
+  it("mantiene lecturas nominales con un recorrido de cables y switches largo", () => {
+    let circuit = addComponent(createCircuit(), {
+      type: "battery",
+      x: 0,
+      y: 0,
+      props: { voltage: 9 },
+    })
+    circuit = addComponent(circuit, { type: "ammeter", x: 160, y: 0 })
+    circuit = addComponent(circuit, {
+      type: "lamp",
+      x: 320,
+      y: 0,
+      props: { resistance: 10, ratedVoltage: 9 },
+    })
+    for (let index = 0; index < 5; index += 1) {
+      circuit = addComponent(circuit, {
+        type: "switch",
+        x: 480 + index * 160,
+        y: 0,
+        props: { closed: true },
+      })
+    }
+    circuit = addComponent(circuit, { type: "voltmeter", x: 320, y: -160 })
+
+    circuit = connect(
+      circuit,
+      { componentId: "battery_1", terminalId: "b" },
+      { componentId: "ammeter_2", terminalId: "a" }
+    )
+    circuit = connect(
+      circuit,
+      { componentId: "ammeter_2", terminalId: "b" },
+      { componentId: "lamp_3", terminalId: "a" }
+    )
+    circuit = connect(
+      circuit,
+      { componentId: "lamp_3", terminalId: "b" },
+      { componentId: "switch_4", terminalId: "a" }
+    )
+    circuit = connect(
+      circuit,
+      { componentId: "switch_4", terminalId: "b" },
+      { componentId: "switch_5", terminalId: "a" }
+    )
+    circuit = connect(
+      circuit,
+      { componentId: "switch_5", terminalId: "b" },
+      { componentId: "switch_6", terminalId: "a" }
+    )
+    circuit = connect(
+      circuit,
+      { componentId: "switch_6", terminalId: "b" },
+      { componentId: "switch_7", terminalId: "a" }
+    )
+    circuit = connect(
+      circuit,
+      { componentId: "switch_7", terminalId: "b" },
+      { componentId: "switch_8", terminalId: "a" }
+    )
+    circuit = connect(
+      circuit,
+      { componentId: "switch_8", terminalId: "b" },
+      { componentId: "battery_1", terminalId: "a" }
+    )
+    circuit = connect(
+      connect(
+        circuit,
+        { componentId: "voltmeter_9", terminalId: "a" },
+        { componentId: "lamp_3", terminalId: "a" }
+      ),
+      { componentId: "voltmeter_9", terminalId: "b" },
+      { componentId: "lamp_3", terminalId: "b" }
+    )
+
+    const result = simulate(circuit)
+
+    expect(result.status).toBe("ok")
+    expect(meterOf(result, "ammeter_2").value).toBeCloseTo(0.9, 3)
+    expect(meterOf(result, "voltmeter_9").value).toBeCloseTo(9, 2)
+  })
+
   it("2. dos resistencias de 100 Ω en serie sobre 10 V: corriente ≈ 0.05 A y cada voltaje ≈ 5 V", () => {
     const withBattery = addComponent(createCircuit(), {
       type: "battery",

@@ -3,7 +3,7 @@ import type { Circuit, CircuitComponent, TerminalId } from "../model/types"
 import type { Netlist, NetlistBranch } from "./types"
 
 /** Resistencia de un cable o de un interruptor cerrado, en ohmios. */
-export const R_WIRE = 0.001
+export const R_WIRE = 0.0001
 
 /** Clave del mapa borne → nodo. */
 export function terminalKey(componentId: string, terminalId: TerminalId): string {

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { addComponent, connect, createCircuit } from "../model/circuit"
 import { resetIds } from "../model/ids"
 import type { Circuit } from "../model/types"
-import { buildNetlist, isShorted } from "./netlist"
+import { buildNetlist, isShorted, R_WIRE } from "./netlist"
 import type { Netlist, NetlistBranch } from "./types"
 
 function branchOf(netlist: Netlist, id: string): NetlistBranch {
@@ -78,7 +78,7 @@ describe("buildNetlist", () => {
     resetIds()
   })
 
-  it("pila y resistencia con dos cables: nodos, una rama de resistencia y cables de 0.001", () => {
+  it("pila y resistencia con dos cables: nodos y ramas de resistencia R_WIRE", () => {
     const circuit = batteryAndResistorWithTwoWires()
     const netlist = buildNetlist(circuit)
 
@@ -90,8 +90,8 @@ describe("buildNetlist", () => {
     expect(resistorBranches).toHaveLength(1)
     expect(ohmsOf(netlist, "resistor_2")).toBe(10)
 
-    expect(ohmsOf(netlist, "wire_3")).toBe(0.001)
-    expect(ohmsOf(netlist, "wire_4")).toBe(0.001)
+    expect(ohmsOf(netlist, "wire_3")).toBe(R_WIRE)
+    expect(ohmsOf(netlist, "wire_4")).toBe(R_WIRE)
 
     expect(isShorted(circuit)).toBe(false)
     expect(netlist.shortedSources).toEqual([])
@@ -118,7 +118,7 @@ describe("buildNetlist", () => {
     expect(buildNetlist(circuit).branches).toEqual([])
   })
 
-  it("interruptor cerrado genera una rama de 0.001", () => {
+  it("interruptor cerrado genera una rama de resistencia R_WIRE", () => {
     const circuit = addComponent(createCircuit(), {
       type: "switch",
       x: 0,
@@ -127,7 +127,7 @@ describe("buildNetlist", () => {
     })
     const netlist = buildNetlist(circuit)
     expect(netlist.branches).toHaveLength(1)
-    expect(ohmsOf(netlist, "switch_1")).toBe(0.001)
+    expect(ohmsOf(netlist, "switch_1")).toBe(R_WIRE)
   })
 
   it("voltímetro: no genera rama", () => {

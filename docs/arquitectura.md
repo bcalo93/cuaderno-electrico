@@ -515,7 +515,7 @@ interface SimulationResult {
 
 | Elemento | Modelo |
 | --- | --- |
-| Cable | Resistencia de `R_WIRE = 0.001` Ω. Así cada cable tiene una corriente para animar. |
+| Cable | Resistencia de `R_WIRE = 0.0001` Ω (0.1 mΩ). Así cada cable tiene una corriente para animar, con una caída casi invisible en las lecturas. |
 | Interruptor cerrado | Igual que un cable. |
 | Interruptor abierto | Rama ausente. |
 | Resistencia y lámpara | Resistencia ideal. La lámpara no tiene modelo térmico. |
@@ -524,7 +524,7 @@ interface SimulationResult {
 | Voltímetro | No entra a la matriz. Lee `V(a) - V(b)`. No carga el circuito. |
 | Punto de unión | Los cuatro bornes son el mismo nodo. Unión ideal, no una resistencia. |
 
-La caída en un cable de 1 mΩ es invisible al lado de una lámpara de 10 Ω. No se menciona en la interfaz. Esta tabla es el significado físico. Quién produce cada fila es el rol del catálogo, sección 7.6, no un `switch` repetido en el solver.
+La caída en un cable de 0.1 mΩ es invisible al lado de una lámpara de 10 Ω. No se menciona en la interfaz. Esta tabla es el significado físico. Quién produce cada fila es el rol del catálogo, sección 7.6, no un `switch` repetido en el solver.
 
 ### 8.2 Netlist
 
@@ -610,13 +610,13 @@ Después de resolver `x`:
 - Potencia de una lámpara: `I² · R`.
 - Brillo y `overdriven` salen de `spec.brightness(props, current)`. La fórmula que ese método debe implementar es `clamp(I² · R / (ratedVoltage² / R), 0, 1)`, equivalente a `clamp((I · R / ratedVoltage)², 0, 1)`. `overdriven` es esa razón, antes de recortar, mayor que 1.05. El brillo visual igual se recorta a 1. `interpret` no copia la fórmula.
 
-Tolerancia de los tests: `toBeCloseTo(esperado, 2)` alcanza, porque los cables suman 1 mΩ.
+Tolerancia de los tests: `toBeCloseTo(esperado, 2)` alcanza, porque las caídas de cable son menores que dos decimales en los circuitos de ejemplo.
 
 ### 8.7 Ejemplo trabajado
 
 Pila de 10 V y resistencia de 100 Ω, un cable de ida y uno de vuelta.
 
-Resistencia total ≈ 100.002 Ω. Corriente ≈ 0.100 A. Voltaje en la resistencia ≈ 10 V. El test espera `0.1` y `10` a 2 decimales.
+Resistencia total ≈ 100.0002 Ω. Corriente ≈ 0.100 A. Voltaje en la resistencia ≈ 10 V. El test espera `0.1` y `10` a 2 decimales.
 
 Dos lámparas de 10 Ω en serie sobre 9 V: corriente ≈ 0.45 A, voltaje de cada una ≈ 4.5 V, brillo ≈ 0.25.
 
@@ -633,7 +633,7 @@ Como el rol `voltmeter` no se sella, «en serie» se detecta así: esa sonda es 
 
 ## 9. Análisis didáctico
 
-`analyze(circuit)` usa un grafo ideal, distinto del sellado con resistencias de 1 mΩ. Aplica la columna Análisis de la sección 7.6 y une los extremos de cada cable. No vuelve a listar tipos.
+`analyze(circuit)` usa un grafo ideal, distinto del sellado con resistencias de 0.1 mΩ. Aplica la columna Análisis de la sección 7.6 y une los extremos de cada cable. No vuelve a listar tipos.
 
 Un interruptor cerrado no es rama didáctica: su rol `conductor` ya unió los bornes. Dos lámparas con solo un interruptor cerrado entre ellas comparten un supernodo de grado 2 y están en serie. Un interruptor abierto tiene rol `open` y corta la cadena.
 
@@ -781,7 +781,7 @@ La preferencia de ilustración se guarda aparte, en `circuito-electrico:symbol-s
 
 **ADR-003. MNA resistivo, no SPICE.** No agregar dependencias de simulación.
 
-**ADR-004. Cables de 1 mΩ.** Sirven para animar la corriente. El cortocircuito se detecta por topología, antes de resolver, no por una corriente enorme.
+**ADR-004. Cables resistivos.** Se usa una resistencia finita para que cada cable tenga corriente para animar. El valor inicial de 1 mΩ se ajustó en ADR-012. El cortocircuito se detecta por topología, antes de resolver, no por una corriente enorme.
 
 **ADR-005. Español en la interfaz, inglés en el código.** Identificadores, archivos y commits en inglés. Strings visibles en español neutro de Latinoamérica, tuteo, sin voseo y sin «vosotros».
 
@@ -796,6 +796,8 @@ La preferencia de ilustración se guarda aparte, en `circuito-electrico:symbol-s
 **ADR-010. Preferencia de ilustración separada.** `schematic` o `realistic` se guarda fuera del circuito y del archivo `SaveFile`. No cambia el modelo eléctrico ni forma parte del historial.
 
 **ADR-011. Atribución de React Flow visible.** El distintivo integrado permanece visible también en producción como apoyo al proyecto upstream. La licencia MIT no lo exige; el aviso legal de la dependencia se conserva además en `public/THIRD_PARTY_NOTICES.txt`.
+
+**ADR-012. Resistencia de cables de 0.1 mΩ.** Reemplaza el valor de 1 mΩ de ADR-004. Mantiene una corriente medible en cada cable para animarla y reduce la caída artificial que hacía que los medidores mostraran valores alejados de los esperados en un circuito escolar.
 
 ## 16. Riesgos
 
