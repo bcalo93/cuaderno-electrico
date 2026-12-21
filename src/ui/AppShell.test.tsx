@@ -69,6 +69,11 @@ describe("AppShell", () => {
     resetAppStore()
     render(<AppShell />)
     expect(screen.getByRole("heading", { name: "Cuaderno eléctrico" })).toBeInTheDocument()
+    expect(screen.getByText("© 2026 Brahian Emmanuel Calo Suhr")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Licencias" })).toHaveAttribute(
+      "href",
+      "/licenses.html"
+    )
     fireEvent.click(screen.getByRole("button", { name: "Agregar desde paleta" }))
     expect(canvasMock.addAtViewCenter).toHaveBeenCalledWith("battery")
     expect(screen.getByTestId("toolbar")).toBeInTheDocument()

@@ -72,6 +72,8 @@ Menos de 768 px:
 
 El lienzo nunca queda con menos de 280 px de alto útil.
 
+Pie de la aplicación, en todos los tamaños: franja de 44 px bajo el área de trabajo, sin superponerse al lienzo. Muestra `© 2026 Brahian Emmanuel Calo Suhr` y el enlace «Licencias», que abre la página legal en otra pestaña. Si la ventana es más baja que el contenido mínimo, se permite el desplazamiento vertical antes que reducir el lienzo de 280 px.
+
 ## 5. Sistema visual
 
 Nombre interno: Cuaderno. Papel cálido, tinta oscura, un solo acento. El naranja está reservado a la corriente. No usarlo en botones.
@@ -266,6 +268,8 @@ El estado `ok` usa `--accent`. `short` usa `--danger`. El resto usa `--ink-soft`
 
 Zoom: los controles nativos de React Flow se ocultan. En la barra, «−», un porcentaje, «+» y «Ajustar». Ajustar llama a `fitView` con padding 0.2. Rueda y pellizco siguen activos.
 
+La atribución integrada de React Flow permanece visible en su ubicación predeterminada en desarrollo y producción.
+
 ## 11. Banners
 
 Una sola franja sobre el lienzo, dentro de su columna, no un modal.
@@ -446,6 +450,7 @@ Lecturas esperadas, a 2 decimales: amperímetro cerca de 0,90 A, voltímetro cer
 - Tamaño de clic mínimo 44 px en paleta, barra e interruptor. Los bornes tienen área de clic de 32 px aunque se vean de 14.
 - `prefers-reduced-motion` como en la sección 5.
 - El diálogo de ejemplos atrapa el foco y lo devuelve al botón que lo abrió.
+- El enlace «Licencias» del pie tiene nombre accesible y foco visible.
 - No comunicar nada solo con un tooltip. El tooltip repite el `aria-label`; la información didáctica está en el panel.
 
 ## 17. Qué no diseñar

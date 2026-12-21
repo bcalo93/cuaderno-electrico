@@ -121,7 +121,7 @@ export function AppShell() {
     )
 
   return (
-    <div className="flex h-screen flex-col bg-[var(--paper)] text-[var(--ink)]">
+    <div className="flex h-screen min-h-[432px] flex-col bg-[var(--paper)] text-[var(--ink)]">
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--line-strong)] px-5">
         <h1 className="text-lg font-bold">Cuaderno eléctrico</h1>
         <nav className="flex items-center gap-2">
@@ -214,6 +214,19 @@ export function AppShell() {
           {columnContent}
         </aside>
       </div>
+
+      <footer className="flex min-h-11 shrink-0 items-center justify-center gap-2 border-t border-[var(--line)] px-3 text-xs text-[var(--ink-soft)]">
+        <span>© 2026 Brahian Emmanuel Calo Suhr</span>
+        <span aria-hidden="true">·</span>
+        <a
+          href={`${import.meta.env.BASE_URL}licenses.html`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`inline-flex min-h-11 items-center rounded px-2 font-semibold hover:bg-[var(--line)] ${focusRing}`}
+        >
+          Licencias
+        </a>
+      </footer>
 
       <ExamplesDialog open={examplesOpen} onClose={() => setExamplesOpen(false)} />
     </div>

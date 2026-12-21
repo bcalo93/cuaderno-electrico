@@ -725,7 +725,7 @@ Deriva de `circuit` con `useMemo`. Circuitos de aula tienen menos de 30 componen
 - Edges de tipo propio `wire`, nunca `default` ni `bezier`.
 - `ConnectionLineType.SmoothStep`.
 - Snap del lienzo a `GRID`.
-- Sin minimapa. `CircuitCanvas` usa `proOptions={{ hideAttribution: import.meta.env.PROD }}`: la atribución se ve en desarrollo y se oculta en producción. No ocultarla por CSS; comprobar los términos de la versión instalada antes de cambiar este ajuste.
+- Sin minimapa. `CircuitCanvas` omite `proOptions`: en la versión instalada de React Flow, la atribución integrada se muestra por defecto y solo se oculta cuando `hideAttribution` es `true`. Se mantiene visible en todos los entornos para apoyar el proyecto upstream. La licencia MIT no exige ese distintivo, pero la política de React Flow recomienda conservarlo si no se contrata su plan. No ocultarlo por CSS.
 
 Arrastre desde la paleta: el patrón oficial de React Flow (`onDragOver` + `onDrop` + `screenToFlowPosition`). Al soltar, el centro se snapea. Un clic en la paleta también agrega el componente cerca del centro visible del lienzo, en el lugar libre más cercano en pasos de 24 px. La búsqueda evita las cajas de componentes existentes y las zonas cubiertas por la tarjeta del tutorial, y prefiere un lugar dentro del área visible. El clic existe para teclado y para cuando el drag falla en un trackpad.
 
@@ -794,6 +794,8 @@ La preferencia de ilustración se guarda aparte, en `circuito-electrico:symbol-s
 **ADR-009. Catálogo, no clases.** Cada tipo de componente es un dato plano más una especificación sin estado. No se usan clases de componentes ni métodos de instancia que sellen la matriz. El rol eléctrico es el contrato entre el catálogo y el solver; `electricalOf()` es el único lugar que decide el comportamiento eléctrico por `component.type`.
 
 **ADR-010. Preferencia de ilustración separada.** `schematic` o `realistic` se guarda fuera del circuito y del archivo `SaveFile`. No cambia el modelo eléctrico ni forma parte del historial.
+
+**ADR-011. Atribución de React Flow visible.** El distintivo integrado permanece visible también en producción como apoyo al proyecto upstream. La licencia MIT no lo exige; el aviso legal de la dependencia se conserva además en `public/THIRD_PARTY_NOTICES.txt`.
 
 ## 16. Riesgos
 

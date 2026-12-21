@@ -35,6 +35,26 @@ Abre la URL que imprime Vite. Los comandos disponibles son:
 
 La arquitectura define el alcance y las reglas técnicas; el diseño define la presentación y los textos visibles. El alcance fuera de v1 está en la sección 2 de la arquitectura.
 
+## Licencia y recursos
+
+El código y los recursos originales de Cuaderno eléctrico se ofrecen bajo la
+[PolyForm Noncommercial License 1.0.0](LICENSE), con un permiso educativo adicional definido por el
+titular. Cubre actividades de enseñanza y aprendizaje de instituciones, docentes, tutores y grupos
+formales o informales, incluidos cursos pagos independientes y sin importar la fuente de
+financiación. No autoriza vender el software por separado ni usarlo comercialmente fuera de la
+educación. El texto completo también se sirve junto con la aplicación en
+[`public/LICENSE.txt`](public/LICENSE.txt).
+
+Los recursos visuales propios incluyen [`public/favicon.svg`](public/favicon.svg) y los símbolos SVG
+dibujados en `src/editor/nodes/symbols.tsx` y `src/editor/nodes/realistic.tsx`. No se encontraron
+imágenes ni fuentes externas: las fuentes tipográficas y los iconos que sí se distribuyen vienen de
+dependencias npm.
+
+Las dependencias de producción conservan sus licencias originales. Sus avisos y textos completos
+están en [`public/THIRD_PARTY_NOTICES.txt`](public/THIRD_PARTY_NOTICES.txt), también accesibles
+desde [la página de licencias](public/licenses.html) de la aplicación. Tras actualizar dependencias,
+regenera el inventario con `pnpm run licenses:generate`.
+
 ## Stack y versiones instaladas
 
 React 19, TypeScript, Vite, Tailwind CSS 4, `@xyflow/react` 13, Zustand 5, Vitest, Testing Library y Prettier integrado en ESLint. La simulación propia usa análisis nodal modificado. Los componentes son datos planos descritos por un catálogo; no hay backend.

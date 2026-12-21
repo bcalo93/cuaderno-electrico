@@ -2,6 +2,7 @@
   "name": "cuaderno-electrico",
   "private": true,
   "version": "0.0.0",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "packageManager": "pnpm@12.26.0",
   "engines": {
@@ -9,6 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "licenses:generate": "node scripts/generate-third-party-notices.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "format": "prettier --write .",

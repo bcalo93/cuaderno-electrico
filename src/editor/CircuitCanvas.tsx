@@ -233,7 +233,6 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
           strokeWidth: WIRE_WIDTH,
           strokeDasharray: "4 4",
         }}
-        proOptions={{ hideAttribution: import.meta.env.PROD }}
         deleteKeyCode={null}
       >
         <Background
