@@ -91,6 +91,14 @@ describe("nivel de pila y geometría del nodo", () => {
     const right = handlePoint(battery, "b")
     expect(right.x).toBeGreaterThan(left.x)
     expect(right.y).toBe(left.y)
+
+    const vertical = { ...battery, rotation: 90 as const }
+    expect(handlePoint(vertical, "a")).toEqual({ x: 60, y: -16 })
+    expect(handlePoint(vertical, "b")).toEqual({ x: 60, y: 88 })
+
+    const upsideDown = { ...battery, rotation: 270 as const }
+    expect(handlePoint(upsideDown, "a")).toEqual({ x: 60, y: 88 })
+    expect(handlePoint(upsideDown, "b")).toEqual({ x: 60, y: -16 })
   })
 
   it("elige el lado del ancla según el desplazamiento dominante", () => {

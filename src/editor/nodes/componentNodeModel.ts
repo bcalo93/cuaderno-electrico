@@ -44,7 +44,7 @@ export function batteryLevelOf(component: CircuitComponent): number | undefined 
   return Number.isFinite(level) ? Math.min(Math.max(level, 0), 1) : 0
 }
 
-/** Punto del borne dentro de la caja del nodo: la geometría del dominio, sin duplicarla. */
+/** Punto del borne en coordenadas locales del nodo, según la geometría del dominio. */
 export function handlePoint(
   component: CircuitComponent,
   terminalId: TerminalId

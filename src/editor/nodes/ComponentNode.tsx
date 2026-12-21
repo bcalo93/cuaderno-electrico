@@ -1,10 +1,11 @@
-import { Fragment } from "react"
+import { Fragment, useLayoutEffect } from "react"
 import type { ReactElement } from "react"
-import { Handle } from "@xyflow/react"
+import { Handle, useUpdateNodeInternals } from "@xyflow/react"
 import type { NodeProps } from "@xyflow/react"
 
 import { specOf } from "@/domain/catalog"
 import { SYMBOL_STROKE, TERMINAL_R } from "@/editor/constants"
+import type { Rotation } from "@/domain/model/types"
 import { anchor, batteryLevelOf, captionOf, handlePoint } from "@/editor/nodes/componentNodeModel"
 import { symbolsOf } from "@/editor/nodes/symbolSets"
 import type { ComponentFlowNode } from "@/editor/toFlow"
@@ -36,15 +37,27 @@ const LEVER_SIZE = 44
 /** Centro del área de la palanca sobre el símbolo: cubre apoyo y brazo. */
 const LEVER_CENTER = { x: 62, y: 30 }
 
-export function ComponentNode({ data, selected }: NodeProps<ComponentFlowNode>): ReactElement {
+const CAPTION_POSITION: Record<Rotation, string> = {
+  0: "inset-x-0 bottom-1 text-center",
+  90: "left-0 top-1/2 w-[42px] -translate-y-1/2 text-left break-words leading-tight",
+  180: "inset-x-0 top-1 text-center",
+  270: "right-0 top-1/2 w-[42px] -translate-y-1/2 text-right break-words leading-tight",
+}
+
+export function ComponentNode({ id, data, selected }: NodeProps<ComponentFlowNode>): ReactElement {
   const component = data.component
   const spec = specOf(component)
   const { width, height } = spec.size
+  const updateNodeInternals = useUpdateNodeInternals()
+  useLayoutEffect(() => {
+    updateNodeInternals(id)
+  }, [component.rotation, id, updateNodeInternals])
+
   const symbolSet = useCircuitStore((state) => state.symbolSet)
   const Glyph = symbolsOf(symbolSet)[component.type]
   const toggleSwitch = useCircuitStore((state) => state.toggleSwitch)
   // Una sola estrategia de datos: el nodo lee la simulación. De ahí salen el
-  // brillo y la sobretensión de la lámpara y las lecturas de los medidores.
+  // brillo y el daño de la lámpara y las lecturas de los medidores.
   const { result } = useSimulation()
   const lamp = result.lamps[component.id] ?? { brightness: 0, burned: false }
   const batteryLevel = batteryLevelOf(component)
@@ -92,7 +105,9 @@ export function ComponentNode({ data, selected }: NodeProps<ComponentFlowNode>):
         </div>
       )}
       {caption !== null && (
-        <span className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-xs font-semibold text-[var(--ink-soft)]">
+        <span
+          className={`pointer-events-none absolute text-xs font-semibold text-[var(--ink-soft)] ${CAPTION_POSITION[component.rotation]}`}
+        >
           {caption}
         </span>
       )}

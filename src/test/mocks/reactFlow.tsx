@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import { vi } from "vitest"
 import type { Connection, Edge, OnEdgesChange, OnNodesChange, XYPosition } from "@xyflow/react"
 
@@ -24,6 +24,8 @@ export const reactFlowMock = {
   fitView: vi.fn(() => Promise.resolve(true)),
 }
 
+export const updateNodeInternalsMock = vi.fn<(id: string | string[]) => void>()
+
 export function resetReactFlowMock(): void {
   reactFlowMock.props = null
   reactFlowMock.zoom = 1
@@ -33,6 +35,7 @@ export function resetReactFlowMock(): void {
   reactFlowMock.zoomOut.mockReset()
   reactFlowMock.fitView.mockReset()
   reactFlowMock.fitView.mockResolvedValue(true)
+  updateNodeInternalsMock.mockReset()
 }
 
 export function ReactFlowDouble(props: CapturedFlowProps): ReactNode {
@@ -48,8 +51,18 @@ export function ReactFlowProviderDouble({ children }: { children?: ReactNode }):
   return <>{children}</>
 }
 
-export function HandleDouble(props: { id?: string | null; position?: string }): ReactNode {
-  return <div data-testid={`handle-${props.id ?? "none"}`} data-position={props.position} />
+export function HandleDouble(props: {
+  id?: string | null
+  position?: string
+  style?: CSSProperties
+}): ReactNode {
+  return (
+    <div
+      data-testid={`handle-${props.id ?? "none"}`}
+      data-position={props.position}
+      style={props.style}
+    />
+  )
 }
 
 export function BaseEdgeDouble(props: { path: string; style?: React.CSSProperties }): ReactNode {
@@ -64,6 +77,10 @@ export function useViewportDouble(): { zoom: number } {
   return { zoom: reactFlowMock.zoom }
 }
 
+export function useUpdateNodeInternalsDouble(): typeof updateNodeInternalsMock {
+  return updateNodeInternalsMock
+}
+
 /** Dobles que reemplazan solo las fronteras de React Flow, no el dominio ni el store. */
 export const reactFlowDoubles = {
   Background: BackgroundDouble,
@@ -73,4 +90,5 @@ export const reactFlowDoubles = {
   BaseEdge: BaseEdgeDouble,
   useReactFlow: useReactFlowDouble,
   useViewport: useViewportDouble,
+  useUpdateNodeInternals: useUpdateNodeInternalsDouble,
 }

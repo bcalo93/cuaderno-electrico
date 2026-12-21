@@ -725,6 +725,7 @@ Deriva de `circuit` con `useMemo`. Circuitos de aula tienen menos de 30 componen
 
 - `nodes` y `edges` son controlled. `onNodesChange` solo aplica cambios de posición y selección, traducidos al store. Ignorar borrados que vengan de React Flow si no pasaron por `removeSelected`, o traducirlos al comando de dominio. Una sola puerta de borrado.
 - Handles de tipo `source` en todos los bornes, con `connectionMode={ConnectionMode.Loose}` para que cualquier borne conecte con cualquier otro. Sin este prop los cables no se pueden crear.
+- Los handles usan la geometría rotada del dominio. Al cambiar la rotación, el nodo llama `useUpdateNodeInternals(id)` para que React Flow vuelva a medir sus posiciones.
 - `isValidConnection` aplica las reglas de la sección 7.4.
 - Edges de tipo propio `wire`, nunca `default` ni `bezier`.
 - `ConnectionLineType.SmoothStep`.

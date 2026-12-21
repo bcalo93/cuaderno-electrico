@@ -9,6 +9,7 @@ import { ComponentNode } from "@/editor/nodes/ComponentNode"
 import type { ComponentFlowNode } from "@/editor/toFlow"
 import { useCircuitStore } from "@/store/circuitStore"
 import { litLampCircuit, singleBatteryCircuit } from "@/test/fixtures"
+import { updateNodeInternalsMock } from "@/test/mocks/reactFlow"
 import { installCircuit } from "@/test/store"
 
 vi.mock("@xyflow/react", async (importOriginal) => {
@@ -54,6 +55,40 @@ describe("ComponentNode", () => {
     expect(screen.getByTestId("handle-a")).toHaveAttribute("data-position", "left")
     expect(screen.getByTestId("handle-b")).toHaveAttribute("data-position", "right")
     expect(container.firstElementChild?.className).toContain("outline-[var(--accent)]")
+  })
+
+  it("mueve bornes y etiqueta con la rotación y actualiza las conexiones de React Flow", () => {
+    installCircuit(singleBatteryCircuit())
+    const { rerender } = render(<ComponentNode {...propsOf("battery_1")} />)
+    const caption = screen.getByText(formatValue(9, "V"))
+
+    expect(caption).toHaveClass("bottom-1")
+    expect(screen.getByTestId("handle-a")).toHaveAttribute("data-position", "left")
+    expect(screen.getByTestId("handle-a")).toHaveStyle({ left: "8px", top: "36px" })
+    expect(updateNodeInternalsMock).toHaveBeenLastCalledWith("battery_1")
+
+    updateNodeInternalsMock.mockClear()
+    act(() => useCircuitStore.getState().rotateComponent("battery_1"))
+    rerender(<ComponentNode {...propsOf("battery_1")} />)
+
+    expect(caption).toHaveClass("left-0", "w-[42px]")
+    expect(screen.getByTestId("handle-a")).toHaveAttribute("data-position", "top")
+    expect(screen.getByTestId("handle-a")).toHaveStyle({ left: "60px", top: "-16px" })
+    expect(updateNodeInternalsMock).toHaveBeenLastCalledWith("battery_1")
+
+    act(() => useCircuitStore.getState().rotateComponent("battery_1"))
+    rerender(<ComponentNode {...propsOf("battery_1")} />)
+    expect(caption).toHaveClass("top-1")
+    expect(screen.getByTestId("handle-a")).toHaveAttribute("data-position", "right")
+    expect(updateNodeInternalsMock).toHaveBeenCalledTimes(2)
+    expect(updateNodeInternalsMock).toHaveBeenLastCalledWith("battery_1")
+
+    act(() => useCircuitStore.getState().rotateComponent("battery_1"))
+    rerender(<ComponentNode {...propsOf("battery_1")} />)
+    expect(caption).toHaveClass("right-0", "w-[42px]")
+    expect(screen.getByTestId("handle-a")).toHaveAttribute("data-position", "bottom")
+    expect(updateNodeInternalsMock).toHaveBeenCalledTimes(3)
+    expect(updateNodeInternalsMock).toHaveBeenLastCalledWith("battery_1")
   })
 
   it("dibuja resistencia y lámpara con sus particularidades", () => {

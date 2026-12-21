@@ -134,7 +134,7 @@ Todos en un SVG de `120×72`, centro en `(60, 36)`, trazo `--ink` de 2 px, punta
 
 La unión es la excepción: caja `40×40`, un disco de 8 px en el centro, cuatro bornes en cruz a 16 px del centro.
 
-Debajo del símbolo, si el nodo no es una unión, una etiqueta en Nunito 600 de 12 px, color `--ink-soft`, centrada, que no participa del área de arrastre de los bornes:
+Si el nodo no es una unión, una etiqueta en Nunito 600 de 12 px, color `--ink-soft`, que no participa del área de arrastre de los bornes. Normalmente queda debajo del símbolo; al rotar, su posición acompaña el giro (90° a la izquierda, 180° arriba, 270° a la derecha) y el texto permanece horizontal:
 
 | Tipo | Etiqueta bajo el símbolo |
 | --- | --- |
