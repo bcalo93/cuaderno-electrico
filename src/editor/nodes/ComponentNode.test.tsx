@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { NodeProps } from "@xyflow/react"
 
 import { formatValue } from "@/domain/analysis/format"
-import { addComponent } from "@/domain/model/circuit"
+import { addComponent, connect, createCircuit } from "@/domain/model/circuit"
+import { resetIds } from "@/domain/model/ids"
 import { ComponentNode } from "@/editor/nodes/ComponentNode"
 import type { ComponentFlowNode } from "@/editor/toFlow"
 import { useCircuitStore } from "@/store/circuitStore"
@@ -165,6 +166,37 @@ describe("ComponentNode", () => {
 
     rerender(<ComponentNode {...propsOf("battery_1")} />)
     expect(screen.getByText(formatValue(9, "V"))).toBeInTheDocument()
+  })
+
+  it("muestra la lámpara quemada que devuelve la simulación", () => {
+    resetIds()
+    const withBattery = addComponent(createCircuit(), {
+      type: "battery",
+      x: 0,
+      y: 0,
+      props: { voltage: 12 },
+    })
+    const withLamp = addComponent(withBattery, {
+      type: "lamp",
+      x: 160,
+      y: 0,
+      props: { resistance: 10, ratedVoltage: 9 },
+    })
+    const firstWire = connect(
+      withLamp,
+      { componentId: "battery_1", terminalId: "b" },
+      { componentId: "lamp_2", terminalId: "a" }
+    )
+    const circuit = connect(
+      firstWire,
+      { componentId: "lamp_2", terminalId: "b" },
+      { componentId: "battery_1", terminalId: "a" }
+    )
+    installCircuit(circuit)
+
+    const { container } = render(<ComponentNode {...propsOf("lamp_2")} />)
+
+    expect(container.querySelector("title")?.textContent).toBe("Lámpara quemada")
   })
 
   it("un amperímetro sin corriente muestra cero amperios", () => {

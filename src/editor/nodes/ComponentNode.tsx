@@ -46,14 +46,14 @@ export function ComponentNode({ data, selected }: NodeProps<ComponentFlowNode>):
   // Una sola estrategia de datos: el nodo lee la simulación. De ahí salen el
   // brillo y la sobretensión de la lámpara y las lecturas de los medidores.
   const { result } = useSimulation()
-  const lamp = result.lamps[component.id] ?? { brightness: 0, overdriven: false }
+  const lamp = result.lamps[component.id] ?? { brightness: 0, burned: false }
   const batteryLevel = batteryLevelOf(component)
   const meterReading = result.meters[component.id]?.value ?? null
   const symbolProps: SymbolProps = {
     rotation: component.rotation,
     closed: component.type === "switch" ? component.props.closed : false,
     brightness: lamp.brightness,
-    overdriven: lamp.overdriven,
+    burned: lamp.burned,
     batteryLevel,
     meterReading,
   }

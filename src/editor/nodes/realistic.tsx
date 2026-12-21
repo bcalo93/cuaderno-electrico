@@ -205,16 +205,12 @@ const BULB_CX = 60
 const BULB_CY = 27
 
 /**
- * Bombilla incandescente. El halo y el filamento siguen el brillo; el punto
- * de sobretensión queda en la esquina del nodo, sin rotar, como en el esquema.
+ * Bombilla incandescente. El halo y el filamento siguen el brillo; una grieta
+ * roja muestra que la bombilla se quemó.
  */
-export function RealisticLampSymbol({
-  rotation,
-  brightness,
-  overdriven,
-}: SymbolProps): ReactElement {
+export function RealisticLampSymbol({ rotation, brightness, burned }: SymbolProps): ReactElement {
   const haloId = useId()
-  const filament = brightness > 0 ? "var(--glow)" : "var(--ink)"
+  const filament = burned ? "var(--danger)" : brightness > 0 ? "var(--glow)" : "var(--ink)"
   return (
     <svg
       aria-hidden="true"
@@ -226,7 +222,7 @@ export function RealisticLampSymbol({
       overflow="visible"
     >
       <g transform={rotate(rotation, SYMBOL_CX, SYMBOL_CY)}>
-        {brightness > 0 && (
+        {!burned && brightness > 0 && (
           <>
             <defs>
               <filter id={haloId} x="-50%" y="-50%" width="200%" height="200%">
@@ -261,9 +257,11 @@ export function RealisticLampSymbol({
           strokeLinejoin="round"
         />
         {lead(94, SYMBOL_CY, LEAD_R, SYMBOL_CY)}
-        <path d={BULB} fill="var(--panel)" />
-        {brightness > 0 && <path d={BULB} fill="var(--glow)" opacity={brightness * 0.45} />}
-        <ellipse cx={54} cy={22} rx={3.5} ry={5} fill="#ffffff" opacity={0.5} />
+        <path d={BULB} fill={burned ? "var(--danger-bg)" : "var(--panel)"} />
+        {!burned && brightness > 0 && (
+          <path d={BULB} fill="var(--glow)" opacity={brightness * 0.45} />
+        )}
+        {!burned && <ellipse cx={54} cy={22} rx={3.5} ry={5} fill="#ffffff" opacity={0.5} />}
         <line x1={57} y1={40} x2={58} y2={24} stroke="var(--ink-soft)" strokeWidth={1} />
         <line x1={63} y1={40} x2={62} y2={24} stroke="var(--ink-soft)" strokeWidth={1} />
         <path
@@ -273,7 +271,20 @@ export function RealisticLampSymbol({
           strokeWidth={brightness > 0 ? 2 : 1.5}
           strokeLinecap="round"
         />
-        <path d={BULB} {...ink} />
+        <path d={BULB} {...ink} stroke={burned ? "var(--danger)" : "var(--ink)"} />
+        {burned && (
+          <>
+            <path
+              d="M70 18 L62 25 L66 31 L57 38 L61 45"
+              fill="none"
+              stroke="var(--danger)"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <title>Lámpara quemada</title>
+          </>
+        )}
         <rect
           x={55}
           y={42}
@@ -289,11 +300,6 @@ export function RealisticLampSymbol({
         {terminal(TERMINAL_INSET, SYMBOL_CY)}
         {terminal(NODE_W - TERMINAL_INSET, SYMBOL_CY)}
       </g>
-      {overdriven && (
-        <circle cx={NODE_W - 8} cy={8} r={3} fill="var(--danger)">
-          <title>Recibe más voltaje del nominal</title>
-        </circle>
-      )}
     </svg>
   )
 }

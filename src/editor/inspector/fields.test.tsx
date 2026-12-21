@@ -170,12 +170,14 @@ describe("filas presentacionales del inspector", () => {
   it("la lámpara distingue apagada, encendida y sobrecargada", () => {
     const { rerender } = render(<LampStatusRow lamp={undefined} />)
     expect(screen.getByText("Apagada")).toBeInTheDocument()
-    rerender(<LampStatusRow lamp={{ brightness: 0, overdriven: false }} />)
+    rerender(<LampStatusRow lamp={{ brightness: 0, overdriven: false, burned: false }} />)
     expect(screen.getByText("Apagada")).toBeInTheDocument()
-    rerender(<LampStatusRow lamp={{ brightness: 0.6, overdriven: false }} />)
+    rerender(<LampStatusRow lamp={{ brightness: 0.6, overdriven: false, burned: false }} />)
     expect(screen.getByText("Encendida")).toBeInTheDocument()
-    rerender(<LampStatusRow lamp={{ brightness: 0.9, overdriven: true }} />)
+    rerender(<LampStatusRow lamp={{ brightness: 0.9, overdriven: true, burned: false }} />)
     expect(screen.getByText("Muy brillante")).toBeInTheDocument()
+    rerender(<LampStatusRow lamp={{ brightness: 0, overdriven: false, burned: true }} />)
+    expect(screen.getByText("Quemada")).toBeInTheDocument()
   })
 
   it("las lecturas de rama formatean corriente y voltaje", () => {

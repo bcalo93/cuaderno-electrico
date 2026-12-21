@@ -30,14 +30,19 @@ export const lampSpec: ComponentSpec<"lamp"> = {
   terminals: ["a", "b"],
   size: { width: NODE_W, height: NODE_H },
   canRotate: true,
-  defaults: { resistance: 10, ratedVoltage: 9 },
+  defaults: { resistance: 10, ratedVoltage: 9, burned: false },
   clamp: (props) => ({
     resistance: Math.min(Math.max(props.resistance, RESISTANCE.min), RESISTANCE.max),
     ratedVoltage: Math.min(Math.max(props.ratedVoltage, RATED_VOLTAGE.min), RATED_VOLTAGE.max),
+    burned: props.burned === true,
   }),
   fields: [RESISTANCE, RATED_VOLTAGE, { kind: "lamp-status" }],
-  electrical: (props) => resistanceRole(props.resistance),
+  electrical: (props) =>
+    props.burned === true ? { kind: "open" } : resistanceRole(props.resistance),
   brightness: (props, current) => {
+    if (props.burned === true) {
+      return { brightness: 0, overdriven: false }
+    }
     // clamp((I·R / Vnominal)², 0, 1); la razón antes del recorte marca el exceso.
     const ratio = ((current * props.resistance) / props.ratedVoltage) ** 2
     return { brightness: Math.min(Math.max(ratio, 0), 1), overdriven: ratio > 1.05 }

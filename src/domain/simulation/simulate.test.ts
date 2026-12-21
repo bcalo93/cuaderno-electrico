@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { addComponent, connect, createCircuit } from "../model/circuit"
+import { addComponent, connect, createCircuit, updateComponent } from "../model/circuit"
 import { resetIds } from "../model/ids"
 import type { Circuit } from "../model/types"
 import * as mna from "./mna"
 import { SingularMatrixError } from "./linear"
 import type { BranchReading, SimulationResult } from "./interpret"
-import { simulate } from "./simulate"
+import { persistBurnedLamps, simulate } from "./simulate"
 
 const SHORT_MESSAGE =
   "Cortocircuito: la pila está unida por cables sin nada que limite la corriente. Agrega una lámpara o una resistencia en el camino."
@@ -24,7 +24,7 @@ function readingOf(result: SimulationResult, componentId: string): BranchReading
 function lampOf(
   result: SimulationResult,
   componentId: string
-): { brightness: number; overdriven: boolean } {
+): { brightness: number; overdriven: boolean; burned: boolean } {
   const lamp = result.lamps[componentId]
   if (lamp === undefined) {
     throw new Error(`falta el brillo de ${componentId}`)
@@ -79,6 +79,31 @@ function batteryAndResistorWithTwoWires(): Circuit {
   return connect(
     out,
     { componentId: "resistor_2", terminalId: "b" },
+    { componentId: "battery_1", terminalId: "a" }
+  )
+}
+
+function overdrivenLampCircuit(): Circuit {
+  const withBattery = addComponent(createCircuit(), {
+    type: "battery",
+    x: 0,
+    y: 0,
+    props: { voltage: 12 },
+  })
+  const withLamp = addComponent(withBattery, {
+    type: "lamp",
+    x: 160,
+    y: 0,
+    props: { resistance: 10, ratedVoltage: 9 },
+  })
+  const firstWire = connect(
+    withLamp,
+    { componentId: "battery_1", terminalId: "b" },
+    { componentId: "lamp_2", terminalId: "a" }
+  )
+  return connect(
+    firstWire,
+    { componentId: "lamp_2", terminalId: "b" },
     { componentId: "battery_1", terminalId: "a" }
   )
 }
@@ -426,6 +451,38 @@ describe("simulate", () => {
     const lamp = lampOf(result, "lamp_2")
     expect(lamp.brightness).toBeCloseTo(1, 2)
     expect(lamp.overdriven).toBe(false)
+  })
+
+  it("una lámpara sobrecargada se quema y abre el circuito", () => {
+    const circuit = overdrivenLampCircuit()
+    const result = simulate(circuit)
+
+    expect(result.status).toBe("open")
+    expect(result.message).toBe(OPEN_MESSAGE)
+    expect(result.lamps.lamp_2).toEqual({ brightness: 0, overdriven: false, burned: true })
+    expect(result.branches.some((branch) => branch.componentId === "lamp_2")).toBe(false)
+    expect(Object.values(result.wireCurrents)).toEqual([0, 0])
+    expect(circuit.components.find((component) => component.id === "lamp_2")).toMatchObject({
+      props: { burned: false },
+    })
+  })
+
+  it("persiste la lámpara quemada y no la repara al bajar el voltaje", () => {
+    const circuit = overdrivenLampCircuit()
+    const burned = persistBurnedLamps(circuit)
+
+    expect(burned).not.toBe(circuit)
+    expect(burned.components.find((component) => component.id === "lamp_2")).toMatchObject({
+      props: { burned: true },
+    })
+    expect(persistBurnedLamps(burned)).toBe(burned)
+
+    const lowered = updateComponent(burned, "battery_1", { props: { voltage: 9 } })
+    expect(simulate(lowered).status).toBe("open")
+    expect(simulate(lowered).lamps.lamp_2?.burned).toBe(true)
+
+    const normal = batteryAndResistorWithTwoWires()
+    expect(persistBurnedLamps(normal)).toBe(normal)
   })
 
   it("9. dos lámparas de 10 Ω en serie sobre 9 V: brillo ≈ 0.25 cada una", () => {

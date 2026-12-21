@@ -8,7 +8,7 @@ export type TerminalId = "a" | "b" | "n" | "e" | "s" | "w"
 export type PropsByType = {
   battery: { voltage: number }
   resistor: { resistance: number }
-  lamp: { resistance: number; ratedVoltage: number }
+  lamp: { resistance: number; ratedVoltage: number; burned?: boolean }
   switch: { closed: boolean }
   ammeter: Record<never, never>
   voltmeter: Record<never, never>

@@ -19,7 +19,7 @@ export interface SymbolProps {
   rotation: Rotation
   closed: boolean
   brightness: number
-  overdriven: boolean
+  burned: boolean
   /** Fracción del voltaje máximo, solo para la pila del set realista. */
   batteryLevel?: number
   /** Lectura actual, solo para los medidores del set realista. */
@@ -131,15 +131,13 @@ const LAMP_R = 14
 const HALO_R = 22
 const HALO_BLUR = 4
 const FILAMENT = LAMP_R / Math.SQRT2
-const OVERDRIVEN_R = 3
-const DOT_INSET = 8
 
-export function LampSymbol({ rotation, brightness, overdriven }: SymbolProps): ReactElement {
+export function LampSymbol({ rotation, brightness, burned }: SymbolProps): ReactElement {
   const haloId = useId()
   return (
     <svg aria-hidden="true" viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
       {/* Halo detrás del símbolo; sin brillo no se dibuja. */}
-      {brightness > 0 && (
+      {!burned && brightness > 0 && (
         <>
           <defs>
             <filter id={haloId} x="-50%" y="-50%" width="200%" height="200%">
@@ -157,7 +155,14 @@ export function LampSymbol({ rotation, brightness, overdriven }: SymbolProps): R
         </>
       )}
       <g transform={rotate(rotation, SYMBOL_CX, SYMBOL_CY)}>
-        <circle cx={SYMBOL_CX} cy={SYMBOL_CY} r={LAMP_R} {...ink} />
+        <circle
+          cx={SYMBOL_CX}
+          cy={SYMBOL_CY}
+          r={LAMP_R}
+          fill={burned ? "var(--danger-bg)" : "none"}
+          stroke={burned ? "var(--danger)" : "var(--ink)"}
+          strokeWidth={SYMBOL_STROKE}
+        />
         {/* Cruz de filamento: diagonales del cuadrado inscrito. */}
         <line
           x1={SYMBOL_CX - FILAMENT}
@@ -173,6 +178,19 @@ export function LampSymbol({ rotation, brightness, overdriven }: SymbolProps): R
           y2={SYMBOL_CY + FILAMENT}
           {...ink}
         />
+        {burned && (
+          <>
+            <path
+              d="M68 20 L62 28 L65 33 L57 39 L60 45 L53 51"
+              fill="none"
+              stroke="var(--danger)"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <title>Lámpara quemada</title>
+          </>
+        )}
         <line x1={TERMINAL_INSET} y1={SYMBOL_CY} x2={SYMBOL_CX - LAMP_R} y2={SYMBOL_CY} {...ink} />
         <line
           x1={SYMBOL_CX + LAMP_R}
@@ -184,11 +202,6 @@ export function LampSymbol({ rotation, brightness, overdriven }: SymbolProps): R
         {terminal(TERMINAL_INSET, SYMBOL_CY)}
         {terminal(NODE_W - TERMINAL_INSET, SYMBOL_CY)}
       </g>
-      {overdriven && (
-        <circle cx={NODE_W - DOT_INSET} cy={DOT_INSET} r={OVERDRIVEN_R} fill="var(--danger)">
-          <title>Recibe más voltaje del nominal</title>
-        </circle>
-      )}
     </svg>
   )
 }

@@ -13,6 +13,7 @@ import {
 } from "../domain/model/circuit"
 import type { AddComponentInput, ComponentPatch } from "../domain/model/circuit"
 import type { Circuit, Wire } from "../domain/model/types"
+import { persistBurnedLamps } from "../domain/simulation/simulate"
 import { readSymbolSet, writeSymbolSet } from "./appearance"
 import type { SymbolSet } from "./appearance"
 import { defaultStorage, initialStateFrom } from "./persistence"
@@ -60,10 +61,11 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
   // estado previo a `past` y vacía `future`.
   function commit(recipe: (circuit: Circuit) => Circuit): void {
     const current = get().circuit
-    const next = recipe(current)
-    if (next === current) {
+    const edited = recipe(current)
+    if (edited === current) {
       return
     }
+    const next = persistBurnedLamps(edited)
     set((state) => ({
       circuit: next,
       past: [...state.past, structuredClone(current)].slice(-HISTORY_LIMIT),
@@ -80,10 +82,11 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
   // sin marcar dirty (arquitectura 14).
   const storage = defaultStorage()
   const initial = initialStateFrom(storage)
+  const initialCircuit = persistBurnedLamps(initial.circuit)
   const symbolSet = readSymbolSet(storage)
 
   return {
-    circuit: initial.circuit,
+    circuit: initialCircuit,
     selection: null,
     past: [],
     future: [],
@@ -160,7 +163,7 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
     loadCircuit: (circuit) => {
       // Un ejemplo recién cargado no se guarda hasta la próxima edición.
       set({
-        circuit: structuredClone(circuit),
+        circuit: persistBurnedLamps(structuredClone(circuit)),
         selection: null,
         past: [],
         future: [],

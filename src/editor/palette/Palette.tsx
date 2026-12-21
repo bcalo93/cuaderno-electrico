@@ -28,7 +28,7 @@ const GLYPH_PROPS: SymbolProps = {
   rotation: 0,
   closed: false,
   brightness: 0,
-  overdriven: false,
+  burned: false,
 }
 
 const focusRing =

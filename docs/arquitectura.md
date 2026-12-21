@@ -243,7 +243,7 @@ type TerminalId = "a" | "b" | "n" | "e" | "s" | "w"
 type PropsByType = {
   battery: { voltage: number }
   resistor: { resistance: number }
-  lamp: { resistance: number; ratedVoltage: number }
+  lamp: { resistance: number; ratedVoltage: number; burned?: boolean }
   switch: { closed: boolean }
   ammeter: Record<never, never>
   voltmeter: Record<never, never>
@@ -293,11 +293,13 @@ No cambiar estos números: la lección visual de serie y paralelo depende de ell
 | --- | --- | --- |
 | Pila | 9 V | 1 a 24 V, pasos de 0.5. Siempre positivo. La polaridad se cambia rotando, no con voltaje negativo. |
 | Resistencia | 100 Ω | 1 a 100 000 Ω |
-| Lámpara | 10 Ω, tensión nominal 9 V | Resistencia 1 a 1 000 Ω. Tensión nominal 1 a 24 V. |
+| Lámpara | 10 Ω, tensión nominal 9 V, intacta | Resistencia 1 a 1 000 Ω. Tensión nominal 1 a 24 V. |
 | Interruptor | cerrado | booleano |
 | Medidores y punto de unión | sin parámetros | — |
 
 Etiqueta inicial, que es `spec.label`: «Pila», «Resistencia», «Lámpara», «Interruptor», «Amperímetro», «Voltímetro», «Punto de unión». Si ya hay otra del mismo tipo, sufijo « 2», « 3», etc.
+
+`burned` es un estado interno de la lámpara, no editable. Una lámpara quemada permanece abierta aunque luego baje el voltaje; para restaurar el circuito hay que quitarla y agregar otra. En circuitos guardados que no tengan ese campo se considera intacta.
 
 ### 7.3 Geometría
 
@@ -444,7 +446,7 @@ Polaridad, fija para todo rol de dos bornes: `a` es el negativo o el izquierdo, 
 | --- | --- | --- |
 | `battery` | `voltage-source` con `props.voltage` | Positivo en `b`. |
 | `resistor` | `resistanceRole(props.resistance)` | Campo logarítmico, 1 a 100 000 Ω. |
-| `lamp` | `resistanceRole(props.resistance)` | Además `brightness`, con la fórmula de la sección 8.6. Tensión nominal 1 a 24 V. Resistencia 1 a 1 000 Ω. |
+| `lamp` | Intacta: `resistanceRole(props.resistance)`. Quemada: `open`. | Además `brightness`, con la fórmula de la sección 8.6. Tensión nominal 1 a 24 V. Resistencia 1 a 1 000 Ω. |
 | `switch` cerrado | `conductor` | En la matriz es `R_WIRE`, no una unión ideal. |
 | `switch` abierto | `open` | Ausente en los tres grafos. |
 | `ammeter` | `ammeter` | Fuente de 0 V. El sello trata `a` como positivo para que `i` vaya de `a` hacia `b`. |
@@ -503,7 +505,7 @@ interface SimulationResult {
   branches: BranchReading[]
   /** Corriente de source hacia target. Positiva en ese sentido. */
   wireCurrents: Record<string, number>
-  lamps: Record<string, { brightness: number; overdriven: boolean }>
+  lamps: Record<string, { brightness: number; overdriven: boolean; burned: boolean }>
   meters: Record<string, { kind: "ammeter" | "voltmeter"; value: number | null }>
   message: string | null
 }
@@ -518,7 +520,8 @@ interface SimulationResult {
 | Cable | Resistencia de `R_WIRE = 0.0001` Ω (0.1 mΩ). Así cada cable tiene una corriente para animar, con una caída casi invisible en las lecturas. |
 | Interruptor cerrado | Igual que un cable. |
 | Interruptor abierto | Rama ausente. |
-| Resistencia y lámpara | Resistencia ideal. La lámpara no tiene modelo térmico. |
+| Resistencia | Resistencia ideal. |
+| Lámpara | Intacta: resistencia ideal. Si el indicador de sobretensión supera 1.05, se quema y queda como rama abierta. No se modela el calentamiento transitorio. |
 | Pila | Fuente de tensión ideal. El positivo es el borne `b`. |
 | Amperímetro | Fuente de 0 V. Su incógnita de corriente es la lectura. |
 | Voltímetro | No entra a la matriz. Lee `V(a) - V(b)`. No carga el circuito. |
@@ -608,7 +611,7 @@ Después de resolver `x`:
 - Corriente de un amperímetro: su incógnita `i`.
 - Voltaje de un voltímetro: `V(a) - V(b)`. Si alguno de los dos nodos no está conectado a la referencia por un camino conductivo, la lectura es `null` y la UI muestra «—».
 - Potencia de una lámpara: `I² · R`.
-- Brillo y `overdriven` salen de `spec.brightness(props, current)`. La fórmula que ese método debe implementar es `clamp(I² · R / (ratedVoltage² / R), 0, 1)`, equivalente a `clamp((I · R / ratedVoltage)², 0, 1)`. `overdriven` es esa razón, antes de recortar, mayor que 1.05. El brillo visual igual se recorta a 1. `interpret` no copia la fórmula.
+- Brillo y `overdriven` salen de `spec.brightness(props, current)`. La fórmula que ese método debe implementar es `clamp(I² · R / (ratedVoltage² / R), 0, 1)`, equivalente a `clamp((I · R / ratedVoltage)², 0, 1)`. `overdriven` es esa razón, antes de recortar, mayor que 1.05. Si ocurre, `simulate` quema la lámpara, la reemplaza por una rama abierta y vuelve a resolver; `lamps[id].burned` identifica el daño. El brillo visual igual se recorta a 1. `interpret` no copia la fórmula.
 
 Tolerancia de los tests: `toBeCloseTo(esperado, 2)` alcanza, porque las caídas de cable son menores que dos decimales en los circuitos de ejemplo.
 
@@ -702,6 +705,7 @@ Historial:
 
 - Tope de 50 entradas.
 - Cada comando que cambia el circuito empuja el estado previo a `past` y vacía `future`.
+- Si una edición quema una lámpara, el daño se guarda en la misma entrada de historial que la causó.
 - `moveComponent` no se llama por píxel. El lienzo llama una vez al soltar, con la posición final. Un arrastre = una entrada de deshacer.
 - `loadCircuit` y `clear` vacían el historial.
 - Las copias son `structuredClone`.
@@ -774,6 +778,8 @@ Al cargar un ejemplo, `dirty` queda en `false`, así que no se escribe inmediata
 
 La preferencia de ilustración se guarda aparte, en `circuito-electrico:symbol-set`, como `schematic` o `realistic` (sin JSON). Si falta, es inválida o el almacenamiento no está disponible, se usa `schematic`. No forma parte de `SaveFile`, del historial ni de `dirty`; se escribe al cambiar la preferencia.
 
+El estado `burned` forma parte de `props` de la lámpara y del circuito guardado en la versión 1. Si falta en un circuito ya guardado, se interpreta como `false`.
+
 ## 15. Decisiones cerradas
 
 **ADR-001. SPA estática.** No hay servidor. Cualquier tarea que agregue un fetch a una API propia está fuera de alcance.
@@ -799,6 +805,8 @@ La preferencia de ilustración se guarda aparte, en `circuito-electrico:symbol-s
 **ADR-011. Atribución de React Flow visible.** El distintivo integrado permanece visible también en producción como apoyo al proyecto upstream. La licencia MIT no lo exige; el aviso legal de la dependencia se conserva además en `public/THIRD_PARTY_NOTICES.txt`.
 
 **ADR-012. Resistencia de cables de 0.1 mΩ.** Reemplaza el valor de 1 mΩ de ADR-004. Mantiene una corriente medible en cada cable para animarla y reduce la caída artificial que hacía que los medidores mostraran valores alejados de los esperados en un circuito escolar.
+
+**ADR-013. Una sobretensión quema la lámpara.** Si `spec.brightness` marca `overdriven`, la instancia pasa a estado `burned`, se comporta como una rama abierta y conserva ese estado en el historial y el guardado. No se modela el tiempo ni la temperatura.
 
 ## 16. Riesgos
 

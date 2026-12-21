@@ -37,6 +37,15 @@ describe("electricalOf", () => {
     expect(electricalOf(resistor)).toEqual(electricalOf(lamp))
   })
 
+  it("una lámpara quemada se comporta como un circuito abierto", () => {
+    expect(
+      electricalOf({
+        ...lamp,
+        props: { resistance: 10, ratedVoltage: 9, burned: true },
+      })
+    ).toEqual({ kind: "open" })
+  })
+
   it("el interruptor cerrado es conductor y el abierto es open", () => {
     const closed: CircuitComponent = {
       id: "switch_1",
@@ -84,5 +93,16 @@ describe("brightness de la lámpara", () => {
     const half = brightness(props, 0.45)
     expect(half.brightness).toBeCloseTo(0.25, 5)
     expect(half.overdriven).toBe(false)
+  })
+
+  it("una lámpara quemada queda apagada incluso si recibe corriente", () => {
+    const brightness = getSpec("lamp").brightness
+    if (brightness === undefined) {
+      throw new Error("el spec de la lámpara debe definir brightness")
+    }
+    expect(brightness({ resistance: 10, ratedVoltage: 9, burned: true }, 2)).toEqual({
+      brightness: 0,
+      overdriven: false,
+    })
   })
 })

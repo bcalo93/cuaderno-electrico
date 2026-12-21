@@ -14,20 +14,24 @@ const symbolProps: SymbolProps = {
   rotation: 0,
   closed: false,
   brightness: 0,
-  overdriven: false,
+  burned: false,
 }
 
 describe("símbolos realistas", () => {
-  it("muestra la lámpara apagada o encendida y su aviso de sobretensión", () => {
+  it("muestra la lámpara apagada o encendida y la grieta de una lámpara quemada", () => {
     const { container, rerender } = render(<RealisticLampSymbol {...symbolProps} />)
 
     expect(container.querySelector("feGaussianBlur")).toBeNull()
     expect(container.querySelector("title")).toBeNull()
 
-    rerender(<RealisticLampSymbol {...symbolProps} brightness={0.5} overdriven={true} />)
+    rerender(<RealisticLampSymbol {...symbolProps} brightness={0.5} />)
 
     expect(container.querySelector("feGaussianBlur")).not.toBeNull()
-    expect(container.querySelector("title")?.textContent).toBe("Recibe más voltaje del nominal")
+
+    rerender(<RealisticLampSymbol {...symbolProps} burned={true} />)
+    expect(container.querySelector("feGaussianBlur")).toBeNull()
+    expect(container.querySelector("title")?.textContent).toBe("Lámpara quemada")
+    expect(container.querySelector('path[stroke="var(--danger)"]')).not.toBeNull()
   })
 
   it("dibuja el interruptor cerrado y abierto", () => {

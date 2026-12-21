@@ -132,6 +132,9 @@ export function NoteFieldRow({ text }: { text: string }) {
 
 /** Línea de estado de la lámpara: el texto lo pone la vista según el brillo. */
 export function LampStatusRow({ lamp }: { lamp: LampInfo | undefined }) {
+  if (lamp?.burned) {
+    return <p className="mt-4">Quemada</p>
+  }
   if (lamp === undefined || lamp.brightness <= LIT_THRESHOLD) {
     return <p className="mt-4">Apagada</p>
   }

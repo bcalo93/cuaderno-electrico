@@ -176,7 +176,7 @@ describe("interpret", () => {
     expect(result.branches[0]?.current).toBeCloseTo(0, 2)
     expect(result.branches[0]?.voltage).toBeCloseTo(0, 2)
     expect(result.branches[1]?.current).toBeCloseTo(0, 2)
-    expect(result.lamps.lamp_2).toEqual({ brightness: 0, overdriven: false })
+    expect(result.lamps.lamp_2).toEqual({ brightness: 0, overdriven: false, burned: false })
     expect(result.meters.ammeter_3).toEqual({ kind: "ammeter", value: null })
     expect(result.meters.voltmeter_4).toEqual({ kind: "voltmeter", value: 0 })
   })

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { addComponent, connect, createCircuit } from "../domain/model/circuit"
 import { resetIds } from "../domain/model/ids"
 import type { Circuit } from "../domain/model/types"
+import { simulate } from "../domain/simulation/simulate"
 import { useCircuitStore } from "./circuitStore"
 
 const emptyTutorial = { active: false, stepIndex: 0, completed: false, switchToggled: false }
@@ -232,5 +233,37 @@ describe("flujo de comandos", () => {
 
     expect(store().circuit.wires).toHaveLength(0)
     expect(store().selection).toBeNull()
+  })
+})
+
+describe("lámparas quemadas", () => {
+  it("guarda el daño al cerrar el circuito y no repara la lámpara al bajar el voltaje", () => {
+    store().addComponent({ type: "battery", x: 0, y: 0, props: { voltage: 12 } })
+    store().addComponent({
+      type: "lamp",
+      x: 160,
+      y: 0,
+      props: { resistance: 10, ratedVoltage: 9 },
+    })
+    store().connect(
+      { componentId: "battery_1", terminalId: "b" },
+      { componentId: "lamp_2", terminalId: "a" }
+    )
+    store().connect(
+      { componentId: "lamp_2", terminalId: "b" },
+      { componentId: "battery_1", terminalId: "a" }
+    )
+
+    expect(store().circuit.components.find((component) => component.id === "lamp_2")).toMatchObject(
+      { props: { burned: true } }
+    )
+    expect(simulate(store().circuit).status).toBe("open")
+
+    store().updateComponent("battery_1", { props: { voltage: 9 } })
+
+    expect(store().circuit.components.find((component) => component.id === "lamp_2")).toMatchObject(
+      { props: { burned: true } }
+    )
+    expect(simulate(store().circuit).status).toBe("open")
   })
 })

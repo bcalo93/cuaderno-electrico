@@ -22,7 +22,7 @@ export interface SimulationResult {
   branches: BranchReading[]
   /** Corriente de source hacia target. Positiva en ese sentido. */
   wireCurrents: Record<string, number>
-  lamps: Record<string, { brightness: number; overdriven: boolean }>
+  lamps: Record<string, { brightness: number; overdriven: boolean; burned: boolean }>
   meters: Record<string, { kind: "ammeter" | "voltmeter"; value: number | null }>
   message: string | null
 }
@@ -103,7 +103,10 @@ function lampsOf(
     if (spec.brightness === undefined) {
       continue
     }
-    lamps[component.id] = spec.brightness(component.props, currentByBranch.get(component.id) ?? 0)
+    lamps[component.id] = {
+      ...spec.brightness(component.props, currentByBranch.get(component.id) ?? 0),
+      burned: component.type === "lamp" && component.props.burned === true,
+    }
   }
   return lamps
 }

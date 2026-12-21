@@ -155,7 +155,7 @@ Rectángulo IEC de `36×18` centrado en `(60, 36)`. Líneas desde los bornes has
 
 ### Lámpara
 
-Círculo de radio 14 en el centro. Dos diagonales de esquina a esquina del cuadrado inscrito, como la cruz de filamento de los libros. Líneas desde los bornes hasta el círculo. Halo: círculo de radio 22, relleno `--glow`, opacidad igual al brillo, `feGaussianBlur` con desviación 4, detrás del símbolo. Si está apagada, el halo no se renderiza. Si `overdriven`, un punto `--danger` de 6 px en la esquina superior derecha del nodo, con `title` «Recibe más voltaje del nominal».
+Círculo de radio 14 en el centro. Dos diagonales de esquina a esquina del cuadrado inscrito, como la cruz de filamento de los libros. Líneas desde los bornes hasta el círculo. Halo: círculo de radio 22, relleno `--glow`, opacidad igual al brillo, `feGaussianBlur` con desviación 4, detrás del símbolo. Si está apagada o quemada, el halo no se renderiza. Si se quema, el vidrio muestra una grieta `--danger` y el título «Lámpara quemada»; la rama queda abierta. Quitarla y agregar otra es la única forma de restaurarla.
 
 ### Interruptor
 
@@ -173,7 +173,7 @@ Disco de 8 px. Si tiene tres o más cables, el disco pasa a 10 px y a `--ink` s�
 
 Hay dos ilustraciones. El esquema de esta sección es el valor por defecto. El otro set dibuja el mismo componente como objeto de laboratorio: pila cilíndrica, resistencia de bandas, bombilla, interruptor de cuchilla, medidores de aguja y un empalme. Se cambia desde la paleta, en el grupo «Ilustración», con «Esquema» y «Real».
 
-No es otra paleta de color y no es una protoboard. Los bornes, las etiquetas, el brillo, la sobretensión y el hueco del interruptor abierto siguen las reglas de esta sección. La barra de la pila se llena horizontalmente con el voltaje actual frente al máximo de 24 V. Las agujas indican la lectura actual en escalas de 0–2 A y 0–24 V; el valor exacto sigue debajo del símbolo. Las bandas de la resistencia no codifican el valor.
+No es otra paleta de color y no es una protoboard. Los bornes, las etiquetas, el brillo, la lámpara quemada y el hueco del interruptor abierto siguen las reglas de esta sección. La barra de la pila se llena horizontalmente con el voltaje actual frente al máximo de 24 V. Las agujas indican la lectura actual en escalas de 0–2 A y 0–24 V; el valor exacto sigue debajo del símbolo. Las bandas de la resistencia no codifican el valor.
 
 ### Selección
 
@@ -221,7 +221,7 @@ Visible solo con una selección. Sin selección, muestra el panel «Qué está p
 
 Título: la etiqueta, editable al clic, input sin caja hasta que recibe foco. Debajo, el tipo en `--ink-soft`, que es `spec.label`: «Pila», «Lámpara», «Punto de unión».
 
-Los campos no se escriben a mano en el inspector. Se renderizan desde `spec.fields`, en el orden de esta tabla. Límites, unidades y notas viven en el spec. Esta tabla es el contrato de qué debe contener ese spec. El estado de la lámpara («Apagada», «Encendida», «Muy brillante») es el campo `lamp-status`: el texto lo pone la vista según el brillo, porque depende de la simulación.
+Los campos no se escriben a mano en el inspector. Se renderizan desde `spec.fields`, en el orden de esta tabla. Límites, unidades y notas viven en el spec. Esta tabla es el contrato de qué debe contener ese spec. El estado de la lámpara («Apagada», «Encendida», «Muy brillante» o «Quemada») es el campo `lamp-status`: el texto lo pone la vista según la simulación.
 
 Campos, en este orden:
 
@@ -229,7 +229,7 @@ Campos, en este orden:
 | --- | --- |
 | Pila | Voltaje, en V. Slider y número. |
 | Resistencia | Resistencia, en Ω. Slider logarítmico y número. |
-| Lámpara | Resistencia, tensión nominal, y una línea de estado: «Apagada», «Encendida» o «Muy brillante». |
+| Lámpara | Resistencia, tensión nominal y una línea de estado: «Apagada», «Encendida», «Muy brillante» o «Quemada». |
 | Interruptor | Un botón ancho: «Abrir» o «Cerrar», según el estado actual. También se acciona desde el lienzo. |
 | Amperímetro | Solo la lectura, en grande, mono. Texto fijo: «Se conecta en serie.» |
 | Voltímetro | Solo la lectura. Texto fijo: «Se conecta en paralelo.» |
