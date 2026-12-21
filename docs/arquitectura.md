@@ -735,6 +735,7 @@ Una función `formatValue(value, unit)` en `src/domain/analysis/format.ts` (o `s
 
 - `Intl.NumberFormat("es-419", { maximumSignificantDigits: 3 })`.
 - Unidad con espacio: `9 V`, `0,45 A`, `100 Ω`.
+- Magnitudes con valor absoluto menor que `1e-9` se muestran como `0`, para no exponer residuos numéricos del solver.
 - Lectura nula: `—`.
 - No mostrar más de 3 cifras significativas. 4.5 se ve como `4,5`, no como `4,500`.
 

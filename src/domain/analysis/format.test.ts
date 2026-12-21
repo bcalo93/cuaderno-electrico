@@ -16,6 +16,11 @@ describe("formatValue", () => {
     expect(formatValue(4.5, "V")).toBe("4,5 V")
   })
 
+  it("muestra como cero el ruido numérico alrededor de cero", () => {
+    expect(formatValue(2.99e-13, "V")).toBe("0 V")
+    expect(formatValue(-2.99e-13, "V")).toBe("0 V")
+  })
+
   it("lectura nula es «—»", () => {
     expect(formatValue(null, "A")).toBe("—")
   })
