@@ -3,7 +3,7 @@ import { snap } from "@/domain/model/geometry"
 import type { Point } from "@/domain/model/geometry"
 import type { ComponentType } from "@/domain/model/types"
 
-/** Rectángulo en coordenadas del flujo, por la esquina superior izquierda. */
+/** Rectangle in flow coordinates, positioned by its top-left corner. */
 export interface Rect {
   x: number
   y: number
@@ -11,23 +11,23 @@ export interface Rect {
   height: number
 }
 
-/** Caja de un componente, a partir de su centro y su tamaño de catálogo. */
+/** Component box derived from its center and catalog size. */
 export function boxOfComponent(component: { type: ComponentType; x: number; y: number }): Rect {
   return boxAround({ x: component.x, y: component.y }, component.type)
 }
 
-/** Caja que ocuparía un componente de ese tipo con ese centro. */
+/** Box occupied by a component of this type at this center. */
 export function boxAround(center: Point, type: ComponentType): Rect {
   const { width, height } = getSpec(type).size
   return { x: center.x - width / 2, y: center.y - height / 2, width, height }
 }
 
-/** Intersección estricta: dos cajas que solo se tocan no se pisan. */
+/** Strict intersection: boxes that only touch do not overlap. */
 export function overlaps(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
 }
 
-/** `inner` entra entero en `outer`. */
+/** Whether `inner` fits entirely inside `outer`. */
 export function contains(outer: Rect, inner: Rect): boolean {
   return (
     inner.x >= outer.x &&
@@ -37,40 +37,40 @@ export function contains(outer: Rect, inner: Rect): boolean {
   )
 }
 
-/** Rectángulo crecido solo en vertical (hacia arriba y hacia abajo). */
+/** Rectangle expanded vertically only (upward and downward). */
 export function growVertical(rect: Rect, amount: number): Rect {
   return { x: rect.x, y: rect.y - amount, width: rect.width, height: rect.height + 2 * amount }
 }
 
-/** Distancia de cada paso de desplazamiento (arquitectura 11). */
+/** Distance for each placement step (architecture section 11). */
 export const CLICK_SHIFT = 24
 
 /**
- * Holgura vertical, en px de pantalla, alrededor de la tarjeta del tutorial
- * al colocar con clic. La tarjeta es de alto variable: crece cuando cambia de
- * paso y cuando su línea «Te espero» se reemplaza por el texto de ayuda
- * (diseño 14), y el lienzo baja cuando aparece la franja de estado (diseño 11).
- * Sin esta holgura, un componente colocado a salvo en el paso 2 termina tapado
- * por la tarjeta en el paso 4 y bloquea «Cierra el circuito» (defecto D1).
+ * Vertical clearance, in screen pixels, around the tutorial card when placing
+ * a component by clicking. The card height varies: it grows when the step
+ * changes and when «Te espero» is replaced by help text (design section 14),
+ * and the canvas moves down when the status banner appears (design section 11).
+ * Without this clearance, a component safely placed during step 2 ends up
+ * covered by the card in step 4, blocking «Cierra el circuito» (defect D1).
  */
 export const CARD_CLEARANCE_PX = 160
 
-/** Pasos de 24 px que se prueban alrededor del centro antes de rendirse. */
+/** Number of 24 px rings to search around the center before giving up. */
 const MAX_RINGS = 8
 
 export interface ClickPlacement {
   type: ComponentType
-  /** Centro visible del lienzo: el punto preferido (arquitectura 11). */
+  /** Visible canvas center: the preferred point (architecture section 11). */
   preferred: Point
-  /** Cajas ya ocupadas por los componentes del circuito. */
+  /** Boxes already occupied by circuit components. */
   taken: readonly Rect[]
-  /** Zonas tapadas al clic, como la tarjeta del tutorial (diseño 14). */
+  /** Areas covered by overlays, such as the tutorial card (design section 14). */
   blocked?: readonly Rect[]
-  /** Área visible del lienzo, en coordenadas del flujo. */
+  /** Visible canvas area, in flow coordinates. */
   visible?: Rect
 }
 
-/** Candidatos en anillos de 24 px alrededor del centro, en orden determinista. */
+/** Candidates in 24 px rings around the center, in deterministic order. */
 function* candidates(preferred: Point): Generator<Point> {
   for (let ring = 0; ring <= MAX_RINGS; ring += 1) {
     for (let dy = -ring; dy <= ring; dy += 1) {
@@ -88,11 +88,11 @@ function* candidates(preferred: Point): Generator<Point> {
 }
 
 /**
- * Dónde cae un componente agregado con clic (arquitectura 11): en el centro
- * visible del lienzo si está libre, y si no, en el lugar libre más cercano,
- * desplazado en pasos de 24 px. Un punto está ocupado si su caja se pisa con
- * la de otro componente (taparía sus bornes) o si queda bajo la tarjeta del
- * tutorial (diseño 14).
+ * Placement for a component added by clicking (architecture section 11): use
+ * the visible canvas center if it is free; otherwise, use the nearest free
+ * location in 24 px increments. A point is occupied if its box overlaps
+ * another component's box (covering its terminals) or falls under the tutorial
+ * card (design section 14).
  */
 export function findClickPlacement(input: ClickPlacement): Point {
   const blocked = input.blocked ?? []
@@ -116,7 +116,7 @@ export function findClickPlacement(input: ClickPlacement): Point {
     if (isReachable(center)) {
       return center
     }
-    // Libre pero fuera del área visible: se guarda y solo gana si dentro no hay.
+    // Free but outside the visible area: keep it as a fallback if nothing inside is free.
     fallback ??= center
   }
   return (

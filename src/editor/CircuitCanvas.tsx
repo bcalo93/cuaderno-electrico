@@ -48,13 +48,13 @@ interface CircuitCanvasProps {
   ref?: Ref<CircuitCanvasHandle>
 }
 
-// El ReactFlowProvider vive en AppShell, sobre el lienzo y la barra, para que
-// los controles de zoom de la barra alcancen la misma instancia (diseño 10).
+// ReactFlowProvider lives in AppShell above the canvas and bar, so the bar's
+// zoom controls use the same instance (design section 10).
 export function CircuitCanvas({ ref }: CircuitCanvasProps) {
   return <CanvasSurface ref={ref} />
 }
 
-/** Marca de la tarjeta del tutorial, que tapa el punto de inserción (D1). */
+/** Marker for the tutorial card, which can cover the insertion point (D1). */
 const TUTORIAL_CARD_SELECTOR = "[data-tutorial-card]"
 
 function CanvasSurface({ ref }: CircuitCanvasProps) {
@@ -67,8 +67,8 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
   const select = useCircuitStore((state) => state.select)
   const connect = useCircuitStore((state) => state.connect)
 
-  // El store es la fuente de verdad; esta copia solo hace de espejo visual de
-  // React Flow mientras dura un arrastre (arquitectura 5.3 y 11).
+  // The store is the source of truth; this copy is only a visual mirror of
+  // React Flow while a node is being dragged (architecture sections 5.3 and 11).
   const [flow, setFlow] = useState<FlowElements>(() => toFlow(circuit, selection))
   useEffect(() => {
     setFlow(toFlow(circuit, selection))
@@ -80,8 +80,8 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
       for (const change of changes) {
         if (change.type === "position") {
           visual.push(change)
-          // El cambio final del arrastre viene con dragging en falso: recién ahí
-          // se traduce al store, una sola llamada por arrastre (arquitectura 10).
+          // The final drag change has dragging set to false; only then translate
+          // it to the store, once per drag (architecture section 10).
           if (change.dragging === false && change.position !== undefined) {
             const component = useCircuitStore
               .getState()
@@ -104,11 +104,11 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
             select(null)
           }
         } else if (change.type === "dimensions") {
-          // Solo espejo visual: el tamaño no vive en el store.
+          // Visual mirror only: size is not stored in the store.
           visual.push(change)
         }
-        // Los demás cambios, incluidos los borrados que vengan de React Flow, se
-        // ignoran: el borrado pasa solo por removeSelected (arquitectura 11).
+        // Ignore all other changes, including deletions from React Flow:
+        // deletion goes only through removeSelected (architecture section 11).
       }
       setFlow((current) => ({
         ...current,
@@ -118,8 +118,8 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
     [moveComponent, select]
   )
 
-  // Misma lógica de selección que los nodos: el clic en un cable deja
-  // `{ kind: "wire", id }` en el store (diseño 7).
+  // Same selection logic as for nodes: clicking a wire stores
+  // `{ kind: "wire", id }` in the store (design section 7).
   const handleEdgesChange = useCallback<OnEdgesChange<WireFlowEdge>>(
     (changes) => {
       const visual: EdgeChange<WireFlowEdge>[] = []
@@ -135,8 +135,8 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
             select(null)
           }
         }
-        // Los borrados que vengan de React Flow se ignoran: un cable se baja
-        // solo por removeSelected (arquitectura 11).
+        // Ignore deletions from React Flow: wires are removed only through
+        // removeSelected (architecture section 11).
       }
       setFlow((current) => ({
         ...current,
@@ -192,9 +192,9 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
       const rect = container.getBoundingClientRect()
       const card = container.parentElement?.querySelector(TUTORIAL_CARD_SELECTOR)
       const cardRect = card instanceof HTMLElement ? card.getBoundingClientRect() : null
-      // Arquitectura 11: el clic agrega en el centro visible del lienzo, y si
-      // ese punto está ocupado o tapado (la tarjeta del tutorial lo cubre),
-      // cae en el lugar libre más cercano, en pasos de 24 px.
+      // Architecture section 11: clicking adds at the visible center of the
+      // canvas. If that point is occupied or covered by the tutorial card,
+      // use the nearest free location in 24 px increments.
       const position = placementAtViewCenter(
         type,
         useCircuitStore.getState().circuit,
@@ -227,7 +227,7 @@ function CanvasSurface({ ref }: CircuitCanvasProps) {
         isValidConnection={isValidConnection}
         connectionMode={ConnectionMode.Loose}
         connectionLineType={ConnectionLineType.SmoothStep}
-        // Cable a medio arrastrar: trazo de acento punteado (diseño 7).
+        // Wire being dragged: dashed accent stroke (design section 7).
         connectionLineStyle={{
           stroke: "var(--accent)",
           strokeWidth: WIRE_WIDTH,

@@ -17,7 +17,7 @@ const quietButton = `min-h-11 rounded-lg px-2 font-semibold text-[var(--ink-soft
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-/** Confirmación del diseño 15, en el mismo diálogo y nunca con un diálogo nativo. */
+/** Confirmation from design section 15, in the same dialog and never a native dialog. */
 const CONFIRM_TEXT = "Esto reemplaza lo que está en el cuaderno."
 
 interface ExamplesDialogProps {
@@ -26,9 +26,9 @@ interface ExamplesDialogProps {
 }
 
 /**
- * Diálogo de ejemplos (diseño 15): lista de cinco filas, confirmación inline si
- * el cuaderno tiene componentes, cierre con Esc o «Cerrar», y foco atrapado que
- * vuelve al botón que lo abrió (diseño 16).
+ * Examples dialog (design section 15): list of five rows, inline confirmation
+ * if the notebook has components, dismissible with Esc or «Cerrar», and traps
+ * focus before returning it to the button that opened the dialog (design section 16).
  */
 export function ExamplesDialog({ open, onClose }: ExamplesDialogProps): ReactElement | null {
   const hasComponents = useCircuitStore((state) => state.circuit.components.length > 0)
@@ -36,7 +36,7 @@ export function ExamplesDialog({ open, onClose }: ExamplesDialogProps): ReactEle
   const confirmRef = useRef<HTMLButtonElement>(null)
   const [pending, setPending] = useState<Example | null>(null)
 
-  // El foco entra al diálogo y se devuelve al botón que lo abrió.
+  // Move focus into the dialog and return it to the button that opened it.
   useEffect(() => {
     if (!open) {
       return
@@ -46,7 +46,7 @@ export function ExamplesDialog({ open, onClose }: ExamplesDialogProps): ReactEle
     return () => previous?.focus()
   }, [open])
 
-  // Esc cierra; Tab da la vuelta dentro del diálogo (foco atrapado).
+  // Esc closes the dialog; Tab cycles focus inside it.
   useEffect(() => {
     if (!open) {
       return
@@ -60,7 +60,7 @@ export function ExamplesDialog({ open, onClose }: ExamplesDialogProps): ReactEle
       if (event.key !== "Tab") {
         return
       }
-      // El efecto solo escucha con el diálogo abierto: el panel ya está montado.
+      // This effect listens only while the dialog is open, when the panel is mounted.
       const panel = panelRef.current!
       const focusables = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
       const first = focusables[0]
@@ -81,7 +81,7 @@ export function ExamplesDialog({ open, onClose }: ExamplesDialogProps): ReactEle
         panel.focus()
         return
       }
-      // Con focos disponibles, resolveFocusMove indica uno de los extremos.
+      // When focusable elements exist, resolveFocusMove selects one of the endpoints.
       const target = move === "focus-first" ? first! : last!
       target.focus()
     }
@@ -98,7 +98,7 @@ export function ExamplesDialog({ open, onClose }: ExamplesDialogProps): ReactEle
   function load(example: Example): void {
     const store = useCircuitStore.getState()
     store.loadCircuit(example.circuit)
-    // seedIds después de cargar el ejemplo (diseño 15).
+    // Seed IDs after loading the example (design section 15).
     seedIds(example.circuit)
     setPending(null)
     onClose()

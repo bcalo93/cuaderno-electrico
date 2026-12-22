@@ -70,9 +70,9 @@ describe("findClickPlacement", () => {
   })
 
   it("con la holgura, el componente no queda tapado cuando la tarjeta crece y el lienzo baja", () => {
-    // La tarjeta del paso 2 crece en el paso 4 (texto de ayuda) y el lienzo
-    // baja cuando aparece la franja de estado (diseño 11): con la holgura, lo
-    // colocado con clic sigue libre cuando llega el momento de cablear (D1).
+    // The card grows from step 2 to step 4 when help text appears, and the
+    // canvas moves down when the status banner appears (design section 11):
+    // clearance keeps a click-placed component free when it is time to connect (D1).
     const card: Rect = { x: preferred.x - 180, y: preferred.y + 60, width: 360, height: 120 }
     const point = findClickPlacement({
       type: "battery",

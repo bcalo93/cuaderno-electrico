@@ -17,14 +17,14 @@ import {
 import type { SymbolProps } from "@/editor/nodes/symbols"
 
 /**
- * Set pictórico. Misma caja, bornes y props compartidas que `symbols.tsx`.
- * Las lecturas y el nivel de batería llegan como datos derivados del circuito.
+ * Pictorial set. Shares the same box, terminals, and props as `symbols.tsx`.
+ * Readings and battery level arrive as data derived from the circuit.
  *
- * Los bornes siguen en `(8, 36)` y `(112, 36)` — o en cruz, en la unión —
- * porque ahí enganchan los cables. El objeto real vive entre ellos.
+ * Terminals remain at `(8, 36)` and `(112, 36)`—or in a cross for the
+ * junction—because that is where wires attach. The realistic object sits between them.
  *
- * Colores de material, no tokens de la UI. El esquema no los usa. Están
- * elegidos para leerse sobre el papel claro y el oscuro sin un segundo tema.
+ * These are material colors, not UI tokens; the schematic does not use them.
+ * They are chosen to work on both light and dark paper without a second theme.
  */
 const COPPER = "#c47a3a"
 const COPPER_HI = "#e8c39a"
@@ -36,7 +36,7 @@ const BAND = ["#3d2914", "#c45c26", "#9d3b3b", "#7a6230"] as const
 const VIEWBOX = `0 0 ${NODE_W} ${NODE_H}`
 const JUNCTION_VIEWBOX = `0 0 ${JUNCTION_SIZE} ${JUNCTION_SIZE}`
 
-/** El cable del objeto termina en el borde del borne, no en su centro. */
+/** The object's wire ends at the terminal edge, not its center. */
 const LEAD_L = TERMINAL_INSET + TERMINAL_R
 const LEAD_R = NODE_W - TERMINAL_INSET - TERMINAL_R
 
@@ -113,9 +113,9 @@ function polarity(
 }
 
 /**
- * Pila cilíndrica, acostada. El borne `a` (izquierda) es el negativo y el `b`
- * el positivo, igual que en el esquema. La barra se llena horizontalmente
- * según el voltaje relativo al máximo; la etiqueta conserva el valor exacto.
+ * Horizontal cylindrical battery. Terminal `a` (left) is negative and `b` is
+ * positive, matching the schematic. The bar fills horizontally based on
+ * voltage relative to the maximum; the label retains the exact value.
  */
 export function RealisticBatterySymbol({ rotation, batteryLevel }: SymbolProps): ReactElement {
   const barWidth = BATTERY_BAR_WIDTH * clampUnit(batteryLevel ?? 0)
@@ -141,7 +141,7 @@ export function RealisticBatterySymbol({ rotation, batteryLevel }: SymbolProps):
           stroke="var(--ink)"
           strokeWidth={SYMBOL_STROKE}
         />
-        {/* Tapa plana, el extremo negativo. */}
+        {/* Flat cap at the negative end. */}
         <path d="M34 22 H40 V50 H34 A4 4 0 0 1 30 46 V26 A4 4 0 0 1 34 22 Z" fill="var(--ink)" />
         <rect x={46} y={26} width={26} height={20} fill="var(--line)" />
         <rect
@@ -151,7 +151,7 @@ export function RealisticBatterySymbol({ rotation, batteryLevel }: SymbolProps):
           height={BATTERY_BAR_HEIGHT}
           fill="var(--ink)"
         />
-        {/* Botón positivo. */}
+        {/* Positive button. */}
         <rect x={84} y={30} width={7} height={12} rx={2} fill="var(--ink)" />
         {lead(91, SYMBOL_CY, LEAD_R, SYMBOL_CY)}
         {polarity(36, 14, "\u2212", "middle")}
@@ -163,7 +163,7 @@ export function RealisticBatterySymbol({ rotation, batteryLevel }: SymbolProps):
   )
 }
 
-/** Resistencia axial. Las bandas son decorativas: no codifican el valor. */
+/** Axial resistor. The bands are decorative and do not encode the value. */
 export function RealisticResistorSymbol({ rotation }: SymbolProps): ReactElement {
   const clipId = useId()
   return (
@@ -205,8 +205,8 @@ const BULB_CX = 60
 const BULB_CY = 27
 
 /**
- * Bombilla incandescente. El halo y el filamento siguen el brillo; una grieta
- * roja muestra que la bombilla se quemó.
+ * Incandescent bulb. The halo and filament follow brightness; a red crack
+ * indicates that the bulb has burned out.
  */
 export function RealisticLampSymbol({ rotation, brightness, burned }: SymbolProps): ReactElement {
   const haloId = useId()
@@ -308,9 +308,9 @@ const PIVOT = { x: 44, y: SYMBOL_CY }
 const CONTACT = { x: 80, y: SYMBOL_CY }
 
 /**
- * Interruptor de cuchilla. Abierto, la cuchilla sube y deja un hueco hasta el
- * contacto derecho. El mango cae dentro del botón de palanca ya existente
- * (centro 62, 30, 44 px): no hace falta mover ese botón.
+ * Knife switch. When open, the blade lifts and leaves a gap before the right
+ * contact. The handle fits inside the existing lever button (center 62, 30,
+ * size 44 px), so there is no need to move the button.
  */
 export function RealisticSwitchSymbol({ rotation, closed }: SymbolProps): ReactElement {
   return (
@@ -420,7 +420,7 @@ export function RealisticSwitchSymbol({ rotation, closed }: SymbolProps): ReactE
   )
 }
 
-/** Marcas de la escala, de izquierda (reposo) a derecha. Coordenadas ya resueltas. */
+/** Scale ticks from left (rest) to right. Coordinates are already resolved. */
 const METER_TICKS: readonly [number, number, number, number][] = [
   [52.2, 28.5, 49.6, 27],
   [55.5, 25.2, 54, 22.6],
@@ -451,7 +451,7 @@ function needleTip(
 }
 
 /**
- * La aguja indica la lectura en la escala; la etiqueta conserva el valor exacto.
+ * The needle indicates the reading on the scale; the label retains the exact value.
  */
 function panelMeter(
   rotation: Rotation,
@@ -548,9 +548,9 @@ export function RealisticVoltmeterSymbol({ rotation, meterReading }: SymbolProps
 }
 
 /**
- * Empalme soldado. No es una protoboard: los cuatro bornes siguen siendo el
- * mismo punto, en las mismas coordenadas. Con tres o más cables, el disco de
- * tinta que pinta el nodo tapa este botón; eso se conserva.
+ * Soldered splice. This is not a breadboard: all four terminals remain the
+ * same point at the same coordinates. With three or more wires, the ink disk
+ * rendered by the node covers this button; preserve that behavior.
  */
 export function RealisticJunctionSymbol({ rotation }: SymbolProps): ReactElement {
   const edge = JUNCTION_ARM - TERMINAL_R
@@ -619,7 +619,7 @@ export function RealisticJunctionSymbol({ rotation }: SymbolProps): ReactElement
   )
 }
 
-/** Los siete, en el mismo orden de claves que el catálogo. El esquema no se toca. */
+/** All seven, in the same key order as the catalog. The schematic set is unchanged. */
 export const realisticSymbols: Record<ComponentType, (props: SymbolProps) => ReactElement> = {
   battery: RealisticBatterySymbol,
   resistor: RealisticResistorSymbol,

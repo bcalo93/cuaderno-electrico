@@ -1,9 +1,9 @@
 import type { Circuit, ComponentType } from "../model/types"
 
 /**
- * Condición de avance de un paso del tutorial (arquitectura 13). `ack` no pide
- * nada: el paso se supera con el botón. Las demás esperan una acción del
- * alumno, sin exigir una topología concreta.
+ * Condition for advancing a tutorial step (architecture section 13). `ack`
+ * requires nothing: the student advances with the button. Other conditions
+ * wait for an action without requiring a specific topology.
  */
 export type StepCondition =
   | { type: "ack" }
@@ -11,20 +11,20 @@ export type StepCondition =
   | { type: "lampLit" }
   | { type: "switchToggled" }
 
-/** Brillo mayor que este valor cuenta como lámpara encendida (arquitectura 13). */
+/** Brightness above this value counts as a lit lamp (architecture section 13). */
 const LIT_THRESHOLD = 0.05
 
-/** Hechos puros que el runner reúne del circuito y de la simulación. */
+/** Pure facts that the runner gathers from the circuit and simulation. */
 export interface ConditionFacts {
   circuit: Circuit
-  /** Brillo que reporta la simulación, uno por lámpara. */
+  /** Brightness reported by the simulation, one value per lamp. */
   lampBrightness: readonly number[]
   switchToggled: boolean
 }
 
 /**
- * ¿Cumple el paso su condición con estos hechos? Pura, sin React ni store, para
- * testearla sin montar la interfaz (arquitectura 13).
+ * Does this step's condition hold for these facts? Keep this pure, without
+ * React or the store, so it can be tested without mounting the UI (13).
  */
 export function isConditionMet(condition: StepCondition, facts: ConditionFacts): boolean {
   switch (condition.type) {

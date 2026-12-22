@@ -20,7 +20,7 @@ const packages = Object.entries(report)
     entries.flatMap((entry) =>
       entry.paths.map((path, index) => ({
         name: entry.name,
-        version: entry.versions[index] ?? entry.versions[0] ?? "desconocida",
+        version: entry.versions[index] ?? entry.versions[0] ?? "unknown",
         license: entry.license ?? reportedLicense,
         path,
       }))
@@ -53,29 +53,27 @@ function contentsFor(dependency) {
     const react = uniquePackages.find((candidate) => candidate.name === "react")
     const reactLicense = react === undefined ? [] : licenseFiles(react.path)
     if (react === undefined || reactLicense.length === 0) {
-      throw new Error("No se encontró el texto MIT de React para react-compiler-runtime.")
+      throw new Error("Could not find React's MIT license text for react-compiler-runtime.")
     }
 
     return [
       {
-        fileName: "LICENSE de React (mismo repositorio upstream; el paquete declara MIT)",
+        fileName: "React LICENSE (same upstream repository; package declares MIT)",
         text: readFileSync(join(react.path, reactLicense[0]), "utf8").trimEnd(),
       },
     ]
   }
 
-  throw new Error(
-    `No se encontró un archivo de licencia para ${dependency.name}@${dependency.version}.`
-  )
+  throw new Error(`Could not find a license file for ${dependency.name}@${dependency.version}.`)
 }
 
 const lines = [
-  "AVISOS Y LICENCIAS DE DEPENDENCIAS DE TERCEROS",
+  "THIRD-PARTY DEPENDENCY NOTICES AND LICENSES",
   "Cuaderno eléctrico",
   "",
-  "Generado con `pnpm licenses list --prod --json` desde el árbol de dependencias instalado.",
-  "Estos componentes conservan sus licencias originales; no se relicencian bajo la licencia del proyecto.",
-  "Cada sección incluye el archivo de licencia publicado por el paquete correspondiente.",
+  "Generated with `pnpm licenses list --prod --json` from the installed dependency tree.",
+  "These components retain their original licenses; they are not relicensed under the project license.",
+  "Each section includes the license file published by the corresponding package.",
 ]
 
 for (const dependency of uniquePackages) {
@@ -84,7 +82,7 @@ for (const dependency of uniquePackages) {
       "",
       "=".repeat(78),
       `${dependency.name}@${dependency.version} — ${dependency.license}`,
-      `Archivo: ${license.fileName}`,
+      `File: ${license.fileName}`,
       "",
       license.text
     )
@@ -93,4 +91,4 @@ for (const dependency of uniquePackages) {
 
 writeFileSync(join(publicDirectory, "THIRD_PARTY_NOTICES.txt"), `${lines.join("\n")}\n`)
 copyFileSync(join(root, "LICENSE"), join(publicDirectory, "LICENSE.txt"))
-console.log(`Avisos generados para ${uniquePackages.length} paquetes de producción.`)
+console.log(`Generated notices for ${uniquePackages.length} production packages.`)

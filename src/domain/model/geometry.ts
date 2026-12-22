@@ -7,7 +7,7 @@ export interface Point {
   y: number
 }
 
-/** Posiciones locales de terminales, relativas al centro y antes de rotar. */
+/** Local terminal positions, relative to the center and before rotation. */
 const LOCAL_TERMINALS: Record<TerminalId, Point> = {
   a: { x: -52, y: 0 },
   b: { x: 52, y: 0 },
@@ -17,7 +17,7 @@ const LOCAL_TERMINALS: Record<TerminalId, Point> = {
   w: { x: -16, y: 0 },
 }
 
-/** El -0 de IEEE 754 rompe las comparaciones exactas de geometría. */
+/** IEEE 754's -0 breaks exact geometry comparisons. */
 function zero(value: number): number {
   return value === 0 ? 0 : value
 }

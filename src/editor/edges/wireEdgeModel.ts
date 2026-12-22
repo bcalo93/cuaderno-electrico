@@ -2,44 +2,44 @@ import { Position } from "@xyflow/react"
 
 import type { Point } from "@/domain/model/geometry"
 
-/** Esquinas ortogonales con este radio (diseño 7). */
+/** Radius of orthogonal corners (design section 7). */
 export const CORNER_RADIUS = 8
 
-/** Trazo del cable, en px de vista (diseño 7). */
+/** Wire stroke width, in view pixels (design section 7). */
 export const WIRE_WIDTH = 2.5
 
-/** Debajo de esta corriente el cable está en su color de reposo (diseño 7). */
+/** Below this current, the wire uses its idle color (design section 7). */
 export const CURRENT_EPSILON = 0.01
 
-/** Ancho que la corriente suma al trazo, como máximo (diseño 7). */
+/** Maximum width added to the stroke based on current (design section 7). */
 export const WIDTH_FROM_CURRENT = 1.5
 
-/** Tres puntos de flujo por cable (diseño 7). */
+/** Number of current-flow dots per wire (design section 7). */
 export const FLOW_DOTS = 3
 
-/** Radio de cada punto de flujo, en px de vista. */
+/** Radius of each current-flow dot, in view pixels. */
 export const FLOW_DOT_R = 3
 
-/** Separación en px entre las dos muestras de la tangente del camino. */
+/** Pixel distance between the two samples used to calculate the path tangent. */
 export const TANGENT_SPAN = 1
 
-/** Una vuelta de los puntos: clamp(0.8 / max(|I|, 0.05), 0.45, 3.5) s (diseño 7). */
+/** One dot loop: clamp(0.8 / max(|I|, 0.05), 0.45, 3.5) s (design section 7). */
 export function loopDuration(magnitude: number): number {
   return Math.min(Math.max(0.8 / Math.max(magnitude, 0.05), 0.45), 3.5)
 }
 
-/** Posición y ángulo de la flecha estática sobre el cable. */
+/** Position and angle of the static arrow on a wire. */
 export interface ArrowPose {
   x: number
   y: number
-  /** Ángulo del sentido de la corriente, en grados. */
+  /** Current direction angle, in degrees. */
   angle: number
 }
 
 /**
- * Punto medio del camino y su tangente, medidos sobre el propio `path` (que
- * incluye las curvas de las esquinas). El ángulo apunta en el sentido de la
- * corriente: si va de target a source, se da media vuelta.
+ * Midpoint of the path and its tangent, measured on `path` itself (including
+ * the corner curves). The angle points in the direction of current; if current
+ * flows from target to source, rotate it by 180 degrees.
  */
 export function arrowPoseOf(path: SVGPathElement, forward: boolean): ArrowPose {
   const total = path.getTotalLength()
@@ -54,7 +54,7 @@ export function arrowPoseOf(path: SVGPathElement, forward: boolean): ArrowPose {
   }
 }
 
-/** Salida de cada borne según el lado que ocupa en el nodo. */
+/** Direction outward from each terminal, based on its side of the node. */
 export function handleDirection(position: Position): Point {
   switch (position) {
     case Position.Left:
@@ -72,7 +72,7 @@ export function shift(point: Point, delta: Point): Point {
   return { x: point.x + delta.x, y: point.y + delta.y }
 }
 
-/** Punto a `radius` px de `corner` en dirección a `toward`: corta la punta de la esquina. */
+/** Point `radius` px from `corner` toward `toward`, trimming the corner tip. */
 export function towards(corner: Point, toward: Point, radius: number): Point {
   const dx = toward.x - corner.x
   const dy = toward.y - corner.y
@@ -83,7 +83,7 @@ export function towards(corner: Point, toward: Point, radius: number): Point {
   return { x: corner.x + (dx / length) * radius, y: corner.y + (dy / length) * radius }
 }
 
-/** Esquina de radio fijo: recta hasta la curva y curva hasta la salida. */
+/** Fixed-radius corner: line to the curve, then curve to the exit. */
 export function roundedJoin(from: Point, corner: Point, to: Point): string {
   const approach = towards(corner, from, CORNER_RADIUS)
   const leave = towards(corner, to, CORNER_RADIUS)
@@ -91,8 +91,8 @@ export function roundedJoin(from: Point, corner: Point, to: Point): string {
 }
 
 /**
- * El camino de getSmoothStepPath sin el `M` inicial ni el último tramo: los dos
- * extremos van cosidos a los desplazamientos y se redondean aparte.
+ * The getSmoothStepPath route without its initial `M` or final segment: both
+ * ends are joined to the offsets and rounded separately.
  */
 export function middleOf(core: string): string {
   const start = core.indexOf("L")
@@ -100,7 +100,7 @@ export function middleOf(core: string): string {
   return start < 0 || end <= start ? "" : core.slice(start, end)
 }
 
-/** Camino final: el del solenoide si no hay desplazamiento, o cosido a los bornes. */
+/** Final path: use the smooth-step path if there is no offset, or join it to the terminals. */
 export function assembleWirePath(
   source: Point,
   target: Point,
@@ -134,7 +134,7 @@ export interface WireAppearance {
   strokeWidth: number
 }
 
-/** Color, grosor, sentido y velocidad de los puntos según la corriente de la rama. */
+/** Wire color and width, plus dot direction and speed, based on branch current. */
 export function wireAppearance(current: number, selected: boolean): WireAppearance {
   const magnitude = Math.abs(current)
   const live = magnitude >= CURRENT_EPSILON

@@ -13,28 +13,28 @@ import type { SymbolProps } from "@/editor/nodes/symbols"
 import { useCircuitStore } from "@/store/circuitStore"
 import { useSimulation } from "@/store/useSimulation"
 
-/** Área de clic del borne (diseño 16): se ve de 14 px, se elige con 32. */
+/** Terminal click target (design section 16): 14 px visually, 32 px interactively. */
 const TERMINAL_HIT = 32
 
-/** En la unión los bornes quedan a 16 px del centro: un área de 32 px se solaparía. */
+/** Junction terminals are 16 px from the center, so 32 px click targets would overlap. */
 const JUNCTION_HIT = 20
 
-/** Disco del borne relleno: tapa el círculo de 7 px con su trazo (diseño 6). */
+/** Filled terminal disk: covers the 7 px circle and its stroke (design section 6). */
 const TERMINAL_DISK = TERMINAL_R * 2 + SYMBOL_STROKE
 
-/** Cables que rellenan un borne (diseño 6). */
+/** Number of wires that fills a terminal (design section 6). */
 const TERMINAL_DISK_WIRES = 2
 
-/** Disco del punto de unión con tres o más cables (diseño 6). */
+/** Junction disk size with three or more wires (design section 6). */
 const JUNCTION_DISK = 10
 
-/** Cables que agrandan el disco del punto de unión (diseño 6). */
+/** Number of wires that enlarges the junction disk (design section 6). */
 const JUNCTION_DISK_WIRES = 3
 
-/** Área de la palanca del interruptor: botón de 44 px (diseño 6 y 16). */
+/** Switch lever target: 44 px button (design sections 6 and 16). */
 const LEVER_SIZE = 44
 
-/** Centro del área de la palanca sobre el símbolo: cubre apoyo y brazo. */
+/** Center of the lever target over the symbol, covering the pivot and arm. */
 const LEVER_CENTER = { x: 62, y: 30 }
 
 const CAPTION_POSITION: Record<Rotation, string> = {
@@ -56,8 +56,8 @@ export function ComponentNode({ id, data, selected }: NodeProps<ComponentFlowNod
   const symbolSet = useCircuitStore((state) => state.symbolSet)
   const Glyph = symbolsOf(symbolSet)[component.type]
   const toggleSwitch = useCircuitStore((state) => state.toggleSwitch)
-  // Una sola estrategia de datos: el nodo lee la simulación. De ahí salen el
-  // brillo y el daño de la lámpara y las lecturas de los medidores.
+  // Use one data strategy: the node reads the simulation. It provides lamp
+  // brightness and damage, as well as meter readings.
   const { result } = useSimulation()
   const lamp = result.lamps[component.id] ?? { brightness: 0, burned: false }
   const batteryLevel = batteryLevelOf(component)
@@ -80,8 +80,8 @@ export function ComponentNode({ id, data, selected }: NodeProps<ComponentFlowNod
     >
       <Glyph {...symbolProps} />
       {component.type === "switch" && (
-        // Clic en la palanca: alterna el interruptor sin arrastrar ni
-        // seleccionar (diseño 6). `nodrag` es el mecanismo de React Flow.
+        // Clicking the lever toggles the switch without dragging or selecting
+        // it (design section 6). `nodrag` is React Flow's mechanism for this.
         <div
           className="pointer-events-none absolute inset-0"
           style={{ transform: `rotate(${symbolProps.rotation}deg)` }}
@@ -112,7 +112,7 @@ export function ComponentNode({ id, data, selected }: NodeProps<ComponentFlowNod
         </span>
       )}
       {component.type === "junction" && data.wireCount >= JUNCTION_DISK_WIRES && (
-        // Con tres o más cables el disco del punto de unión se rellena y crece (diseño 6).
+        // With three or more wires, fill and enlarge the junction disk (design section 6).
         <span
           className="pointer-events-none absolute rounded-full bg-[var(--ink)]"
           style={{
@@ -131,7 +131,7 @@ export function ComponentNode({ id, data, selected }: NodeProps<ComponentFlowNod
         return (
           <Fragment key={terminalId}>
             {filled && (
-              // Con dos o más cables el borne se rellena de tinta (diseño 6).
+              // With two or more wires, fill the terminal with ink (design section 6).
               <span
                 className="pointer-events-none absolute rounded-full bg-[var(--ink)]"
                 style={{

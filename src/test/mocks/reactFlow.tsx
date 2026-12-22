@@ -81,7 +81,7 @@ export function useUpdateNodeInternalsDouble(): typeof updateNodeInternalsMock {
   return updateNodeInternalsMock
 }
 
-/** Dobles que reemplazan solo las fronteras de React Flow, no el dominio ni el store. */
+/** Test doubles that replace only React Flow boundaries, not the domain or store. */
 export const reactFlowDoubles = {
   Background: BackgroundDouble,
   ReactFlow: ReactFlowDouble,

@@ -24,7 +24,7 @@ export type TutorialState = {
   active: boolean
   stepIndex: number
   completed: boolean
-  /** Registrado la primera vez que se acciona un interruptor con el tutorial activo. */
+  /** Recorded the first time a switch is toggled while the tutorial is active. */
   switchToggled: boolean
 }
 
@@ -35,7 +35,7 @@ export interface CircuitStore {
   future: Circuit[]
   tutorial: TutorialState
   symbolSet: SymbolSet
-  /** Hay ediciones desde la última carga: el guardado automático solo escribe con dirty. */
+  /** There have been edits since the last load; autosave writes only when dirty. */
   dirty: boolean
   addComponent: (input: AddComponentInput) => void
   moveComponent: (id: string, x: number, y: number) => void
@@ -57,8 +57,8 @@ export interface CircuitStore {
 const HISTORY_LIMIT = 50
 
 export const useCircuitStore = create<CircuitStore>()((set, get) => {
-  // Aplica un comando del dominio y, solo si cambió el circuito, empuja el
-  // estado previo a `past` y vacía `future`.
+  // Apply a domain command and, only if the circuit changed, push the previous
+  // state to `past` and clear `future`.
   function commit(recipe: (circuit: Circuit) => Circuit): void {
     const current = get().circuit
     const edited = recipe(current)
@@ -78,8 +78,8 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
     return [...past, structuredClone(snapshot)].slice(-HISTORY_LIMIT)
   }
 
-  // Hidratación única al crear el store: seedIds después de leer el guardado y
-  // sin marcar dirty (arquitectura 14).
+  // Hydrate once when creating the store: call seedIds after reading the save
+  // and do not mark the state dirty (architecture section 14).
   const storage = defaultStorage()
   const initial = initialStateFrom(storage)
   const initialCircuit = persistBurnedLamps(initial.circuit)
@@ -96,8 +96,8 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
 
     addComponent: (input) => commit((circuit) => addComponentCommand(circuit, input)),
 
-    // Una entrada de historial por llamada: el lienzo es responsable de llamar
-    // una sola vez al soltar, no por píxel.
+    // One history entry per call: the canvas is responsible for calling once
+    // on drop, not for every pixel.
     moveComponent: (id, x, y) => commit((circuit) => moveComponentCommand(circuit, id, x, y)),
 
     rotateComponent: (id) => commit((circuit) => rotateComponentCommand(circuit, id)),
@@ -161,7 +161,7 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
     },
 
     loadCircuit: (circuit) => {
-      // Un ejemplo recién cargado no se guarda hasta la próxima edición.
+      // Do not save a newly loaded example until the next edit.
       set({
         circuit: persistBurnedLamps(structuredClone(circuit)),
         selection: null,

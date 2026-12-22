@@ -35,25 +35,25 @@ function isTypingTarget(target: EventTarget | null): boolean {
 export function AppShell() {
   const canvasRef = useRef<CircuitCanvasHandle>(null)
   const [examplesOpen, setExamplesOpen] = useState(false)
-  // Panel «Detalles» de 768–1099 px y hoja inferior de menos de 768 px (diseño 4).
+  // «Detalles» panel at 768–1099 px and bottom sheet below 768 px (design section 4).
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [sheetDismissed, setSheetDismissed] = useState(false)
   const selection = useCircuitStore((state) => state.selection)
   const tutorial = useCircuitStore((state) => state.tutorial)
   const setTutorial = useCircuitStore((state) => state.setTutorial)
 
-  // La hoja inferior se retira con su agarre y vuelve a aparecer al cambiar la
-  // selección (diseño 4: «al seleccionar algo»).
+  // The bottom sheet is dismissed with its handle and reappears when the
+  // selection changes (design section 4: "when an item is selected").
   useEffect(() => setSheetDismissed(false), [selection])
 
-  // Guardado automático (arquitectura 14): 300 ms después del último cambio y
-  // solo con ediciones desde la última carga.
+  // Autosave (architecture section 14): 300 ms after the last change, and only
+  // for edits made since the last load.
   useEffect(() => installPersistence(useCircuitStore, defaultStorage()), [])
 
-  // Atajos del diseño 10. Con el foco en un input no se intercepta nada: el
-  // texto se edita con sus propios atajos. React Flow no borra (deleteKeyCode
-  // desactivado): Delete y Backspace pasan por removeSelected, la única puerta
-  // de borrado.
+  // Shortcuts from design section 10. Do not intercept anything while an input
+  // has focus; it handles its own shortcuts. React Flow does not delete
+  // (deleteKeyCode is disabled): Delete and Backspace go through removeSelected,
+  // the single deletion path.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent): void {
       if (isTypingTarget(event.target)) {
@@ -79,7 +79,7 @@ export function AppShell() {
       } else if (action === "redo") {
         store.redo()
       } else {
-        // resolveShortcut solo devuelve «rotate» con una selección de componente.
+        // resolveShortcut returns «rotate» only when a component is selected.
         store.rotateComponent(store.selection!.id)
       }
     }
@@ -87,8 +87,8 @@ export function AppShell() {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [])
 
-  // Diseño 14: «Tutorial» retoma el paso guardado; «Ver tutorial» reinicia desde
-  // el paso 1 sobre el circuito actual, sin borrarlo.
+  // Design section 14: «Tutorial» resumes the saved step; «Ver tutorial» restarts
+  // at step 1 on the current circuit without clearing it.
   function handleTutorial(): void {
     if (tutorial.completed) {
       setTutorial({ active: true, stepIndex: 0, completed: false, switchToggled: false })
@@ -97,8 +97,8 @@ export function AppShell() {
     }
   }
 
-  // El contenido de la columna derecha se reutiliza tal cual en el panel
-  // superpuesto de 768–1099 px (diseño 4: «El inspector no está fijo»).
+  // Reuse the right-column content unchanged in the 768–1099 px overlay panel
+  // (design section 4: "the inspector is not fixed").
   const columnContent =
     selection === null ? (
       <>
@@ -146,14 +146,14 @@ export function AppShell() {
         <Palette onAdd={(type) => canvasRef.current?.addAtViewCenter(type)} />
 
         <section className="flex min-h-0 flex-1 flex-col">
-          {/* El provider envuelve lienzo y barra: los controles de zoom de la
-              barra usan useReactFlow y useViewport (diseño 10). */}
+          {/* The provider wraps the canvas and bar: the bar's zoom controls use
+              useReactFlow and useViewport (design section 10). */}
           <ReactFlowProvider>
             <div className="relative min-h-[280px] flex-1" data-tour="canvas">
               <CircuitCanvas ref={canvasRef} />
               <EmptyState />
-              {/* Fuera del flujo de layout: el aviso no modifica el tamaño ni la
-                  posición del lienzo. En escritorio se muestra en el panel derecho. */}
+              {/* Outside the layout flow: the banner does not change the canvas
+                  size or position. On desktop it appears in the right panel. */}
               <div
                 className={`pointer-events-none absolute inset-x-0 top-0 z-10 min-[1100px]:hidden ${
                   detailsOpen ? "md:max-[1099px]:hidden" : ""
@@ -161,8 +161,8 @@ export function AppShell() {
               >
                 <StatusBanner placement="canvas" />
               </div>
-              {/* Panel superpuesto de 320 px desde la derecha, 768–1099 px
-                  (diseño 4), con cierre claro. */}
+              {/* 320 px overlay panel from the right at 768–1099 px
+                  (design section 4), with a clear close control. */}
               {detailsOpen ? (
                 <aside
                   aria-label="Detalles"
@@ -180,8 +180,8 @@ export function AppShell() {
                   {columnContent}
                 </aside>
               ) : null}
-              {/* Hoja inferior al seleccionar algo, menos de 768 px (diseño 4):
-                  altura máxima 45 % del alto y agarre de cierre. */}
+              {/* Bottom sheet when an item is selected below 768 px (design section 4):
+                  maximum height 45% of the viewport, with a close handle. */}
               {selection !== null && !sheetDismissed ? (
                 <div className="absolute inset-x-0 bottom-0 z-20 flex max-h-[45vh] flex-col rounded-t-lg border-t border-[var(--line-strong)] bg-[var(--panel)] shadow-[var(--shadow)] md:hidden">
                   <button
@@ -206,10 +206,10 @@ export function AppShell() {
           </ReactFlowProvider>
         </section>
 
-        {/* Columna derecha (diseño 9 y 13): sin selección, el inspector cede el
-            espacio y el panel «Qué está pasando» queda arriba, con la línea del
-            inspector debajo. Con selección, inspector arriba y panel debajo.
-            Cada mitad tiene su propio scroll si el contenido no entra. */}
+        {/* Right column (design sections 9 and 13): without a selection, the
+            inspector gives up its space and «Qué está pasando» moves to the top,
+            with the inspector's helper line below. With a selection, the
+            inspector is above the panel. Each half scrolls independently if needed. */}
         <aside className="hidden w-[300px] shrink-0 flex-col border-l border-[var(--line-strong)] bg-[var(--panel)] p-4 min-[1100px]:flex">
           {columnContent}
         </aside>

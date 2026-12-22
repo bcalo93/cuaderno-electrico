@@ -1,13 +1,13 @@
-AVISOS Y LICENCIAS DE DEPENDENCIAS DE TERCEROS
+THIRD-PARTY DEPENDENCY NOTICES AND LICENSES
 Cuaderno eléctrico
 
-Generado con `pnpm licenses list --prod --json` desde el árbol de dependencias instalado.
-Estos componentes conservan sus licencias originales; no se relicencian bajo la licencia del proyecto.
-Cada sección incluye el archivo de licencia publicado por el paquete correspondiente.
+Generated with `pnpm licenses list --prod --json` from the installed dependency tree.
+These components retain their original licenses; they are not relicensed under the project license.
+Each section includes the license file published by the corresponding package.
 
 ==============================================================================
 @fontsource/ibm-plex-mono@5.3.0 — OFL-1.1
-Archivo: LICENSE
+File: LICENSE
 
 Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-ThinItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-ExtraLight.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-ExtraLightItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Light.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-LightItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Regular.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Italic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Medium.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-MediumItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-SemiBold.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-SemiBoldItalic.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-Bold.ttf: Copyright 2017 IBM Corp. All rights reserved. IBMPlexMono-BoldItalic.ttf: Copyright 2017 IBM Corp. All rights reserved.
 
@@ -105,7 +105,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ==============================================================================
 @fontsource/nunito@5.3.0 — OFL-1.1
-Archivo: LICENSE
+File: LICENSE
 
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito) Nunito-Italic[wght].ttf: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 
@@ -203,7 +203,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ==============================================================================
 @types/d3-color@3.1.3 — MIT
-Archivo: LICENSE
+File: LICENSE
 
     MIT License
 
@@ -229,7 +229,7 @@ Archivo: LICENSE
 
 ==============================================================================
 @types/d3-drag@3.0.7 — MIT
-Archivo: LICENSE
+File: LICENSE
 
     MIT License
 
@@ -255,7 +255,7 @@ Archivo: LICENSE
 
 ==============================================================================
 @types/d3-interpolate@3.0.4 — MIT
-Archivo: LICENSE
+File: LICENSE
 
     MIT License
 
@@ -281,7 +281,7 @@ Archivo: LICENSE
 
 ==============================================================================
 @types/d3-selection@3.0.14 — MIT
-Archivo: LICENSE
+File: LICENSE
 
     MIT License
 
@@ -307,7 +307,7 @@ Archivo: LICENSE
 
 ==============================================================================
 @types/d3-transition@3.0.9 — MIT
-Archivo: LICENSE
+File: LICENSE
 
     MIT License
 
@@ -333,7 +333,7 @@ Archivo: LICENSE
 
 ==============================================================================
 @types/d3-zoom@3.0.9 — MIT
-Archivo: LICENSE
+File: LICENSE
 
     MIT License
 
@@ -359,7 +359,7 @@ Archivo: LICENSE
 
 ==============================================================================
 @xyflow/react@13.0.3 — MIT
-Archivo: LICENSE
+File: LICENSE
 
 MIT License
 
@@ -385,7 +385,7 @@ SOFTWARE.
 
 ==============================================================================
 @xyflow/system@1.0.1 — MIT
-Archivo: LICENSE
+File: LICENSE
 
 MIT License
 
@@ -411,7 +411,7 @@ SOFTWARE.
 
 ==============================================================================
 classcat@5.0.5 — MIT
-Archivo: LICENSE.md
+File: LICENSE.md
 
 Copyright © Jorge Bucaran <<https://jorgebucaran.com>>
 
@@ -423,7 +423,7 @@ THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ==============================================================================
 d3-color@3.1.1 — ISC
-Archivo: LICENSE
+File: LICENSE
 
 Copyright 2010-2026 Mike Bostock
 
@@ -441,7 +441,7 @@ THIS SOFTWARE.
 
 ==============================================================================
 d3-dispatch@3.0.2 — ISC
-Archivo: LICENSE
+File: LICENSE
 
 Copyright 2010-2026 Mike Bostock
 
@@ -459,7 +459,7 @@ THIS SOFTWARE.
 
 ==============================================================================
 d3-drag@3.0.1 — ISC
-Archivo: LICENSE
+File: LICENSE
 
 Copyright 2010-2026 Mike Bostock
 
@@ -477,7 +477,7 @@ THIS SOFTWARE.
 
 ==============================================================================
 d3-ease@3.0.2 — BSD-3-Clause
-Archivo: LICENSE
+File: LICENSE
 
 Copyright 2010-2026 Mike Bostock
 Copyright 2001 Robert Penner
@@ -510,7 +510,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
 d3-interpolate@3.0.2 — ISC
-Archivo: LICENSE
+File: LICENSE
 
 Copyright 2010-2026 Mike Bostock
 
@@ -528,7 +528,7 @@ THIS SOFTWARE.
 
 ==============================================================================
 d3-selection@3.0.1 — ISC
-Archivo: LICENSE
+File: LICENSE
 
 Copyright 2010-2026 Mike Bostock
 
@@ -546,7 +546,7 @@ THIS SOFTWARE.
 
 ==============================================================================
 d3-timer@3.0.2 — ISC
-Archivo: LICENSE
+File: LICENSE
 
 Copyright 2010-2026 Mike Bostock
 
@@ -564,7 +564,7 @@ THIS SOFTWARE.
 
 ==============================================================================
 d3-transition@3.0.2 — ISC
-Archivo: LICENSE
+File: LICENSE
 
 Copyright 2010-2026 Mike Bostock
 
@@ -582,7 +582,7 @@ THIS SOFTWARE.
 
 ==============================================================================
 d3-zoom@3.0.1 — ISC
-Archivo: LICENSE
+File: LICENSE
 
 Copyright 2010-2026 Mike Bostock
 
@@ -600,7 +600,7 @@ THIS SOFTWARE.
 
 ==============================================================================
 lucide-react@1.88.0 — ISC
-Archivo: LICENSE
+File: LICENSE
 
 ISC License
 
@@ -648,7 +648,7 @@ SOFTWARE.
 
 ==============================================================================
 react@19.3.1 — MIT
-Archivo: LICENSE
+File: LICENSE
 
 MIT License
 
@@ -674,7 +674,7 @@ SOFTWARE.
 
 ==============================================================================
 react-compiler-runtime@1.0.0 — MIT
-Archivo: LICENSE de React (mismo repositorio upstream; el paquete declara MIT)
+File: React LICENSE (same upstream repository; package declares MIT)
 
 MIT License
 
@@ -700,7 +700,7 @@ SOFTWARE.
 
 ==============================================================================
 react-dom@19.3.1 — MIT
-Archivo: LICENSE
+File: LICENSE
 
 MIT License
 
@@ -726,7 +726,7 @@ SOFTWARE.
 
 ==============================================================================
 scheduler@0.28.0 — MIT
-Archivo: LICENSE
+File: LICENSE
 
 MIT License
 
@@ -752,7 +752,7 @@ SOFTWARE.
 
 ==============================================================================
 zustand@5.1.0 — MIT
-Archivo: LICENSE
+File: LICENSE
 
 MIT License
 

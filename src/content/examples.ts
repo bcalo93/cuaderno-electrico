@@ -9,22 +9,23 @@ const voltmeterSpec = getSpec("voltmeter")
 const junctionSpec = getSpec("junction")
 
 export interface Example {
-  /** Id estable del ejemplo; los de sus piezas llevan el prefijo `exN_`. */
+  /** Stable example ID; IDs for its parts use the `exN_` prefix. */
   id: string
-  /** Nombre del diseño 15. */
+  /** Name from design section 15. */
   name: string
-  /** Frase del diseño 15. */
+  /** Description from design section 15. */
   description: string
   circuit: Circuit
 }
 
 /*
- * Los cinco ejemplos del diseño 15, con sus ids, coordenadas en centros y
- * cables, sin aproximar posiciones. `props` no repite el tipo (arquitectura 7.1)
- * y lo no indicado sale de `getSpec(type).defaults`; la etiqueta inicial es
- * `getSpec(type).label` con el sufijo « 2» de la arquitectura 7.2. Son objetos
- * literales porque `addComponent` genera ids con `nextId` y aquí los ids son
- * estables.
+ * The five examples from design section 15, with their IDs, center coordinates,
+ * and wires; do not approximate positions. `props` does not repeat the type
+ * (architecture section 7.1), and unspecified values come from
+ * `getSpec(type).defaults`; the initial label is `getSpec(type).label` with
+ * the « 2» suffix from architecture section 7.2. These are object literals
+ * because `addComponent` generates IDs with `nextId`, while these IDs must
+ * remain stable.
  */
 
 const unaLampara: Example = {

@@ -22,8 +22,8 @@ const focusRing =
 const outlineButton = `rounded-lg border border-[var(--line-strong)] px-3 py-1.5 font-semibold hover:bg-[var(--line)] ${focusRing}`
 
 /**
- * Manda el valor al store (que vuelve a recortar con `spec.clamp`) solo si
- * cambia algo: cada comando que cambia el circuito empuja historial.
+ * Send the value to the store (which clamps it again with `spec.clamp`) only
+ * if it changed; every command that changes the circuit adds a history entry.
  */
 function commitNumber(component: CircuitComponent, key: NumberField["key"], value: number): void {
   const patch = numberPatch(component, key, value)
@@ -33,7 +33,7 @@ function commitNumber(component: CircuitComponent, key: NumberField["key"], valu
 }
 
 function commitLabel(component: CircuitComponent, label: string): void {
-  // El componente seleccionado sigue en el circuito mientras se edita la etiqueta.
+  // The selected component remains in the circuit while its label is edited.
   const current = useCircuitStore
     .getState()
     .circuit.components.find((candidate) => candidate.id === component.id)!
@@ -80,7 +80,7 @@ export function Inspector() {
 
   const spec = specOf(component)
   const meter = result.meters[component.id]
-  // Un medidor ya muestra su lectura en grande: no repite la línea de la rama.
+  // A meter already displays its reading prominently; do not repeat the branch reading.
   const reading =
     meter === undefined
       ? result.branches.find((branch) => branch.componentId === component.id)
@@ -101,7 +101,7 @@ export function Inspector() {
         switch (field.kind) {
           case "number": {
             const value = numericValueOf(component, field.key)
-            // v8 ignore next -- el campo sale del spec del propio componente: siempre tiene valor
+            // v8 ignore next -- the field comes from this component's spec and always has a value
             return value === null ? null : (
               <NumberFieldRow
                 key={field.key}
@@ -115,7 +115,7 @@ export function Inspector() {
             return (
               <SwitchFieldRow
                 key={field.kind}
-                // v8 ignore next -- solo el spec del interruptor declara un campo switch
+                // v8 ignore next -- only the switch spec declares a switch field
                 closed={component.type === "switch" ? component.props.closed : false}
                 onToggle={() => useCircuitStore.getState().toggleSwitch(component.id)}
               />

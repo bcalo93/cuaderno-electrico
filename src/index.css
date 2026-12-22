@@ -20,11 +20,11 @@
   --info: #245c73;
   --info-bg: #e7f0f4;
 
-  /* Sombra única y velo del diálogo (diseño 5), antes inline con rgba(28,36,48,…). */
+  /* Single shadow and dialog overlay (design section 5), previously inline with rgba(28,36,48,…). */
   --shadow: 0 1px 0 rgba(28, 36, 48, 0.06);
   --overlay: rgba(28, 36, 48, 0.35);
 
-  /* Tipografía */
+  /* Typography */
   --font-ui: "Nunito", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
@@ -37,10 +37,10 @@
 }
 
 /*
- * Modo oscuro por preferencia del sistema (sin toggle): la misma metáfora del
- * cuaderno invertida — tinta clara sobre papel cálido oscuro. El naranja sigue
- * reservado a la corriente; el teal se aclara para conservar contraste y por
- * eso el texto sobre él (`--accent-ink`) se invierte a oscuro.
+ * Dark mode follows the system preference (no toggle): the notebook metaphor
+ * is inverted, with light ink on warm, dark paper. Orange remains reserved for
+ * current; teal is lightened to maintain contrast, so text on it (`--accent-ink`)
+ * is inverted to a dark color.
  */
 @media (prefers-color-scheme: dark) {
   :root {
@@ -66,10 +66,10 @@
 }
 
 /*
- * React Flow pinta su propio fondo (`light-dark(transparent, #141414)`), que en
- * oscuro taparía el papel. Al hacerlo transparente, el lienzo muestra nuestro
- * `--sheet` en ambos modos; la cuadrícula ya llega por props (`--line`,
- * `--line-strong`).
+ * React Flow draws its own background (`light-dark(transparent, #141414)`),
+ * which would cover the paper in dark mode. Making it transparent lets the
+ * canvas show our `--sheet` in both modes; the grid is already provided via
+ * props (`--line`, `--line-strong`).
  */
 .react-flow {
   --xy-background-color: transparent;

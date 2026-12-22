@@ -22,8 +22,8 @@ export { WIRE_WIDTH }
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)"
 
 /**
- * Preferencia de movimiento reducido del sistema (diseño 5 y 16). Sin ella los
- * puntos recorren el cable; con ella hay una flecha estática y nada de animación.
+ * System reduced-motion preference (design sections 5 and 16). Without it,
+ * dots travel along the wire; with it, show a static arrow and no animation.
  */
 function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => window.matchMedia(REDUCED_MOTION_QUERY).matches)
@@ -37,11 +37,11 @@ function usePrefersReducedMotion(): boolean {
 }
 
 /**
- * Cable ortogonal (diseño 7). El trazo sale de getSmoothStepPath con radio 8;
- * cuando `data.offset` separa dos cables del mismo par, los extremos se
- * desplazan ese tanto y el camino se cose a los bornes con esquinas del mismo
- * radio. La corriente se lee de `useSimulation` (una sola estrategia de datos,
- * la misma que el nodo): da el color, el ancho y el sentido de los puntos.
+ * Orthogonal wire (design section 7). The path comes from getSmoothStepPath
+ * with radius 8; when `data.offset` separates two wires for the same pair, move
+ * the endpoints by that amount and join the path to the terminals with corners
+ * of the same radius. Read current from `useSimulation` (the same data source
+ * used by the node) to determine color, width, and dot direction.
  */
 export function WireEdge({
   id,
@@ -69,7 +69,7 @@ export function WireEdge({
   const path = assembleWirePath(source, target, offset, sourcePosition, targetPosition, core)
 
   const { result } = useSimulation()
-  // `wireCurrents` es positiva de source a target; el signo da el sentido.
+  // `wireCurrents` is positive from source to target; the sign gives its direction.
   const current = result.wireCurrents[id] ?? 0
   const { live, forward, duration, stroke, strokeWidth } = wireAppearance(
     current,
@@ -77,7 +77,7 @@ export function WireEdge({
   )
   const reducedMotion = usePrefersReducedMotion()
 
-  // La flecha estática se sitúa en el punto medio del camino medido en el DOM.
+  // Position the static arrow at the midpoint of the path measured in the DOM.
   const measureRef = useRef<SVGPathElement | null>(null)
   const [arrow, setArrow] = useState<ArrowPose | null>(null)
   useLayoutEffect(() => {
@@ -91,7 +91,7 @@ export function WireEdge({
 
   return (
     <>
-      {/* Camino invisible: solo mide el punto de la flecha estática. */}
+      {/* Invisible path: used only to measure the static arrow's position. */}
       <path ref={measureRef} d={path} fill="none" stroke="none" pointerEvents="none" />
       <BaseEdge
         path={path}
@@ -102,8 +102,8 @@ export function WireEdge({
         }}
       />
       {selected && (
-        // Segundo trazo claro por el centro: el seleccionado se distingue del
-        // acento de los nodos (diseño 7).
+        // Second, light stroke down the center: distinguishes the selected wire
+        // from the nodes' accent (design section 7).
         <path
           d={path}
           style={{ stroke: "var(--accent-ink)", strokeWidth: 1, fill: "none" }}
@@ -111,8 +111,8 @@ export function WireEdge({
         />
       )}
       {live && !reducedMotion && (
-        // Tres puntos que recorren el cable, separados un tercio del camino
-        // (diseño 7). El sentido sale del signo de la corriente.
+        // Three dots travel along the wire, spaced one-third of the path apart
+        // (design section 7). Their direction comes from the current's sign.
         <g pointerEvents="none">
           {Array.from({ length: FLOW_DOTS }, (_, index) => {
             const begin = -(duration * index) / FLOW_DOTS
@@ -133,7 +133,7 @@ export function WireEdge({
         </g>
       )}
       {live && reducedMotion && arrow !== null && (
-        // Movimiento reducido: una flecha estática sobre el cable (diseño 5).
+        // Reduced motion: show a static arrow on the wire (design section 5).
         <path
           d="M -6 -4 L 6 0 L -6 4 Z"
           fill="var(--current)"

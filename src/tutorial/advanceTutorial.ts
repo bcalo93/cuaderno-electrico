@@ -8,8 +8,8 @@ export interface TutorialAdvance {
 }
 
 /**
- * Avanza desde el paso actual saltando los pasos cuya condición ya se cumple.
- * Los pasos `ack` siempre se muestran. Llegar al final cierra el tutorial.
+ * Advances from the current step, skipping steps whose conditions are already
+ * met. Always show `ack` steps. Reaching the end completes the tutorial.
  */
 export function advanceTutorial(
   currentIndex: number,

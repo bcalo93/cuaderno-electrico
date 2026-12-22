@@ -1,74 +1,73 @@
 # Cuaderno eléctrico
 
-Herramienta educativa de **Mesa de Ciencia**: un simulador web de circuitos de corriente continua para estudiantes de secundaria. Permite armar circuitos con pilas, resistencias, lámparas, interruptores y medidores; observar corriente y brillo; y explorar serie y paralelo con un tutorial y cinco ejemplos. Incluye ilustraciones esquemáticas y realistas, y guarda el circuito localmente en el navegador.
+An educational **Mesa de Ciencia** tool: a web-based direct-current circuit simulator for secondary school students. Build circuits with batteries, resistors, lamps, switches, and meters; observe current and brightness; and explore series and parallel circuits with a tutorial and five examples. The app includes schematic and realistic illustrations and saves circuits locally in the browser.
 
-El dominio paraguas recomendado para la colección es `mesadeciencia.org`; su registro y disponibilidad deben confirmarse antes de publicar.
+The recommended umbrella domain for the collection is `mesadeciencia.org`; registration and availability must be confirmed before publication.
 
-## Inicio rápido
+## Quick start
 
-Requiere Node.js 22 o superior. El gestor de paquetes es **pnpm 12.26.0**, fijado en `package.json`.
+Requires Node.js 22 or later. The package manager is **pnpm 12.26.0**, pinned in `package.json`.
 
 ```sh
 pnpm install
 pnpm run dev
 ```
 
-Abre la URL que imprime Vite. Los comandos disponibles son:
+Open the URL printed by Vite. Available commands:
 
-| Comando                  | Uso                                                      |
+| Command                  | Description                                              |
 | ------------------------ | -------------------------------------------------------- |
-| `pnpm test`              | Tests de dominio y de interfaz                           |
-| `pnpm test:ui`           | Solo los tests de interfaz (`jsdom`)                     |
-| `pnpm run test:coverage` | Tests con reporte y umbrales de cobertura                |
-| `pnpm run lint`          | ESLint, incluido el formato de Prettier                  |
-| `pnpm run format`        | Aplicar el formato                                       |
-| `pnpm run format:check`  | Verificar el formato                                     |
-| `pnpm run build`         | Compilar TypeScript y generar la SPA estática en `dist/` |
+| `pnpm test`              | Domain and interface tests                               |
+| `pnpm test:ui`           | Interface tests only (`jsdom`)                           |
+| `pnpm run test:coverage` | Tests with coverage report and thresholds                |
+| `pnpm run lint`          | ESLint, including Prettier formatting                    |
+| `pnpm run format`        | Apply formatting                                         |
+| `pnpm run format:check`  | Check formatting                                         |
+| `pnpm run build`         | Compile TypeScript and build the static SPA in `dist/`   |
 
-## Documentación
+## Documentation
 
-| Documento                                    | Para qué                                                               |
+| Document                                     | Purpose                                                                |
 | -------------------------------------------- | ---------------------------------------------------------------------- |
-| [AGENTS.md](AGENTS.md)                       | Documentos de referencia y criterios de terminado                      |
-| [docs/arquitectura.md](docs/arquitectura.md) | Alcance, capas, modelo, simulación, persistencia y decisiones cerradas |
-| [docs/diseno.md](docs/diseno.md)             | Interfaz, símbolos, copy en español, tutorial y ejemplos               |
+| [AGENTS.md](AGENTS.md)                       | Reference documents and completion criteria                            |
+| [docs/arquitectura.md](docs/arquitectura.md) | Scope, layers, model, simulation, persistence, and settled decisions    |
+| [docs/diseno.md](docs/diseno.md)             | Interface, symbols, Spanish UI copy, tutorial, and examples            |
 
-La arquitectura define el alcance y las reglas técnicas; el diseño define la presentación y los textos visibles. El alcance fuera de v1 está en la sección 2 de la arquitectura.
+The architecture defines the scope and technical rules; the design defines the presentation and visible copy. Out-of-scope items for v1 are listed in section 2 of the architecture document.
 
-## Licencia y recursos
+## License and assets
 
-El código y los recursos originales de Cuaderno eléctrico se ofrecen bajo la
-[PolyForm Noncommercial License 1.0.0](LICENSE), con un permiso educativo adicional definido por el
-titular. Cubre actividades de enseñanza y aprendizaje de instituciones, docentes, tutores y grupos
-formales o informales, incluidos cursos pagos independientes y sin importar la fuente de
-financiación. No autoriza vender el software por separado ni usarlo comercialmente fuera de la
-educación. El texto completo también se sirve junto con la aplicación en
+The original code and assets for Cuaderno eléctrico are offered under the
+[PolyForm Noncommercial License 1.0.0](LICENSE), with an additional educational permission defined by the
+rights holder. It covers teaching and learning activities by institutions, teachers, tutors, and formal
+or informal groups, including independent paid courses and regardless of funding source. It does not
+authorize selling the software separately or using it commercially outside education. The full text is
+also served with the application at
 [`public/LICENSE.txt`](public/LICENSE.txt).
 
-Los recursos visuales propios incluyen [`public/favicon.svg`](public/favicon.svg) y los símbolos SVG
-dibujados en `src/editor/nodes/symbols.tsx` y `src/editor/nodes/realistic.tsx`. No se encontraron
-imágenes ni fuentes externas: las fuentes tipográficas y los iconos que sí se distribuyen vienen de
-dependencias npm.
+Original visual assets include [`public/favicon.svg`](public/favicon.svg) and the SVG symbols
+drawn in `src/editor/nodes/symbols.tsx` and `src/editor/nodes/realistic.tsx`. No external images or
+fonts were found: the typefaces and icons that are distributed come from npm dependencies.
 
-Las dependencias de producción conservan sus licencias originales. Sus avisos y textos completos
-están en [`public/THIRD_PARTY_NOTICES.txt`](public/THIRD_PARTY_NOTICES.txt), también accesibles
-desde [la página de licencias](public/licenses.html) de la aplicación. Tras actualizar dependencias,
-regenera el inventario con `pnpm run licenses:generate`.
+Production dependencies retain their original licenses. Their notices and full license texts are in
+[`public/THIRD_PARTY_NOTICES.txt`](public/THIRD_PARTY_NOTICES.txt), also available from the app's
+[licenses page](public/licenses.html). After updating dependencies, regenerate the inventory with
+`pnpm run licenses:generate`.
 
-## Stack y versiones instaladas
+## Stack and installed versions
 
-React 19, TypeScript, Vite, Tailwind CSS 4, `@xyflow/react` 13, Zustand 5, Vitest, Testing Library y Prettier integrado en ESLint. La simulación propia usa análisis nodal modificado. Los componentes son datos planos descritos por un catálogo; no hay backend.
+React 19, TypeScript, Vite, Tailwind CSS 4, `@xyflow/react` 13, Zustand 5, Vitest, Testing Library, and Prettier integrated with ESLint. The in-house simulator uses modified nodal analysis. Components are plain data described by a catalog; there is no backend.
 
-| Paquete                          | Versión |
-| -------------------------------- | ------- |
-| `react`                          | 19.3.1  |
-| `typescript`                     | 6.0.3   |
-| `vite`                           | 8.4.1   |
-| `tailwindcss`                    | 4.3.5   |
-| `@xyflow/react`                  | 13.0.3  |
-| `zustand`                        | 5.1.0   |
-| `vitest` y `@vitest/coverage-v8` | 5.1.2   |
-| `@testing-library/react`         | 16.3.3  |
-| `@testing-library/user-event`    | 14.6.15 |
-| `jsdom`                          | 31.3.0  |
-| `prettier`                       | 3.10.3  |
+| Package                            | Version |
+| ---------------------------------- | ------- |
+| `react`                            | 19      |
+| `typescript`                       | 6       |
+| `vite`                             | 8       |
+| `tailwindcss`                      | 4       |
+| `@xyflow/react`                    | 13      |
+| `zustand`                          | 5       |
+| `vitest` and `@vitest/coverage-v8` | 5       |
+| `@testing-library/react`           | 16      |
+| `@testing-library/user-event`      | 14      |
+| `jsdom`                            | 31      |
+| `prettier`                         | 3       |

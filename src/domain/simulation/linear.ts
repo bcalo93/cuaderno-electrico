@@ -1,7 +1,7 @@
-/** Un pivote con valor absoluto por debajo de este umbral hace singular la matriz. */
+/** A pivot with an absolute value below this threshold makes the matrix singular. */
 const PIVOT_EPSILON = 1e-10
 
-/** Se lanza cuando el sistema no tiene solución única: un pivote queda cerca de cero. */
+/** Thrown when the system has no unique solution because a pivot is near zero. */
 export class SingularMatrixError extends Error {
   constructor(message = "The matrix is singular") {
     super(message)
@@ -10,8 +10,8 @@ export class SingularMatrixError extends Error {
 }
 
 /**
- * Resuelve `a * x = z` por eliminación de Gauss con pivoteo parcial,
- * sobre copias densas: los arreglos de entrada nunca se mutan.
+ * Solves `a * x = z` using Gaussian elimination with partial pivoting
+ * on dense copies; the input arrays are never mutated.
  */
 export function solveLinear(a: number[][], z: number[]): number[] {
   const n = z.length
@@ -23,7 +23,7 @@ export function solveLinear(a: number[][], z: number[]): number[] {
   const b = [...z]
 
   for (let col = 0; col < n; col += 1) {
-    // Pivoteo parcial: la fila del pivote es la de mayor valor absoluto en la columna.
+    // Partial pivoting: use the row with the largest absolute value in the column.
     let pivotRow = col
     let pivotAbs = Math.abs(m[col]![col]!)
     for (let row = col + 1; row < n; row += 1) {
@@ -60,7 +60,7 @@ export function solveLinear(a: number[][], z: number[]): number[] {
     }
   }
 
-  // Sustitución hacia atrás.
+  // Back substitution.
   const x = new Array<number>(n).fill(0)
   for (let row = n - 1; row >= 0; row -= 1) {
     let sum = b[row]!

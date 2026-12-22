@@ -140,7 +140,7 @@ describe("buildNetlist", () => {
   })
 
   it("la referencia es el borne a del primer rol voltage-source", () => {
-    // El amperímetro va primero, pero su rol no es voltage-source.
+    // The ammeter comes first, but its role is not voltage-source.
     const withAmmeter = addComponent(createCircuit(), { type: "ammeter", x: 0, y: 0 })
     const circuit = addComponent(withAmmeter, { type: "battery", x: 160, y: 0 })
     const netlist = buildNetlist(circuit)
@@ -154,13 +154,13 @@ describe("buildNetlist", () => {
     const circuit = addComponent(withBattery, { type: "ammeter", x: 160, y: 0 })
     const netlist = buildNetlist(circuit)
 
-    // Pila: positivo b, negativo a.
+    // Battery: positive terminal b, negative terminal a.
     const battery = sourceOf(netlist, "battery_1")
     expect(battery.volts).toBe(9)
     expect(battery.plus).toBe(netlist.nodeByTerminal["battery_1:b"])
     expect(battery.minus).toBe(netlist.nodeByTerminal["battery_1:a"])
 
-    // Amperímetro: fuente de 0 V con el sello invertido.
+    // Ammeter: 0 V source with the stamp polarity reversed.
     const ammeter = sourceOf(netlist, "ammeter_2")
     expect(ammeter.volts).toBe(0)
     expect(ammeter.plus).toBe(netlist.nodeByTerminal["ammeter_2:a"])
@@ -224,10 +224,10 @@ describe("isShorted", () => {
   })
 
   it("una resistencia o un rol open en el camino lo evitan", () => {
-    // El interruptor abierto corta el camino de conductores y cables.
+    // The open switch breaks the path of conductors and wires.
     expect(isShorted(batterySwitchedLoop(false))).toBe(false)
 
-    // La resistencia no es arista del grafo de cortocircuito.
+    // A resistor is not an edge in the short-circuit graph.
     expect(isShorted(batteryAndResistorWithTwoWires())).toBe(false)
   })
 })

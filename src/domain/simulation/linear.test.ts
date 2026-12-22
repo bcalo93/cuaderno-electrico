@@ -33,7 +33,7 @@ describe("solveLinear", () => {
   })
 
   it("resuelve un sistema que necesita pivoteo", () => {
-    // El primer elemento es 0, pero la matriz es invertible: exige intercambiar filas.
+    // The first element is 0, but the matrix is invertible: row swapping is required.
     const x = solveLinear(
       [
         [0, 1],

@@ -31,12 +31,12 @@ function isComponentType(value: string): value is ComponentType {
   return Object.hasOwn(catalog, value)
 }
 
-/** Tipo de componente transportado por un drop, o nulo si el texto no es válido. */
+/** Component type carried by a drop, or null if the text is invalid. */
 export function droppedComponentType(value: string): ComponentType | null {
   return isComponentType(value) ? value : null
 }
 
-/** Centro del componente a partir de la esquina que mueve React Flow, ya snapeado. */
+/** Snapped component center from the corner position moved by React Flow. */
 export function snappedCenter(
   component: CircuitComponent,
   corner: XYPosition
@@ -45,7 +45,7 @@ export function snappedCenter(
   return { x: snap(corner.x + width / 2), y: snap(corner.y + height / 2) }
 }
 
-/** Rectángulo de pantalla proyectado a coordenadas del flujo. */
+/** Screen rectangle projected into flow coordinates. */
 export function toFlowRect(rect: ScreenRect, project: (point: XYPosition) => XYPosition): Rect {
   const topLeft = project({ x: rect.left, y: rect.top })
   const bottomRight = project({ x: rect.right, y: rect.bottom })
@@ -57,7 +57,7 @@ export function toFlowRect(rect: ScreenRect, project: (point: XYPosition) => XYP
   }
 }
 
-/** Borne del modelo detrás de un handle, o nulo si no existe (arquitectura 7.4). */
+/** Model terminal behind a handle, or null if it does not exist (architecture section 7.4). */
 export function endpointOf(
   circuit: Circuit,
   componentId: string,
@@ -71,7 +71,7 @@ export function endpointOf(
   return match === undefined ? null : { componentId, terminalId: match }
 }
 
-/** El cable ya existe en cualquier dirección (arquitectura 7.4). */
+/** Whether a wire already exists in either direction (architecture section 7.4). */
 export function connectsSamePair(
   wire: Wire,
   source: Wire["source"],
@@ -91,9 +91,9 @@ export function connectsSamePair(
 }
 
 /**
- * Reglas de cable inválido de la arquitectura 7.4, las mismas que valida
- * `connect` del dominio: el mismo borne a los dos extremos, un borne que no
- * existe o un cable que ya une ese par de bornes.
+ * Invalid-wire rules from architecture section 7.4, matching the domain's
+ * `connect` validation: the same terminal at both ends, a missing terminal,
+ * or a wire that already connects the same pair of terminals.
  */
 export function canConnect(circuit: Circuit, connection: ConnectionEndpoints): boolean {
   const source = endpointOf(circuit, connection.source, connection.sourceHandle)
@@ -108,9 +108,9 @@ export function canConnect(circuit: Circuit, connection: ConnectionEndpoints): b
 }
 
 /**
- * Punto del flujo donde agregar un componente al hacer clic en la paleta:
- * centro visible y, si está ocupado o tapado por la tarjeta del tutorial,
- * el lugar libre más cercano.
+ * Flow position for adding a component when the palette is clicked: the
+ * visible center, or the nearest free location if it is occupied or covered
+ * by the tutorial card.
  */
 export function placementAtViewCenter(
   type: ComponentType,

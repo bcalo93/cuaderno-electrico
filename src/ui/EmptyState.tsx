@@ -2,7 +2,7 @@ import type { ReactElement } from "react"
 
 import { useCircuitStore } from "@/store/circuitStore"
 
-/** Esquema fantasma del diseño 12: una pila y una lámpara con el lazo punteado. */
+/** Ghosted schematic from design section 12: a battery and lamp joined by a dashed loop. */
 function GhostCircuit(): ReactElement {
   return (
     <svg
@@ -16,18 +16,18 @@ function GhostCircuit(): ReactElement {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {/* Pila */}
+      {/* Battery */}
       <line x1="24" y1="60" x2="52" y2="60" />
       <line x1="52" y1="48" x2="52" y2="72" />
       <line x1="62" y1="42" x2="62" y2="78" strokeWidth="3.5" />
       <line x1="62" y1="60" x2="88" y2="60" />
-      {/* Lámpara */}
+      {/* Lamp */}
       <line x1="152" y1="60" x2="160" y2="60" />
       <circle cx="176" cy="60" r="16" />
       <line x1="165" y1="49" x2="187" y2="71" />
       <line x1="187" y1="49" x2="165" y2="71" />
       <line x1="192" y1="60" x2="208" y2="60" />
-      {/* Lazo punteado */}
+      {/* Dashed loop */}
       <path d="M88 60 H152" strokeDasharray="6 6" />
       <path d="M208 60 H224 V112 H16 V60 H24" strokeDasharray="6 6" />
     </svg>

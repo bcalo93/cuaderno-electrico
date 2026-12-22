@@ -8,7 +8,7 @@ import { useCircuitStore } from "@/store/circuitStore"
 import { useSimulation } from "@/store/useSimulation"
 import { advanceTutorial } from "@/tutorial/advanceTutorial"
 
-/** Segundos sin cumplir la condición antes de mostrar la ayuda del paso. */
+/** Time in seconds without meeting the condition before showing step help. */
 const HELP_DELAY_MS = 40_000
 
 const focusRing =
@@ -19,9 +19,9 @@ const primaryButton = `min-h-11 rounded-lg bg-[var(--accent)] px-4 py-2 font-sem
 const quietButton = `min-h-11 rounded-lg px-2 font-semibold text-[var(--ink-soft)] hover:bg-[var(--line)] ${focusRing}`
 
 /**
- * Anillo del elemento que toca el paso (diseño 14): pulsa cada 1.5 s y queda
- * fijo con `prefers-reduced-motion`. Vive aquí porque se aplica por clase sobre
- * el `data-tour` señalado, fuera del árbol de la tarjeta.
+ * Ring for the element targeted by a step (design section 14): pulses every
+ * 1.5 s and stays static with `prefers-reduced-motion`. It lives here because
+ * a class is applied to the targeted `data-tour`, outside the card's tree.
  */
 const RING_CSS = `
 .tour-ring {
@@ -46,7 +46,7 @@ const RING_CSS = `
 `
 
 interface TutorialCardProps {
-  /** Abrir el diálogo de ejemplos desde el paso de cierre (diseño 14). */
+  /** Open the examples dialog from the closing step (design section 14). */
   onShowExamples?: () => void
 }
 
@@ -69,7 +69,7 @@ export function TutorialCard({ onShowExamples }: TutorialCardProps): ReactElemen
   const step = tutorial.completed ? undefined : TUTORIAL_STEPS[tutorial.stepIndex]
   const target = step?.target ?? null
 
-  // El contador de los 40 s arranca con cada paso (diseño 14).
+  // Start the 40 s timer for each step (design section 14).
   useEffect(() => {
     setHelpVisible(false)
     const timer = window.setTimeout(() => setHelpVisible(true), HELP_DELAY_MS)
@@ -89,8 +89,8 @@ export function TutorialCard({ onShowExamples }: TutorialCardProps): ReactElemen
   }, [target, tutorial.active])
 
   function handleNext(): void {
-    // Si el alumno se adelantó, los pasos cuya condición ya se cumple se saltan
-    // (arquitectura 13). Los pasos `ack` siempre se muestran.
+    // If the student gets ahead, skip steps whose conditions are already met
+    // (architecture section 13). Always show `ack` steps.
     setTutorial(advanceTutorial(tutorial.stepIndex, TUTORIAL_STEPS, facts))
   }
 

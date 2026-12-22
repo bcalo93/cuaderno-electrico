@@ -2,15 +2,15 @@ import { electricalOf, specOf } from "../catalog"
 import type { Circuit, CircuitComponent, TerminalId } from "../model/types"
 import type { Netlist, NetlistBranch } from "./types"
 
-/** Resistencia de un cable o de un interruptor cerrado, en ohmios. */
+/** Resistance of a wire or closed switch, in ohms. */
 export const R_WIRE = 0.0001
 
-/** Clave del mapa borne → nodo. */
+/** Key for the terminal → node map. */
 export function terminalKey(componentId: string, terminalId: TerminalId): string {
   return `${componentId}:${terminalId}`
 }
 
-/** Bornes de un componente, como claves del mapa borne → nodo. */
+/** Component terminals, represented as keys in the terminal → node map. */
 function terminalsOf(component: CircuitComponent): string[] {
   return specOf(component).terminals.map((terminalId) => terminalKey(component.id, terminalId))
 }
@@ -36,14 +36,14 @@ function join(forest: Forest, left: string, right: string): void {
 }
 
 function joinAll(forest: Forest, keys: string[]): void {
-  // Las uniones siempre declaran bornes: `keys` no llega vacío.
+  // Junctions always declare terminals: `keys` is never empty.
   const first = keys[0]!
   for (let index = 1; index < keys.length; index += 1) {
     join(forest, first, keys[index]!)
   }
 }
 
-/** Referencia: borne `a` del primer componente cuyo rol es `voltage-source`. */
+/** Reference: terminal `a` of the first component whose role is `voltage-source`. */
 function referenceKeyOf(circuit: Circuit): string | undefined {
   for (const component of circuit.components) {
     if (electricalOf(component).kind === "voltage-source") {
@@ -54,7 +54,7 @@ function referenceKeyOf(circuit: Circuit): string | undefined {
 }
 
 export function buildNetlist(circuit: Circuit): Netlist {
-  // 1. Un elemento de union-find por borne.
+  // 1. One union-find element per terminal.
   const forest: Forest = new Map()
   const order: string[] = []
   for (const component of circuit.components) {
@@ -64,15 +64,15 @@ export function buildNetlist(circuit: Circuit): Netlist {
     }
   }
 
-  // 2. Columna Netlist de 7.6: solo la unión une sus bornes. Los cables no
-  //    unen nodos: son ramas de R_WIRE.
+  // 2. Netlist column from 7.6: only a junction joins its terminals. Wires do
+  //    not join nodes; they are R_WIRE branches.
   for (const component of circuit.components) {
     if (electricalOf(component).kind === "junction") {
       joinAll(forest, terminalsOf(component))
     }
   }
 
-  // 3. Numerar nodos 0..N-1 con la referencia en el nodo 0.
+  // 3. Number nodes 0..N-1, with the reference at node 0.
   const reference = referenceKeyOf(circuit) ?? order[0]
   const nodeOfRoot = new Map<string, number>()
   let nextNode = 0
@@ -101,7 +101,7 @@ export function buildNetlist(circuit: Circuit): Netlist {
     nodeByTerminal[key] = nodeOf(key)
   }
 
-  // 4. Ramas, aplicando la columna Netlist de 7.6 según el rol.
+  // 4. Branches, applying the Netlist column from 7.6 according to each role.
   const branches: NetlistBranch[] = []
   const shortedSources: string[] = []
   for (const component of circuit.components) {
@@ -113,22 +113,22 @@ export function buildNetlist(circuit: Circuit): Netlist {
     const b = nodeOf(terminalKey(component.id, "b"))
     switch (role.kind) {
       case "resistance":
-        // v8 ignore next 3 -- los bornes de un componente no unión nunca comparten nodo
+        // v8 ignore next 3 -- terminals on a non-junction component never share a node
         if (a !== b) {
           branches.push({ kind: "resistance", id: component.id, ohms: role.ohms, a, b })
         }
         break
       case "conductor":
-        // v8 ignore next 3 -- los bornes de un componente no unión nunca comparten nodo
+        // v8 ignore next 3 -- terminals on a non-junction component never share a node
         if (a !== b) {
           branches.push({ kind: "resistance", id: component.id, ohms: R_WIRE, a, b })
         }
         break
       case "voltage-source":
-        // v8 ignore next 11 -- los bornes de una pila nunca comparten nodo con la construcción actual
+        // v8 ignore next 11 -- battery terminals never share a node with the current construction
         if (a === b) {
-          // Una fuente con sus bornes en el mismo nodo es cortocircuito:
-          // no se omite en silencio.
+          // A source whose terminals share a node is a short circuit:
+          // do not silently omit it.
           shortedSources.push(component.id)
         } else {
           branches.push({
@@ -141,9 +141,9 @@ export function buildNetlist(circuit: Circuit): Netlist {
         }
         break
       case "ammeter":
-        // v8 ignore next 5 -- los bornes de un componente no unión nunca comparten nodo
+        // v8 ignore next 5 -- terminals on a non-junction component never share a node
         if (a !== b) {
-          // Fuente de 0 V. El sello trata `a` como positivo para que i vaya de a hacia b.
+          // 0 V source. The stamp treats `a` as positive so i flows from a to b.
           branches.push({ kind: "voltage-source", id: component.id, volts: 0, plus: a, minus: b })
         }
         break
@@ -153,7 +153,7 @@ export function buildNetlist(circuit: Circuit): Netlist {
     }
   }
 
-  // Cada cable es una rama de R_WIRE entre sus bornes, en sentido source → target.
+  // Each wire is an R_WIRE branch between its terminals, directed source → target.
   for (const wire of circuit.wires) {
     const a = nodeOf(terminalKey(wire.source.componentId, wire.source.terminalId))
     const b = nodeOf(terminalKey(wire.target.componentId, wire.target.terminalId))
@@ -171,7 +171,7 @@ export function buildNetlist(circuit: Circuit): Netlist {
 }
 
 export function isShorted(circuit: Circuit): boolean {
-  // Grafo no ponderado de 8.3: cada cable, cada conductor y cada unión.
+  // Unweighted graph from 8.3: every wire, conductor, and junction.
   const forest: Forest = new Map()
   for (const component of circuit.components) {
     for (const key of terminalsOf(component)) {
@@ -194,8 +194,8 @@ export function isShorted(circuit: Circuit): boolean {
     }
   }
 
-  // Una fuente unida a sí misma en ese grafo es cortocircuito. Una resistencia
-  // o un rol `open` en el camino no son arista y lo evitan.
+  // A source connected to itself in this graph is a short circuit. A resistor
+  // or an `open` role is not an edge and therefore breaks the path.
   return circuit.components.some((component) => {
     const role = electricalOf(component)
     return (

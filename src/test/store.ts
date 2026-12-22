@@ -18,7 +18,7 @@ type StoreOverrides = Partial<
   >
 >
 
-/** Deja el store en un estado conocido; las acciones se conservan. */
+/** Resets the store to a known state while preserving its actions. */
 export function resetAppStore(overrides: StoreOverrides = {}): void {
   resetIds()
   useCircuitStore.setState({
@@ -33,7 +33,7 @@ export function resetAppStore(overrides: StoreOverrides = {}): void {
   })
 }
 
-/** Instala un circuito ya armado y reinicia el resto del estado. */
+/** Installs a prebuilt circuit and resets the rest of the state. */
 export function installCircuit(circuit: Circuit, overrides: StoreOverrides = {}): void {
   resetAppStore({ circuit, ...overrides })
 }

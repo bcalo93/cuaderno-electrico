@@ -9,8 +9,8 @@ export interface FocusTrapInput {
 }
 
 /**
- * Decide el movimiento de foco para un Tab dentro de un diálogo modal.
- * `null` significa dejar que el navegador avance normalmente.
+ * Determines focus movement for Tab inside a modal dialog.
+ * `null` means let the browser proceed normally.
  */
 export function resolveFocusMove(input: FocusTrapInput): FocusMove {
   const { shiftKey, activeInside, activeIsFirst, activeIsLast, hasFocusable } = input

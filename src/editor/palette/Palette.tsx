@@ -7,8 +7,8 @@ import { symbolsOf } from "@/editor/nodes/symbolSets"
 import type { SymbolProps } from "@/editor/nodes/symbols"
 import { useCircuitStore } from "@/store/circuitStore"
 
-// Orden de la paleta y ganchos del recorrido, tal como salen en el diseño.
-// Los nombres visibles salen de getSpec(type).label; no se copian aquí.
+// Palette order and tutorial targets, as specified by the design.
+// Visible names come from getSpec(type).label; do not duplicate them here.
 const PALETTE_ITEMS: readonly {
   type: ComponentType
   tour: `palette-${ComponentType}`
@@ -22,8 +22,8 @@ const PALETTE_ITEMS: readonly {
   { type: "junction", tour: "palette-junction" },
 ]
 
-// Miniatura de la paleta: sin rotación, apagada y con el interruptor abierto,
-// que es el estado en el que el símbolo se distingue de un simple trazo.
+// Palette thumbnail: no rotation, lamp off, and switch open, which makes the
+// symbol easier to distinguish from a simple line.
 const GLYPH_PROPS: SymbolProps = {
   rotation: 0,
   closed: false,
@@ -39,7 +39,7 @@ function symbolSetButtonClass(active: boolean): string {
   return `inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-2 text-sm whitespace-nowrap ${stateClass} ${focusRing}`
 }
 
-/** Tipo de dato del arrastre de la paleta; el lienzo lo lee en el drop. */
+/** Palette drag data type; the canvas reads it on drop. */
 export const PALETTE_DRAG_TYPE = "application/x-circuito-component"
 
 function startPaletteDrag(event: DragEvent<HTMLButtonElement>, type: ComponentType): void {
@@ -47,7 +47,7 @@ function startPaletteDrag(event: DragEvent<HTMLButtonElement>, type: ComponentTy
   event.dataTransfer.effectAllowed = "copy"
   const glyph = event.currentTarget.querySelector("[data-drag-ghost]")
   if (glyph instanceof HTMLElement) {
-    // Diseño 8: el arrastre muestra el símbolo al 80 %, anclado al puntero.
+    // Design section 8: dragging shows the symbol at 80% opacity, anchored to the pointer.
     const ghost = glyph.cloneNode(true)
     if (ghost instanceof HTMLElement) {
       ghost.style.opacity = "0.8"
@@ -121,17 +121,16 @@ export function Palette({ onAdd }: PaletteProps) {
               onDragStart={(event) => startPaletteDrag(event, type)}
               className={`flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 text-left leading-snug hover:bg-[var(--line)] md:w-full ${focusRing}`}
             >
-              {/* Diseño 4: la paleta horizontal de menos de 768 px usa
-                  símbolos de 44 px; en escritorio el símbolo es el de 36 px
-                  del diseño 8. */}
+              {/* Design section 4: below 768 px, the horizontal palette uses
+                  44 px symbols; on desktop, use the 36 px symbol from section 8. */}
               <span
                 data-drag-ghost
                 className="flex h-9 w-9 shrink-0 items-center justify-center max-md:h-11 max-md:w-11"
               >
                 <Glyph {...GLYPH_PROPS} />
               </span>
-              {/* Diseño 4: en el riel de 72 px se ve solo el símbolo; el nombre
-                  queda en `title` y como nombre accesible del botón. */}
+              {/* Design section 4: the 72 px rail shows only the symbol; keep
+                  the name in `title` and as the button's accessible name. */}
               <span className="md:max-[1100px]:hidden">{label}</span>
             </button>
           )

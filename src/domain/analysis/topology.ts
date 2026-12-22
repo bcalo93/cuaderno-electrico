@@ -2,20 +2,21 @@ import { electricalOf, specOf } from "../catalog"
 import type { Circuit, TerminalId } from "../model/types"
 
 /**
- * Grupo de ramas didácticas del grafo ideal (arquitectura 9, columna Análisis
- * de 7.6). Los cables no son ramas: solo unen los bornes que tocan.
+ * Group of pedagogical branches in the ideal graph (architecture section 9,
+ * Analysis column in 7.6). Wires are not branches: they only join the terminals
+ * they connect.
  */
 export interface TopologyGroup {
-  /** Ids de las ramas del grupo, en orden de aparición en el circuito. */
+  /** Branch IDs in the group, in circuit appearance order. */
   branchIds: string[]
-  /** Ids de sus ramas de rol resistance: las lámparas y resistencias del grupo. */
+  /** IDs of its resistance-role branches: the group's lamps and resistors. */
   loadIds: string[]
 }
 
 export interface TopologyAnalysis {
-  /** Cadenas de ramas unidas por supernodos de grado 2. */
+  /** Branch chains joined by degree-2 supernodes. */
   series: TopologyGroup[]
-  /** Ramas que unen el mismo par de supernodos. */
+  /** Branches that connect the same pair of supernodes. */
   parallel: TopologyGroup[]
 }
 
@@ -40,7 +41,7 @@ function join(forest: Forest, left: string, right: string): void {
 }
 
 function joinAll(forest: Forest, keys: string[]): void {
-  // Las uniones siempre declaran bornes: `keys` no llega vacío.
+  // Junctions always declare terminals: `keys` is never empty.
   const first = keys[0]!
   for (let index = 1; index < keys.length; index += 1) {
     join(forest, first, keys[index]!)
@@ -62,19 +63,19 @@ function addTo(groups: Map<string, Set<string>>, key: string, id: string): void 
 
 interface Branch {
   id: string
-  /** Supernodos de los extremos `a` y `b`, ya con las uniones aplicadas. */
+  /** Supernodes at endpoints `a` and `b`, after applying junctions. */
   ends: [string, string]
 }
 
 /**
- * Análisis didáctico con el grafo ideal de la sección 9: une los extremos de
- * cada cable y aplica la columna Análisis de 7.6. No reutiliza las ramas de
- * 1 mΩ del netlist: un cable no es una rama didáctica. No discrimina por
- * `component.type` para unir bornes ni para crear ramas.
+ * Pedagogical analysis using the ideal graph from section 9: join the endpoints
+ * of each wire and apply the Analysis column from 7.6. Do not reuse the 1 mΩ
+ * netlist branches; a wire is not a pedagogical branch. Do not discriminate by
+ * `component.type` to join terminals or create branches.
  */
 export function analyze(circuit: Circuit): TopologyAnalysis {
-  // 1. Cada borne es un elemento. Se unen los bornes que la columna Análisis
-  //    une: cables, roles conductor y roles junction.
+  // 1. Each terminal is an element. Join terminals that the Analysis column
+  //    joins: wires, conductor roles, and junction roles.
   const forest: Forest = new Map()
   for (const component of circuit.components) {
     for (const terminalId of specOf(component).terminals) {
@@ -101,8 +102,8 @@ export function analyze(circuit: Circuit): TopologyAnalysis {
     }
   }
 
-  // 2. Ramas didácticas: roles voltage-source, resistance y ammeter. Los roles
-  //    open y voltmeter no son ramas (7.6).
+  // 2. Pedagogical branches: voltage-source, resistance, and ammeter roles.
+  //    The open and voltmeter roles are not branches (7.6).
   const branches: Branch[] = []
   const loads = new Set<string>()
   for (const component of circuit.components) {
@@ -113,7 +114,7 @@ export function analyze(circuit: Circuit): TopologyAnalysis {
     const from = rootOf(forest, terminalKey(component.id, "a"))
     const to = rootOf(forest, terminalKey(component.id, "b"))
     if (from === to) {
-      // Sus extremos cayeron en el mismo supernodo: no entra a los grupos.
+      // Both endpoints landed in the same supernode: omit this branch from groups.
       continue
     }
     branches.push({ id: component.id, ends: [from, to] })
@@ -127,8 +128,8 @@ export function analyze(circuit: Circuit): TopologyAnalysis {
     return { branchIds, loadIds: branchIds.filter((id) => loads.has(id)) }
   }
 
-  // 3. Serie: dos ramas que comparten un supernodo de grado 2. Un grupo es una
-  //    cadena de esas relaciones.
+  // 3. Series: two branches share a degree-2 supernode. A group is a chain of
+  //    these relationships.
   const incident = new Map<string, Set<string>>()
   for (const branch of branches) {
     for (const end of branch.ends) {
@@ -145,7 +146,7 @@ export function analyze(circuit: Circuit): TopologyAnalysis {
       continue
     }
     const [first, second] = [...at]
-    // `at.size === 2` garantiza ambos elementos.
+    // `at.size === 2` guarantees both elements exist.
     link(first!, second!)
   }
 
@@ -159,7 +160,7 @@ export function analyze(circuit: Circuit): TopologyAnalysis {
     const pending = [branch.id]
     seen.add(branch.id)
     while (pending.length > 0) {
-      // La condición del bucle garantiza que `pop()` devuelve un id.
+      // The loop condition guarantees that `pop()` returns an ID.
       const current = pending.pop()!
       members.add(current)
       for (const neighbor of linked.get(current) ?? []) {
@@ -174,7 +175,7 @@ export function analyze(circuit: Circuit): TopologyAnalysis {
     }
   }
 
-  // 4. Paralelo: dos o más ramas que unen el mismo par de supernodos.
+  // 4. Parallel: two or more branches connect the same pair of supernodes.
   const byPair = new Map<string, Set<string>>()
   for (const branch of branches) {
     const [first, second] = branch.ends

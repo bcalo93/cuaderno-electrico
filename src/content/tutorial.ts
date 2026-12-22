@@ -2,8 +2,8 @@ import type { StepCondition } from "@/domain/tutorial/conditions"
 import type { ComponentType } from "@/domain/model/types"
 
 /**
- * Elemento que el paso señala con el anillo: un `data-tour` de la interfaz. El
- * paso 4 no declara target en el diseño; su anillo va al lienzo (`canvas`).
+ * Element highlighted by the step's ring: a UI `data-tour` attribute. Step 4
+ * has no target in the design; its ring goes on the canvas.
  */
 export type TourTarget = `palette-${ComponentType}` | "canvas"
 
@@ -12,9 +12,9 @@ export interface TutorialStep {
   target: TourTarget | null
   title: string
   body: string
-  /** Ayuda que reemplaza a «Te espero» a los 40 s sin cumplir la condición. */
+  /** Help text that replaces «Te espero» after 40 s without meeting the condition. */
   help: string | null
-  /** Etiqueta del botón cuando el paso se puede seguir. */
+  /** Button label when the step can be advanced. */
   button: string
 }
 
@@ -24,7 +24,7 @@ export interface TutorialClosing {
   button: string
 }
 
-/** Los siete pasos del diseño 14, en su orden. El cierre no cuenta en el «7». */
+/** The seven steps from design section 14, in order. The closing step does not count toward «7». */
 export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   {
     condition: { type: "ack" },

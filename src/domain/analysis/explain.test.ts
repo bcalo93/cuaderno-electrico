@@ -18,7 +18,7 @@ function explainOf(circuit: Circuit): Explanation {
   return explain(circuit, simulate(circuit), analyze(circuit))
 }
 
-/** Ejemplo «Dos lámparas en serie» del diseño 15. */
+/** Example «Dos lámparas en serie» from design section 15. */
 function twoLampsInSeries(): Circuit {
   let circuit = createCircuit()
   circuit = addComponent(circuit, { type: "battery", x: 160, y: 200 })
@@ -53,7 +53,7 @@ function twoLampsInSeries(): Circuit {
   )
 }
 
-/** Ejemplo «Dos lámparas en paralelo» del diseño 15. */
+/** Example «Dos lámparas en paralelo» from design section 15. */
 function twoLampsInParallel(): Circuit {
   let circuit = createCircuit()
   circuit = addComponent(circuit, { type: "battery", x: 180, y: 260 })
@@ -93,7 +93,7 @@ function twoLampsInParallel(): Circuit {
   )
 }
 
-/** Ejemplo «Una lámpara» del diseño 15. */
+/** Example «Una lámpara» from design section 15. */
 function oneLampLoop(): Circuit {
   let circuit = createCircuit()
   circuit = addComponent(circuit, { type: "battery", x: 240, y: 280 })
@@ -119,7 +119,7 @@ function shortedBattery(): Circuit {
   )
 }
 
-/** Dos lámparas con el interruptor entre ellas, abierto. */
+/** Two lamps with the switch between them, open. */
 function openSwitchBetweenLamps(): Circuit {
   let circuit = createCircuit()
   circuit = addComponent(circuit, { type: "battery", x: 160, y: 200 })
@@ -149,7 +149,7 @@ function openSwitchBetweenLamps(): Circuit {
   return toggleSwitch(circuit, "switch_3")
 }
 
-/** Pila y dos resistencias de 100 Ω en serie. */
+/** Battery and two 100 Ω resistors in series. */
 function twoResistorsInSeries(): Circuit {
   let circuit = createCircuit()
   circuit = addComponent(circuit, { type: "battery", x: 160, y: 200 })
@@ -172,7 +172,7 @@ function twoResistorsInSeries(): Circuit {
   )
 }
 
-/** Pila, una lámpara y una resistencia en serie: grupo mixto. */
+/** Battery, a lamp, and a resistor in series: a mixed group. */
 function lampAndResistorInSeries(): Circuit {
   let circuit = createCircuit()
   circuit = addComponent(circuit, { type: "battery", x: 160, y: 200 })
@@ -195,7 +195,7 @@ function lampAndResistorInSeries(): Circuit {
   )
 }
 
-/** Dos lámparas en paralelo seguidas de dos lámparas en serie. */
+/** Two lamps in parallel followed by two lamps in series. */
 function seriesAndParallel(): Circuit {
   let circuit = createCircuit()
   circuit = addComponent(circuit, { type: "battery", x: 160, y: 200 })

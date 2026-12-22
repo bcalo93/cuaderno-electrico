@@ -11,10 +11,10 @@ interface StatusBannerProps {
 }
 
 /**
- * Franja de estado informativo, no un modal. La prioridad cortocircuito >
- * advertencia de medidor ya viene resuelta por `message` de la simulación. El
- * mensaje general de circuito abierto se omite porque el panel explicativo ya
- * cumple esa función.
+ * Informational status banner, not a modal. The simulation's `message` has
+ * already resolved the priority short circuit > meter warning. Omit the
+ * general open-circuit message because the explanation panel already serves
+ * that purpose.
  */
 export function StatusBanner({ placement }: StatusBannerProps): ReactElement | null {
   const { result } = useSimulation()

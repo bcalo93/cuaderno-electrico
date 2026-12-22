@@ -2,7 +2,7 @@ import type { NumberField } from "@/domain/catalog/types"
 import type { ComponentPatch } from "@/domain/model/circuit"
 import type { CircuitComponent } from "@/domain/model/types"
 
-/** Valor numérico vivo del campo, o nulo si este componente no lo tiene. */
+/** Current numeric value for the field, or null if this component does not have it. */
 export function numericValueOf(
   component: CircuitComponent,
   key: NumberField["key"]
@@ -23,8 +23,8 @@ export function numericValueOf(
 }
 
 /**
- * Patch que cambia el campo numérico, o nulo si el valor no cambia o el
- * componente no admite ese campo. Evita entradas de historial redundantes.
+ * Patch that changes the numeric field, or null if the value is unchanged or
+ * the component does not support that field. Avoids redundant history entries.
  */
 export function numberPatch(
   component: CircuitComponent,
@@ -53,7 +53,7 @@ export function numberPatch(
   }
 }
 
-/** Patch de etiqueta, o nulo si el texto no cambió. */
+/** Label patch, or null if the text did not change. */
 export function labelPatch(component: CircuitComponent, label: string): ComponentPatch | null {
   return component.label === label ? null : { label }
 }

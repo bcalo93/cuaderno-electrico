@@ -5,7 +5,7 @@ import { resetIds } from "../model/ids"
 import type { Circuit } from "../model/types"
 import { analyze } from "./topology"
 
-/** Ejemplo «Dos lámparas en serie» del diseño 15. */
+/** Example «Dos lámparas en serie» from design section 15. */
 function twoLampsInSeries(): Circuit {
   let circuit = createCircuit()
   circuit = addComponent(circuit, { type: "battery", x: 160, y: 200 })
@@ -40,7 +40,7 @@ function twoLampsInSeries(): Circuit {
   )
 }
 
-/** Ejemplo «Dos lámparas en paralelo» del diseño 15. */
+/** Example «Dos lámparas en paralelo» from design section 15. */
 function twoLampsInParallel(): Circuit {
   let circuit = createCircuit()
   circuit = addComponent(circuit, { type: "battery", x: 180, y: 260 })
@@ -80,7 +80,7 @@ function twoLampsInParallel(): Circuit {
   )
 }
 
-/** Ejemplo «Una lámpara» del diseño 15. */
+/** Example «Una lámpara» from design section 15. */
 function oneLampLoop(): Circuit {
   let circuit = createCircuit()
   circuit = addComponent(circuit, { type: "battery", x: 240, y: 280 })
@@ -97,7 +97,7 @@ function oneLampLoop(): Circuit {
   )
 }
 
-/** Dos lámparas con un interruptor entre ellas, como el ejemplo de la sección 9. */
+/** Two lamps with a switch between them, as in the example from section 9. */
 function twoLampsWithSwitch(): Circuit {
   let circuit = createCircuit()
   circuit = addComponent(circuit, { type: "battery", x: 160, y: 200 })

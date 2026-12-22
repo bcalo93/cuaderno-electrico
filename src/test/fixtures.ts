@@ -2,7 +2,7 @@ import { addComponent, connect, createCircuit } from "@/domain/model/circuit"
 import { resetIds } from "@/domain/model/ids"
 import type { Circuit } from "@/domain/model/types"
 
-/** Pila de 10 V y lámpara de 10 V / 10 Ω en serie, con dos cables. */
+/** 10 V battery and 10 V / 10 Ω lamp in series, connected by two wires. */
 export function litLampCircuit(): Circuit {
   resetIds()
   const battery = addComponent(createCircuit(), {
@@ -29,7 +29,7 @@ export function litLampCircuit(): Circuit {
   )
 }
 
-/** Solo una pila, sin cables: estado abierto y con fuente. */
+/** A battery with no wires: open state with a source. */
 export function singleBatteryCircuit(): Circuit {
   resetIds()
   return addComponent(createCircuit(), {
@@ -40,7 +40,7 @@ export function singleBatteryCircuit(): Circuit {
   })
 }
 
-/** Pila unida por un cable directo entre sus bornes: cortocircuito. */
+/** Battery with its terminals connected directly by a wire: short circuit. */
 export function shortCircuit(): Circuit {
   resetIds()
   const battery = addComponent(createCircuit(), {

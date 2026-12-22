@@ -1,6 +1,6 @@
 import type { SimulationStatus } from "@/domain/simulation/simulate"
 
-// Estado de la derecha de la barra (diseño 10). No es un spinner y no parpadea.
+// Status displayed at the right side of the bar (design section 10). No spinner or blinking.
 export const STATUS_TEXT: Record<SimulationStatus, string> = {
   empty: "Sin circuito",
   "no-source": "Falta una pila",

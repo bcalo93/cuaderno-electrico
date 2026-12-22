@@ -9,14 +9,14 @@ export interface Explanation {
   kind: "empty" | "open" | "short" | "series" | "parallel" | "mixed" | "simple"
 }
 
-/** Título fijo del panel (diseño 13). */
+/** Fixed panel title (design section 13). */
 const TITLE = "Qué está pasando"
 
-/** Cuerpos del diseño 13, copiados al pie de la letra. */
+/** Body copy from design section 13, reproduced verbatim. */
 const EMPTY_BODY =
   "Cuando armes un circuito, aquí vas a ver si está en serie, en paralelo o abierto."
 const NO_SOURCE_BODY = "Agrega una pila. Sin ella no hay quien empuje la corriente."
-// `short` usa el mismo texto del banner (arquitectura 8.3).
+// `short` uses the same text as the banner (architecture section 8.3).
 const SHORT_BODY =
   "Cortocircuito: la pila está unida por cables sin nada que limite la corriente. Agrega una lámpara o una resistencia en el camino."
 const OPEN_BODY =
@@ -25,9 +25,10 @@ const OPEN_BODY =
 type Word = "lámparas" | "resistencias" | "componentes"
 
 /**
- * Explicación del panel «Qué está pasando» con la prioridad de la arquitectura 9
- * y los cuerpos del diseño 13. Los huecos de palabra y de número se rellenan
- * partiendo la frase en el mismo orden del diseño, sin reescribirla.
+ * Explanation for the «Qué está pasando» panel, using the priority from
+ * architecture section 9 and the body copy from design section 13. Fill the
+ * word and number placeholders by splitting the sentence in design order;
+ * do not rewrite it.
  */
 export function explain(
   circuit: Circuit,
@@ -38,8 +39,8 @@ export function explain(
     return { title: TITLE, body: EMPTY_BODY, kind: "empty" }
   }
   if (result.status === "no-source") {
-    // La unión de kinds de la arquitectura 9 no incluye «no-source»: el cuerpo
-    // es el del diseño y el kind más cercano es «empty».
+    // The architecture section 9 kind union does not include «no-source»:
+    // use the design copy and the closest kind, «empty».
     return { title: TITLE, body: NO_SOURCE_BODY, kind: "empty" }
   }
   if (result.status === "short") {
@@ -53,8 +54,8 @@ export function explain(
   const current = formatValue(batteryNumber(circuit, result, "current"), "A")
   const voltage = formatValue(batteryNumber(circuit, result, "voltage"), "V")
 
-  // Prioridad 3 y 4: grupo en serie o en paralelo con al menos dos lámparas o
-  // resistencias. Si se dan los dos, mixed.
+  // Priorities 3 and 4: a series or parallel group with at least two lamps or
+  // resistors. If both exist, use mixed.
   const series = analysis.series.find((group) => group.loadIds.length >= 2)
   const parallel = analysis.parallel.find((group) => group.loadIds.length >= 2)
 
@@ -97,9 +98,10 @@ export function explain(
 }
 
 /**
- * `{I}` y `{V}` del diseño 13: la corriente y el voltaje de la primera pila, en
- * valor absoluto. Buscar la pila sí mira el tipo: es el «¿hay una pila?» que la
- * arquitectura 7.6 permite, no decide ramas ni sella nada.
+ * `{I}` and `{V}` from design section 13: the absolute current and voltage of
+ * the first battery. Looking for a battery does check its type: this is the
+ * "is there a battery?" check allowed by architecture section 7.6; it does not
+ * determine branches or stamp anything.
  */
 function batteryNumber(
   circuit: Circuit,
@@ -118,9 +120,9 @@ function batteryNumber(
 }
 
 /**
- * Palabra del cuerpo según el diseño 13: «lámparas» si el grupo solo tiene
- * lámparas, «resistencias» si solo resistencias y «componentes» si mezcla las
- * dos. Elegir la palabra sí mira el tipo.
+ * Body wording from design section 13: «lámparas» if the group contains only
+ * lamps, «resistencias» if it contains only resistors, and «componentes» if it
+ * mixes the two. Choosing the word does check component types.
  */
 function wordOf(group: TopologyGroup, components: Map<string, CircuitComponent>): Word {
   let lamps = 0

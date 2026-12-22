@@ -10,8 +10,8 @@ export interface ShortcutInput {
 }
 
 /**
- * Traduce una pulsación del diseño 10 a una acción del editor. No conoce el DOM
- * ni el store: el listener decide antes si el foco está en un campo de texto.
+ * Maps a key press from design section 10 to an editor action. It does not know
+ * about the DOM or store; the listener first decides whether focus is in a text field.
  */
 export function resolveShortcut(input: ShortcutInput): ShortcutAction | null {
   const { key, ctrlKey, metaKey, shiftKey, altKey, selectionKind } = input

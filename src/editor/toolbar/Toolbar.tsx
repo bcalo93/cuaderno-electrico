@@ -36,7 +36,7 @@ export function Toolbar() {
       : undefined
   const canRotate = selectedComponent !== undefined && getSpec(selectedComponent.type).canRotate
 
-  // Sin circuito no hay nada que limpiar: no se pide confirmación (diseño 10).
+  // Nothing can be cleared when the circuit is empty, so do not ask for confirmation (design section 10).
   function requestClear(): void {
     const current = useCircuitStore.getState().circuit
     if (current.components.length === 0 && current.wires.length === 0) {
@@ -73,7 +73,7 @@ export function Toolbar() {
           aria-label="Rotar"
           title="Rotar"
           disabled={!canRotate}
-          // El botón está deshabilitado sin un componente rotable seleccionado.
+          // Disable the button unless a rotatable component is selected.
           onClick={() => rotateComponent(selectedComponent!.id)}
           className={iconButton}
         >

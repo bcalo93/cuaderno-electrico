@@ -9,9 +9,9 @@ export type SimulationStatus = "ok" | "open" | "short" | "empty" | "no-source"
 
 export interface BranchReading {
   componentId: string
-  /** Corriente de a hacia b. Positiva sale de a. */
+  /** Current from a to b. Positive means it leaves a. */
   current: number
-  /** Voltaje de a menos voltaje de b. */
+  /** Voltage at a minus voltage at b. */
   voltage: number
   power: number
 }
@@ -20,14 +20,14 @@ export interface SimulationResult {
   status: SimulationStatus
   nodeVoltages: Record<string, number>
   branches: BranchReading[]
-  /** Corriente de source hacia target. Positiva en ese sentido. */
+  /** Current from source to target. Positive in that direction. */
   wireCurrents: Record<string, number>
   lamps: Record<string, { brightness: number; overdriven: boolean; burned: boolean }>
   meters: Record<string, { kind: "ammeter" | "voltmeter"; value: number | null }>
   message: string | null
 }
 
-/** Mensajes fijos del banner (arquitectura 8.3, 8.5 y 8.8). */
+/** Fixed banner messages (architecture sections 8.3, 8.5, and 8.8). */
 const SHORT_MESSAGE =
   "Cortocircuito: la pila está unida por cables sin nada que limite la corriente. Agrega una lámpara o una resistencia en el camino."
 const OPEN_MESSAGE =
@@ -37,9 +37,9 @@ const AMMETER_WARNING =
 const VOLTMETER_WARNING = "El voltímetro va en paralelo. En serie no deja pasar la corriente."
 
 /**
- * Traduce la solución del sistema en las lecturas del aula y el mensaje del
- * banner. `openCircuit` indica que el estado pide el mensaje de circuito
- * abierto: el estado `open`, nunca un `ok` en cero (8.5).
+ * Converts the system solution into classroom readings and the banner message.
+ * `openCircuit` indicates that the state calls for the open-circuit message:
+ * status `open`, never `ok` with zero current (8.5).
  */
 export function interpret(
   circuit: Circuit,
@@ -72,27 +72,27 @@ export function interpret(
   }
 }
 
-/** Lectura de una rama, según las reglas de la sección 8.6. */
+/** Reading for a branch, following the rules in section 8.6. */
 function readingOf(netlist: Netlist, branch: NetlistBranch, solution: MnaSolution): BranchReading {
   const voltageOf = (node: number): number => solution.nodeVoltages[node] ?? 0
   if (branch.kind === "resistance") {
     const voltage = voltageOf(branch.a) - voltageOf(branch.b)
     const current = voltage / branch.ohms
-    // I² · R es la potencia de una lámpara (8.6) y la de cualquier resistencia.
+    // I² · R is the power of a lamp (8.6) and of any resistor.
     return { componentId: branch.id, current, voltage, power: current * current * branch.ohms }
   }
 
   const aNode = netlist.nodeByTerminal[terminalKey(branch.id, "a")] ?? -1
   const bNode = netlist.nodeByTerminal[terminalKey(branch.id, "b")] ?? -1
-  // El sello inyecta su corriente en el nodo positivo (8.4). La lectura es la
-  // corriente de a hacia b: coincide con el sello cuando el negativo es el borne a.
+  // The stamp injects its current into the positive node (8.4). The reading is
+  // current from a to b: it matches the stamp when terminal a is negative.
   const sealCurrent = solution.sourceCurrents[branch.id] ?? 0
   const current = aNode === branch.minus ? sealCurrent : -sealCurrent
   const voltage = voltageOf(aNode) - voltageOf(bNode)
   return { componentId: branch.id, current, voltage, power: voltage * current }
 }
 
-/** Brillo de cada lámpara desde `spec.brightness`; si el spec no lo define, no hay. */
+/** Brightness for each lamp from `spec.brightness`; absent if the spec does not define it. */
 function lampsOf(
   circuit: Circuit,
   currentByBranch: Map<string, number>
@@ -125,13 +125,13 @@ function metersOf(
       continue
     }
     if (role.kind === "ammeter") {
-      // Su incógnita del sello es la lectura (8.6).
+      // Its stamp unknown is the reading (8.6).
       meters[component.id] = { kind: "ammeter", value: currentByBranch.get(component.id) ?? null }
       continue
     }
     const aNode = netlist.nodeByTerminal[terminalKey(component.id, "a")]
     const bNode = netlist.nodeByTerminal[terminalKey(component.id, "b")]
-    // Sin camino a la referencia no hay lectura: la UI muestra «—» (8.6).
+    // Without a path to the reference, there is no reading: the UI shows «—» (8.6).
     let value: number | null = null
     if (aNode !== undefined && bNode !== undefined && grounded.has(aNode) && grounded.has(bNode)) {
       value = (solution.nodeVoltages[aNode] ?? 0) - (solution.nodeVoltages[bNode] ?? 0)
@@ -142,8 +142,8 @@ function metersOf(
 }
 
 /**
- * Mensaje del banner con la prioridad del diseño 11: cortocircuito, advertencia
- * de medidor y recién después circuito abierto.
+ * Banner message using the priority from design section 11: short circuit,
+ * meter warning, and only then open circuit.
  */
 function messageOf(
   circuit: Circuit,
@@ -161,7 +161,7 @@ function messageOf(
   return openCircuit ? OPEN_MESSAGE : null
 }
 
-/** Advertencia de medidor de la sección 8.8, si alguna aplica. */
+/** Meter warning from section 8.8, if one applies. */
 function meterWarningOf(
   circuit: Circuit,
   netlist: Netlist,
@@ -208,7 +208,7 @@ function join(forest: Forest, left: number, right: number): void {
   }
 }
 
-/** Par de raíces de dos nodos, en orden estable para comparar pares. */
+/** Pair of node roots, in stable order for comparing pairs. */
 function pairOf(forest: Forest, left: number, right: number): [number, number] {
   const first = rootOf(forest, left)
   const second = rootOf(forest, right)
@@ -216,9 +216,9 @@ function pairOf(forest: Forest, left: number, right: number): [number, number] {
 }
 
 /**
- * Un amperímetro queda en paralelo con otra rama cuando sus nodos coinciden con
- * los de esa rama. Cables e interruptores cerrados unen nodos: son la misma
- * conexión ideal (8.8).
+ * An ammeter is in parallel with another branch when its nodes match that
+ * branch's nodes. Wires and closed switches join nodes: they are the same
+ * ideal connection (8.8).
  */
 function shuntsAnotherBranch(circuit: Circuit, netlist: Netlist, componentId: string): boolean {
   const aNode = netlist.nodeByTerminal[terminalKey(componentId, "a")]
@@ -238,7 +238,7 @@ function shuntsAnotherBranch(circuit: Circuit, netlist: Netlist, componentId: st
     if (!wireIds.has(branch.id) && !conductorIds.has(branch.id)) {
       continue
     }
-    // v8 ignore next 2 -- el filtro solo deja cables y conductores, que siempre son ramas de resistencia
+    // v8 ignore next 2 -- the filter only leaves wires and conductors, which are always resistance branches
     const left = branch.kind === "resistance" ? branch.a : branch.plus
     const right = branch.kind === "resistance" ? branch.b : branch.minus
     join(forest, left, right)
@@ -257,8 +257,8 @@ function shuntsAnotherBranch(circuit: Circuit, netlist: Netlist, componentId: st
 }
 
 /**
- * Voltímetro en el único camino de la fuente: si se lo tratara como un cable,
- * el estado pasaría a `ok` (8.8).
+ * Voltmeter in the source's only path: treating it as a wire would change the
+ * status to `ok` (8.8).
  */
 function wouldCloseCircuit(circuit: Circuit, componentId: string): boolean {
   const closed = connect(
@@ -266,7 +266,7 @@ function wouldCloseCircuit(circuit: Circuit, componentId: string): boolean {
     { componentId, terminalId: "a" },
     { componentId, terminalId: "b" }
   )
-  // Con la sonda como cable el estado no sería ok si quedara en corto.
+  // Treating the probe as a wire must not produce `ok` if it causes a short.
   if (isShorted(closed)) {
     return false
   }

@@ -5,8 +5,8 @@ import { afterEach, vi } from "vitest"
 
 import { resetAppStore } from "@/test/store"
 
-// jsdom no implementa SVGPathElement ni la medición de caminos. WireEdge mide
-// el trazo para ubicar la flecha de movimiento reducido.
+// jsdom does not implement SVGPathElement or path measurement. WireEdge measures
+// the path to position the reduced-motion arrow.
 if (typeof globalThis.SVGPathElement === "undefined") {
   globalThis.SVGPathElement = SVGElement as unknown as typeof SVGPathElement
 }
@@ -26,7 +26,7 @@ afterEach(() => {
   resetAppStore()
 })
 
-/** ResizeObserver mínimo para componentes que miden su contenedor en jsdom. */
+/** Minimal ResizeObserver for components that measure their container in jsdom. */
 class ResizeObserverMock implements ResizeObserver {
   static instances: ResizeObserverMock[] = []
   private readonly callback: ResizeObserverCallback

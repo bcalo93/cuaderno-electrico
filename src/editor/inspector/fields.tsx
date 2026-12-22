@@ -20,9 +20,9 @@ type MeterInfo = SimulationResult["meters"][string]
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
 
-// El campo lamp-status no reimplementa la fórmula del brillo: la vista solo la
-// traduce a texto. 0.05 es el mismo umbral con que la arquitectura 13 define
-// una lámpara encendida (`lampLit`).
+// The lamp-status field does not reimplement the brightness formula; the view
+// only translates it into text. 0.05 is the same threshold architecture
+// section 13 uses to define a lit lamp (`lampLit`).
 const LIT_THRESHOLD = 0.05
 
 interface NumberFieldRowProps {
@@ -32,15 +32,16 @@ interface NumberFieldRowProps {
 }
 
 /**
- * Slider y número del diseño 9. El valor tipeado se manda al store al instante
- * (el dominio recorta) y al perder foco el texto se recorta al rango del campo.
+ * Slider and number input from design section 9. Send typed values to the
+ * store immediately (the domain clamps them), and clamp the text to the field
+ * range on blur.
  */
 export function NumberFieldRow({ field, value, onCommit }: NumberFieldRowProps) {
   const inputId = useId()
   const [text, setText] = useState(() => formatNumberText(value))
   const editingRef = useRef(false)
 
-  // Lo que llega del store manda, salvo mientras se tipea en el input.
+  // The store value takes precedence, except while the input is being edited.
   useEffect(() => {
     if (!editingRef.current) {
       setText(formatNumberText(value))
@@ -113,7 +114,7 @@ interface SwitchFieldRowProps {
   onToggle: () => void
 }
 
-/** Botón ancho del interruptor: «Abrir» o «Cerrar» según el estado actual. */
+/** Wide switch button: «Abrir» or «Cerrar», depending on the current state. */
 export function SwitchFieldRow({ closed, onToggle }: SwitchFieldRowProps) {
   return (
     <button
@@ -130,7 +131,7 @@ export function NoteFieldRow({ text }: { text: string }) {
   return <p className="mt-4 text-sm text-[var(--ink-soft)]">{text}</p>
 }
 
-/** Línea de estado de la lámpara: el texto lo pone la vista según el brillo. */
+/** Lamp status line: the view supplies the text based on brightness. */
 export function LampStatusRow({ lamp }: { lamp: LampInfo | undefined }) {
   if (lamp?.burned) {
     return <p className="mt-4">Quemada</p>
@@ -141,7 +142,7 @@ export function LampStatusRow({ lamp }: { lamp: LampInfo | undefined }) {
   return <p className="mt-4">{lamp.overdriven ? "Muy brillante" : "Encendida"}</p>
 }
 
-/** Lectura de la rama seleccionada: etiqueta en Nunito, número en mono. */
+/** Selected branch reading: Nunito label and monospaced value. */
 export function BranchReadings({ reading }: { reading: BranchReading }) {
   return (
     <dl className="mt-4 space-y-1">
@@ -157,7 +158,7 @@ export function BranchReadings({ reading }: { reading: BranchReading }) {
   )
 }
 
-/** Lectura del medidor, en grande y en mono. */
+/** Meter reading, large and monospaced. */
 export function MeterReading({ meter }: { meter: MeterInfo }) {
   const value = meter.value === null ? null : displayValue(meter.value)
   return (
@@ -172,7 +173,7 @@ interface EditableLabelProps {
   onChange: (label: string) => void
 }
 
-/** Título del inspector: input sin caja hasta que recibe foco (diseño 9). */
+/** Inspector title: input with no border until it receives focus (design section 9). */
 export function EditableLabel({ value, onChange }: EditableLabelProps) {
   const [text, setText] = useState(value)
   const editingRef = useRef(false)

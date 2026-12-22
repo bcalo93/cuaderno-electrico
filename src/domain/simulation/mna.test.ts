@@ -7,7 +7,7 @@ import { hasConductivePath, solveMna } from "./mna"
 import { buildNetlist, terminalKey } from "./netlist"
 import type { Netlist } from "./types"
 
-/** Pila de 10 V, resistencia de 100 Ω y dos cables. */
+/** 10 V battery, 100 Ω resistor, and two wires. */
 function batteryAndResistorWithTwoWires(): Circuit {
   const withBattery = addComponent(createCircuit(), {
     type: "battery",

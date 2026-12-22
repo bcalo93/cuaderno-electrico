@@ -9,9 +9,9 @@ import { buildNetlist, isShorted } from "./netlist"
 export type { BranchReading, SimulationResult, SimulationStatus }
 
 /**
- * Simula el circuito y devuelve las lecturas del aula. Una lámpara que excede
- * su tensión nominal se quema, se abre y obliga a simular de nuevo el circuito.
- * Nunca lanza: los estados sin solución se reportan con `status` y `message`.
+ * Simulates the circuit and returns classroom readings. A lamp that exceeds
+ * its rated voltage burns out, opens, and requires the circuit to be simulated again.
+ * Never throws: unsolvable states are reported through `status` and `message`.
  */
 export function simulate(circuit: Circuit): SimulationResult {
   const result = simulateCircuit(circuit)
@@ -40,8 +40,8 @@ export function simulate(circuit: Circuit): SimulationResult {
 }
 
 /**
- * Conserva el daño detectado por `simulate` en el circuito editable. El cambio
- * se guarda junto con la edición que causó la sobretensión.
+ * Persists damage detected by `simulate` in the editable circuit. The change
+ * is saved alongside the edit that caused the overvoltage.
  */
 export function persistBurnedLamps(circuit: Circuit): Circuit {
   const result = simulate(circuit)
@@ -63,12 +63,12 @@ export function persistBurnedLamps(circuit: Circuit): Circuit {
 function simulateCircuit(circuit: Circuit): SimulationResult {
   const netlist = buildNetlist(circuit)
 
-  // 1. Vacío: no hay componentes.
+  // 1. Empty: there are no components.
   if (circuit.components.length === 0) {
     return interpret(circuit, netlist, "empty", zeroSolution(netlist), false)
   }
 
-  // 2. Sin pila: hay componentes, pero ningún rol voltage-source.
+  // 2. No battery: there are components, but no voltage-source role.
   const batteries = circuit.components.filter(
     (component) => electricalOf(component).kind === "voltage-source"
   )
@@ -76,25 +76,25 @@ function simulateCircuit(circuit: Circuit): SimulationResult {
     return interpret(circuit, netlist, "no-source", zeroSolution(netlist), false)
   }
 
-  // 3. Cortocircuito, antes de armar la matriz.
+  // 3. Short circuit, before building the matrix.
   if (isShorted(circuit) || netlist.shortedSources.length > 0) {
     return interpret(circuit, netlist, "short", zeroSolution(netlist), false)
   }
 
-  // 4. Abierto: si una pila no tiene camino cerrado, no hace falta matriz (8.5).
+  // 4. Open: if a battery has no closed path, no matrix is needed (8.5).
   if (batteries.some((battery) => !hasConductivePath(netlist, battery.id))) {
     return interpret(circuit, netlist, "open", zeroSolution(netlist), true)
   }
 
-  // 5. Resolver. La matriz singular se captura; nunca llega a React (8.5).
+  // 5. Solve. Catch a singular matrix; it must never reach React (8.5).
   try {
     return interpret(circuit, netlist, "ok", solveMna(netlist), false)
   } catch (error) {
     if (!(error instanceof SingularMatrixError)) {
       throw error
     }
-    // Sin solución única por nodos flotantes o falta de lazo cerrado, el
-    // resultado cuenta como circuito abierto, nunca como ok en cero (8.5).
+    // If floating nodes or a missing loop prevent a unique solution, treat the
+    // result as an open circuit, never as `ok` with zero current (8.5).
     return interpret(circuit, netlist, "open", zeroSolution(netlist), true)
   }
 }

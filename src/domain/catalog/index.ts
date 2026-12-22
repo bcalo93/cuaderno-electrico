@@ -28,8 +28,8 @@ export function specOf<K extends ComponentType>(component: { type: K }): Compone
   return catalog[component.type]
 }
 
-// Único switch de ComponentType del dominio: cada rama devuelve el rol del
-// spec estrecho, para que ningún algoritmo vuelva a discriminar por el tipo.
+// The domain's only ComponentType switch: each branch returns the narrowed
+// spec's role so no algorithm has to discriminate by type again.
 export function electricalOf(component: CircuitComponent): ElectricalRole {
   switch (component.type) {
     case "battery":

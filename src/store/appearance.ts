@@ -29,6 +29,6 @@ export function writeSymbolSet(storage: StorageLike | null, set: SymbolSet): voi
   try {
     storage.setItem(SYMBOL_SET_STORAGE_KEY, set)
   } catch {
-    // La preferencia visual es opcional: el cuaderno sigue funcionando sin storage.
+    // The appearance preference is optional; the notebook still works without storage.
   }
 }

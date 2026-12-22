@@ -1,17 +1,17 @@
 import type { NumberField } from "@/domain/catalog/types"
 
-// Slider logarítmico: posiciones enteras repartidas en log(min..max).
+// Logarithmic slider: integer positions distributed across log(min..max).
 export const LOG_SLIDER_STEPS = 1000
 
 /**
- * Texto del input numérico: coma decimal. Los valores del rango del campo nunca
- * necesitan notación científica.
+ * Numeric input text uses a decimal comma. Values in the field's range never
+ * need scientific notation.
  */
 export function formatNumberText(value: number): string {
   return String(value).replace(".", ",")
 }
 
-/** Acepta coma o punto decimal; nulo si no es un número finito. */
+/** Accepts a decimal comma or point; returns null if the value is not finite. */
 export function parseNumberText(text: string): number | null {
   const normalized = text.trim().replace(",", ".")
   if (normalized === "") {
@@ -21,19 +21,19 @@ export function parseNumberText(text: string): number | null {
   return Number.isFinite(parsed) ? parsed : null
 }
 
-/** Recorte al rango del campo, además del recorte que hace el dominio al guardar. */
+/** Clamp to the field range, in addition to the domain clamp when saving. */
 export function clampToField(field: NumberField, value: number): number {
   return Math.min(Math.max(value, field.min), field.max)
 }
 
-/** Ancla los pasos en el mínimo, como hace el slider nativo. */
+/** Anchor steps at the minimum, like the native slider. */
 export function snapToStep(field: NumberField, value: number): number {
   return field.min + Math.round((value - field.min) / field.step) * field.step
 }
 
 /**
- * El solver devuelve -0 cuando no circula corriente; en la pantalla es un 0
- * común (el formateador de números no lo reescribe solo).
+ * The solver returns -0 when no current flows; display it as ordinary 0
+ * (the number formatter does not rewrite it by itself).
  */
 export function displayValue(value: number): number {
   return value === 0 ? 0 : value
@@ -49,7 +49,7 @@ function fromSliderPosition(field: NumberField, position: number): number {
   return field.min * Math.exp((position / LOG_SLIDER_STEPS) * span)
 }
 
-/** Próximo valor del slider: traslada la posición logarítmica o lineal y ancla al paso. */
+/** Next slider value: map the logarithmic or linear position and snap to the step. */
 export function sliderValue(field: NumberField, position: number): number {
   const next =
     field.scale === "log"

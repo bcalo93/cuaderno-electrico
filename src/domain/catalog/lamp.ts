@@ -43,7 +43,7 @@ export const lampSpec: ComponentSpec<"lamp"> = {
     if (props.burned === true) {
       return { brightness: 0, overdriven: false }
     }
-    // clamp((I·R / Vnominal)², 0, 1); la razón antes del recorte marca el exceso.
+    // clamp((I·R / Vnominal)², 0, 1); the unclamped ratio indicates overdrive.
     const ratio = ((current * props.resistance) / props.ratedVoltage) ** 2
     return { brightness: Math.min(Math.max(ratio, 0), 1), overdriven: ratio > 1.05 }
   },

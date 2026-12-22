@@ -1,11 +1,11 @@
 import { solveLinear } from "./linear"
 import type { Netlist, NetlistBranch } from "./types"
 
-/** Solución del sistema: voltajes por nodo y corriente del sello por rama fuente. */
+/** System solution: voltage per node and stamped current per source branch. */
 export interface MnaSolution {
-  /** Voltaje de cada nodo, indexado por el id del nodo. El nodo de referencia vale 0. */
+  /** Voltage at each node, indexed by node ID. The reference node is 0. */
   nodeVoltages: number[]
-  /** Corriente del sello de cada rama fuente, por id de rama. */
+  /** Stamped current for each source branch, keyed by branch ID. */
   sourceCurrents: Record<string, number>
 }
 
@@ -15,7 +15,7 @@ function isSource(branch: NetlistBranch): branch is SourceBranch {
   return branch.kind === "voltage-source"
 }
 
-/** Extremos de una rama como par de nodos. */
+/** Branch endpoints as a pair of nodes. */
 function endsOf(branch: NetlistBranch): [number, number] {
   return branch.kind === "resistance" ? [branch.a, branch.b] : [branch.plus, branch.minus]
 }
@@ -52,7 +52,7 @@ function forestOf(netlist: Netlist, skipBranchId?: string): Forest {
   return forest
 }
 
-/** Solución en cero, para los estados que no resuelven la matriz. */
+/** Zero-valued solution for states that do not solve the matrix. */
 export function zeroSolution(netlist: Netlist): MnaSolution {
   const sourceCurrents: Record<string, number> = {}
   for (const branch of netlist.branches) {
@@ -64,10 +64,10 @@ export function zeroSolution(netlist: Netlist): MnaSolution {
 }
 
 /**
- * Nodo de referencia local de cada conjunto de nodos aislado de la referencia:
- * el de menor id. Fijar su voltaje en 0 aterriza el conjunto antes de sellar,
- * y una pieza suelta sin cables deja de hacer singular el sistema del resto
- * del circuito (8.5).
+ * Local reference node for each set of nodes isolated from the main reference:
+ * use the node with the smallest ID. Fixing its voltage at 0 grounds the set
+ * before stamping, so a disconnected component does not make the rest of the
+ * circuit's system singular (8.5).
  */
 function localGroundsOf(netlist: Netlist): Set<number> {
   const forest = forestOf(netlist)
@@ -87,14 +87,14 @@ function localGroundsOf(netlist: Netlist): Set<number> {
 }
 
 /**
- * Arma y resuelve la matriz MNA de la sección 8.4. Lanza `SingularMatrixError`
- * cuando el sistema no tiene solución única.
+ * Builds and solves the MNA matrix from section 8.4. Throws `SingularMatrixError`
+ * when the system has no unique solution.
  */
 export function solveMna(netlist: Netlist): MnaSolution {
   const sources = netlist.branches.filter(isSource)
-  // Incógnitas: los voltajes de los nodos que no son referencia (el nodo 0 y
-  // un nodo por conjunto aislado valen 0) y una corriente por cada fuente en el
-  // orden de las ramas.
+  // Unknowns: voltages for nodes that are not references (node 0 and one node
+  // per isolated set have voltage 0), followed by one current per source in
+  // branch order.
   const localGrounds = localGroundsOf(netlist)
   const columnOfNode = new Map<number, number>()
   for (const node of netlist.nodes) {
@@ -113,7 +113,7 @@ export function solveMna(netlist: Netlist): MnaSolution {
   )
   const vector = new Array<number>(unknownCount).fill(0)
 
-  /** Estampa en la matriz; los llamadores ya omiten los nodos de referencia. */
+  /** Stamps the matrix; callers have already omitted reference nodes. */
   const stamp = (row: number, column: number, value: number): void => {
     matrix[row]![column] = matrix[row]![column]! + value
   }
@@ -141,14 +141,14 @@ export function solveMna(netlist: Netlist): MnaSolution {
     const column = nodeUnknowns + index
     const p = columnOfNode.get(branch.plus)
     const q = columnOfNode.get(branch.minus)
-    // Sello de la fuente: su corriente entra al nodo positivo y sale del negativo.
+    // Source stamp: its current enters the positive node and leaves the negative one.
     if (p !== undefined) {
       stamp(p, column, -1)
     }
     if (q !== undefined) {
       stamp(q, column, 1)
     }
-    // Fila de restricción: V(plus) - V(minus) = E.
+    // Constraint row: V(plus) - V(minus) = E.
     if (p !== undefined) {
       stamp(column, p, 1)
     }
@@ -171,8 +171,8 @@ export function solveMna(netlist: Netlist): MnaSolution {
 }
 
 /**
- * ¿Hay camino conductivo entre los bornes de la fuente `branchId`? El camino se
- * arma con todas las ramas menos la de la propia fuente (8.5).
+ * Is there a conductive path between the terminals of source `branchId`?
+ * Build the path from every branch except the source itself (8.5).
  */
 export function hasConductivePath(netlist: Netlist, branchId: string): boolean {
   const target = netlist.branches.find(
@@ -186,8 +186,8 @@ export function hasConductivePath(netlist: Netlist, branchId: string): boolean {
 }
 
 /**
- * Nodos conectados a la referencia por cualquier rama. Un nodo que no llega a
- * la referencia no tiene lectura (8.6).
+ * Nodes connected to the reference through any branch. A node that cannot
+ * reach the reference has no reading (8.6).
  */
 export function groundedNodes(netlist: Netlist): Set<number> {
   const forest = forestOf(netlist)

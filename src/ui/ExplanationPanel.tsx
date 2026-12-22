@@ -4,9 +4,9 @@ import { useSimulation } from "@/store/useSimulation"
 import { StatusBanner } from "@/ui/StatusBanner"
 
 /**
- * Partes del cuerpo con los valores en mono, dentro de la frase (diseño 13).
- * El cuerpo llega como texto plano desde `explain`; aquí solo se parte donde
- * empieza un valor formateado (`0,45 A`, `4,5 V`) y esa parte se pinta en mono.
+ * Body segments with values in monospaced text within the sentence (design
+ * section 13). The body arrives as plain text from `explain`; split it only
+ * where a formatted value (`0,45 A`, `4,5 V`) begins and render that part in mono.
  */
 export function bodyWithMonoValues(body: string): ReactNode[] {
   const measurement = /\d[\d.,]*(?:\s?(?:[a-zA-Z]*Ω|[a-zA-Z]+))?/g
@@ -32,9 +32,9 @@ export function bodyWithMonoValues(body: string): ReactNode[] {
 }
 
 /**
- * Panel «Qué está pasando» (diseño 13). El título y el cuerpo según `kind` ya
- * salen armados de `explain` por `useSimulation`: el panel no vuelve a llamarlo
- * ni redacta texto propio.
+ * «Qué está pasando» panel (design section 13). `useSimulation` gets the title
+ * and body for each `kind` from `explain`; the panel does not call it again or
+ * write its own copy.
  */
 export function ExplanationPanel(): ReactElement {
   const { explanation } = useSimulation()

@@ -7,16 +7,16 @@ import type { Selection } from "@/store/circuitStore"
 
 export interface ComponentNodeData extends Record<string, unknown> {
   component: CircuitComponent
-  /** Cables que tocan cada borne (diseño 6: el borne se rellena con dos o más). */
+  /** Wires touching each terminal (design section 6: fill the terminal at two or more). */
   wiresPerTerminal: Partial<Record<TerminalId, number>>
-  /** Cables que tocan el componente; el punto de unión lo usa para su disco. */
+  /** Wires touching the component; the junction uses this for its disk. */
   wireCount: number
 }
 
 export type ComponentFlowNode = Node<ComponentNodeData, "component">
 
 export interface WireEdgeData extends Record<string, unknown> {
-  /** Desplazamiento del trazo para separar dos cables del mismo par (diseño 7). */
+  /** Stroke offset to separate two wires for the same pair (design section 7). */
   offset: Point
 }
 
@@ -27,20 +27,20 @@ export interface FlowElements {
   edges: WireFlowEdge[]
 }
 
-/** Separación entre dos cables que unen el mismo par de componentes (diseño 7). */
+/** Offset between two wires connecting the same pair of components (design section 7). */
 const PARALLEL_OFFSET = 36
 
 /**
- * Adaptador dominio → React Flow (arquitectura 11). El dominio guarda el centro
- * del componente; React Flow posiciona por la esquina superior izquierda, así
- * que cada nodo se ubica en el centro menos media caja (arquitectura 7.3).
+ * Domain → React Flow adapter (architecture section 11). The domain stores the
+ * component center; React Flow positions nodes by their top-left corner, so
+ * each node is placed at the center minus half its box (architecture section 7.3).
  */
 export function toFlow(circuit: Circuit, selection: Selection | null = null): FlowElements {
   const offsets = wireOffsets(circuit.wires, circuit.components)
   return {
     nodes: circuit.components.map((component) => toNode(component, circuit.wires, selection)),
-    // Los edges salen solo de aquí: un cable borrado del circuito desaparece de
-    // la vista sin dejar restos en el estado de React Flow.
+    // Edges are produced only here: a wire removed from the circuit disappears
+    // from the view without leaving stale React Flow state.
     edges: circuit.wires.map((wire) => toEdge(wire, offsets.get(wire.id), selection)),
   }
 }
@@ -67,8 +67,8 @@ function toNode(
     type: "component",
     position: { x: component.x - width / 2, y: component.y - height / 2 },
     data: { component, wiresPerTerminal, wireCount },
-    // La caja es de tamaño fijo (spec.size): declarar la medida evita que React
-    // Flow pierda las dimensiones al reconstruir nodos controlados.
+    // The box has a fixed size (`spec.size`): declaring its dimensions prevents
+    // React Flow from losing them when rebuilding controlled nodes.
     measured: { width, height },
     selected: selection !== null && selection.kind === "component" && selection.id === component.id,
   }
@@ -88,9 +88,9 @@ function toEdge(wire: Wire, offset: Point | undefined, selection: Selection | nu
 }
 
 /**
- * Dos cables que unen el mismo par de componentes se desplazan 36 px con signos
- * opuestos, uno para cada lado del trayecto, para que el lazo se vea (diseño 7).
- * Con más de dos, el paso crece y sigue alternando el signo.
+ * Offset two wires connecting the same component pair by 36 px in opposite
+ * directions, one on each side of the route, to make the loop visible (design
+ * section 7). With more than two wires, increase the step and keep alternating signs.
  */
 function wireOffsets(wires: Wire[], components: CircuitComponent[]): Map<string, Point> {
   const offsets = new Map<string, Point>()
@@ -118,7 +118,7 @@ function wireOffsets(wires: Wire[], components: CircuitComponent[]): Map<string,
   return offsets
 }
 
-/** Eje perpendicular al par de componentes: los cables se separan a ambos lados. */
+/** Axis perpendicular to the component pair, used to offset wires on either side. */
 function offsetAxis(wire: Wire, components: CircuitComponent[]): Point {
   const source = components.find((component) => component.id === wire.source.componentId)
   const target = components.find((component) => component.id === wire.target.componentId)

@@ -1,34 +1,34 @@
 export type NetlistBranch =
   | {
-      /** Rama de resistencia: cable, interruptor cerrado, resistencia o lámpara. */
+      /** Resistance branch: wire, closed switch, resistor, or lamp. */
       kind: "resistance"
-      /** Id del componente, o del cable cuando la rama es un cable. */
+      /** Component ID, or wire ID when this is a wire branch. */
       id: string
       ohms: number
-      /** Nodo del borne `a` (el origen, en un cable). */
+      /** Node for terminal `a` (the source, for a wire). */
       a: number
-      /** Nodo del borne `b` (el destino, en un cable). */
+      /** Node for terminal `b` (the target, for a wire). */
       b: number
     }
   | {
-      /** Rama fuente: pila, o amperímetro como fuente de 0 V. */
+      /** Source branch: a battery or an ammeter acting as a 0 V source. */
       kind: "voltage-source"
-      /** Id del componente. */
+      /** Component ID. */
       id: string
       volts: number
-      /** Nodo del borne positivo del sello. */
+      /** Node at the stamp's positive terminal. */
       plus: number
-      /** Nodo del borne negativo del sello. */
+      /** Node at the stamp's negative terminal. */
       minus: number
     }
 
 export interface Netlist {
-  /** Ids de nodo `0..N-1`. El nodo 0 es la referencia. */
+  /** Node IDs `0..N-1`. Node 0 is the reference. */
   nodes: number[]
-  /** Nodo de cada borne, con clave `${componentId}:${terminalId}`. */
+  /** Node for each terminal, keyed by `${componentId}:${terminalId}`. */
   nodeByTerminal: Record<string, number>
-  /** Ramas en orden de aparición; las fuentes siguen este orden en la matriz. */
+  /** Branches in appearance order; sources follow this order in the matrix. */
   branches: NetlistBranch[]
-  /** Pilas cuyos bornes cayeron en el mismo nodo: cortocircuito, no omitidas en silencio. */
+  /** Batteries whose terminals landed on the same node: short circuits, not silently omitted. */
   shortedSources: string[]
 }

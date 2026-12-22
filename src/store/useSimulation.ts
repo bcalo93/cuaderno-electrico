@@ -13,8 +13,8 @@ export interface DerivedSimulation {
 }
 
 /**
- * Simulación derivada del circuito con `useMemo`. El resultado no se guarda en
- * el store: así no puede quedar viejo (arquitectura 10).
+ * Simulation derived from the circuit with `useMemo`. The result is not stored
+ * in the store, so it cannot become stale (architecture section 10).
  */
 export function useSimulation(): DerivedSimulation {
   const circuit = useCircuitStore((state) => state.circuit)

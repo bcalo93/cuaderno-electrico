@@ -14,15 +14,15 @@ import {
   TERMINAL_R,
 } from "@/editor/constants"
 
-/** Props compartidas; las métricas son opcionales para el set pictórico. */
+/** Shared props; metrics are optional for the pictorial set. */
 export interface SymbolProps {
   rotation: Rotation
   closed: boolean
   brightness: number
   burned: boolean
-  /** Fracción del voltaje máximo, solo para la pila del set realista. */
+  /** Fraction of maximum voltage, only for the battery in the realistic set. */
   batteryLevel?: number
-  /** Lectura actual, solo para los medidores del set realista. */
+  /** Current reading, only for meters in the realistic set. */
   meterReading?: number | null
 }
 
@@ -39,7 +39,7 @@ const ink = {
 
 const uiText = { fontFamily: "var(--font-ui)" } as const
 
-/** Borne visual: círculo con relleno de panel y borde de tinta (diseño 6). */
+/** Visual terminal: circle with a panel fill and ink border (design section 6). */
 function terminal(x: number, y: number): ReactElement {
   return (
     <circle
@@ -62,9 +62,9 @@ export function BatterySymbol({ rotation }: SymbolProps): ReactElement {
     <svg aria-hidden="true" viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
       <g transform={rotate(rotation, SYMBOL_CX, SYMBOL_CY)}>
         <line x1={TERMINAL_INSET} y1={SYMBOL_CY} x2={44} y2={SYMBOL_CY} {...ink} />
-        {/* Placa corta, la negativa. */}
+        {/* Short, negative plate. */}
         <line x1={48} y1={28} x2={48} y2={44} {...ink} />
-        {/* Placa larga, la positiva, con trazo más grueso. */}
+        {/* Long, positive plate, with a thicker stroke. */}
         <line
           x1={58}
           y1={22}
@@ -111,7 +111,7 @@ export function ResistorSymbol({ rotation }: SymbolProps): ReactElement {
     <svg aria-hidden="true" viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
       <g transform={rotate(rotation, SYMBOL_CX, SYMBOL_CY)}>
         <line x1={TERMINAL_INSET} y1={SYMBOL_CY} x2={SYMBOL_CX - 18} y2={SYMBOL_CY} {...ink} />
-        {/* Rectángulo IEC centrado. */}
+        {/* Centered IEC rectangle. */}
         <rect x={SYMBOL_CX - 18} y={SYMBOL_CY - 9} width={36} height={18} {...ink} />
         <line
           x1={SYMBOL_CX + 18}
@@ -136,7 +136,7 @@ export function LampSymbol({ rotation, brightness, burned }: SymbolProps): React
   const haloId = useId()
   return (
     <svg aria-hidden="true" viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
-      {/* Halo detrás del símbolo; sin brillo no se dibuja. */}
+      {/* Halo behind the symbol; do not draw it when brightness is zero. */}
       {!burned && brightness > 0 && (
         <>
           <defs>
@@ -163,7 +163,7 @@ export function LampSymbol({ rotation, brightness, burned }: SymbolProps): React
           stroke={burned ? "var(--danger)" : "var(--ink)"}
           strokeWidth={SYMBOL_STROKE}
         />
-        {/* Cruz de filamento: diagonales del cuadrado inscrito. */}
+        {/* Filament cross: diagonals of the inscribed square. */}
         <line
           x1={SYMBOL_CX - FILAMENT}
           y1={SYMBOL_CY - FILAMENT}
@@ -213,7 +213,7 @@ export function SwitchSymbol({ rotation, closed }: SymbolProps): ReactElement {
     <svg aria-hidden="true" viewBox={VIEWBOX} width="100%" height="100%" overflow="visible">
       <g transform={rotate(rotation, SYMBOL_CX, SYMBOL_CY)}>
         <line x1={TERMINAL_INSET} y1={SYMBOL_CY} x2={46} y2={SYMBOL_CY} {...ink} />
-        {/* Punto de apoyo de la palanca. */}
+        {/* Lever pivot. */}
         <circle cx={46} cy={SYMBOL_CY} r={PIVOT_R} fill="var(--ink)" />
         {closed ? (
           <>
@@ -223,7 +223,7 @@ export function SwitchSymbol({ rotation, closed }: SymbolProps): ReactElement {
         ) : (
           <>
             <line x1={46} y1={SYMBOL_CY} x2={74} y2={22} {...ink} />
-            {/* Tocón junto al borne derecho: el hueco se ve mejor así. */}
+            {/* Stub beside the right terminal makes the gap easier to see. */}
             <line
               x1={NODE_W - TERMINAL_INSET - 10}
               y1={SYMBOL_CY}
@@ -285,8 +285,8 @@ export function VoltmeterSymbol({ rotation }: SymbolProps): ReactElement {
 const JUNCTION_DISK_R = 4
 
 export function JunctionSymbol({ rotation }: SymbolProps): ReactElement {
-  // El punto de unión ignora brillo, sobretensión y palanca. Su caja es
-  // simétrica, así que rotar no cambia el dibujo, pero respeta el contrato.
+  // The junction ignores brightness, overdrive, and the switch lever. Its box
+  // is symmetrical, so rotation does not change the drawing, but honor the contract.
   return (
     <svg
       aria-hidden="true"

@@ -7,7 +7,7 @@ import { terminalPosition } from "@/domain/model/geometry"
 import type { CircuitComponent, TerminalId } from "@/domain/model/types"
 import type { SimulationResult } from "@/domain/simulation/simulate"
 
-/** Etiqueta bajo el símbolo (diseño 6). La unión y la lámpara no llevan. */
+/** Label below the symbol (design section 6). Junctions and lamps have none. */
 export function captionOf(component: CircuitComponent, result: SimulationResult): string | null {
   switch (component.type) {
     case "battery":
@@ -18,9 +18,9 @@ export function captionOf(component: CircuitComponent, result: SimulationResult)
       return component.props.closed ? "cerrado" : "abierto"
     case "ammeter":
     case "voltmeter": {
-      // La lectura de la simulación, o «—» si no la hay (diseño 6). El solver
-      // devuelve -0 cuando no circula corriente; en la pantalla es un 0 común,
-      // igual que en el inspector.
+      // Simulation reading, or «—» if there is none (design section 6). The
+      // solver returns -0 when no current flows; display it as ordinary 0,
+      // just as in the inspector.
       const reading = result.meters[component.id]?.value ?? null
       const value = reading === 0 ? 0 : reading
       return formatValue(value, component.type === "ammeter" ? "A" : "V")
@@ -31,12 +31,12 @@ export function captionOf(component: CircuitComponent, result: SimulationResult)
   }
 }
 
-/** Nivel visual de carga de la pila, entre 0 y 1, o indefinido si no aplica. */
+/** Battery charge shown visually, between 0 and 1, or undefined if not applicable. */
 export function batteryLevelOf(component: CircuitComponent): number | undefined {
   if (component.type !== "battery") {
     return undefined
   }
-  // El spec de la pila siempre declara el campo numérico del voltaje.
+  // The battery spec always declares the numeric voltage field.
   const voltageField = specOf(component).fields.find(
     (field): field is NumberField => field.kind === "number" && field.key === "voltage"
   )!
@@ -44,7 +44,7 @@ export function batteryLevelOf(component: CircuitComponent): number | undefined 
   return Number.isFinite(level) ? Math.min(Math.max(level, 0), 1) : 0
 }
 
-/** Punto del borne en coordenadas locales del nodo, según la geometría del dominio. */
+/** Terminal point in local node coordinates, using the domain geometry. */
 export function handlePoint(
   component: CircuitComponent,
   terminalId: TerminalId
@@ -54,7 +54,7 @@ export function handlePoint(
   return { x: absolute.x - component.x + width / 2, y: absolute.y - component.y + height / 2 }
 }
 
-/** Lado del borne respecto del centro, para el ancla de conexión. */
+/** Terminal side relative to the center, used for the connection anchor. */
 export function anchor(dx: number, dy: number): Position {
   if (Math.abs(dx) >= Math.abs(dy)) {
     return dx >= 0 ? Position.Right : Position.Left

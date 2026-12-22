@@ -19,7 +19,7 @@ export type CircuitComponent = {
   [K in ComponentType]: {
     id: string
     type: K
-    /** Centro del componente, en coordenadas del lienzo. */
+    /** Component center, in canvas coordinates. */
     x: number
     y: number
     rotation: Rotation

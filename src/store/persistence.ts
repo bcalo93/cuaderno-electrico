@@ -11,10 +11,10 @@ import type {
 } from "../domain/model/types"
 import type { TutorialState } from "./circuitStore"
 
-/** Clave de `localStorage` (arquitectura 14). */
+/** `localStorage` key (architecture section 14). */
 export const STORAGE_KEY = "circuito-electrico:v1"
 
-/** Retraso del guardado automático tras el último cambio (arquitectura 14). */
+/** Autosave delay after the last change (architecture section 14). */
 export const SAVE_DELAY_MS = 300
 
 export interface SaveFile {
@@ -24,7 +24,7 @@ export interface SaveFile {
   tutorialStep: number
 }
 
-/** Lo que del store se persiste. Estructural: no declara el store completo. */
+/** The part of the store that is persisted. Structural; does not define the whole store. */
 export interface PersistedSlice {
   circuit: Circuit
   tutorial: TutorialState
@@ -41,7 +41,7 @@ export interface StoreLike {
   subscribe(listener: (state: PersistedSlice, previous: PersistedSlice) => void): () => void
 }
 
-/** `localStorage` del navegador, o `null` donde no hay DOM (tests, SSR). */
+/** Browser `localStorage`, or `null` where there is no DOM (tests, SSR). */
 export function defaultStorage(): StorageLike | null {
   if (typeof window === "undefined") {
     return null
@@ -49,7 +49,7 @@ export function defaultStorage(): StorageLike | null {
   try {
     return window.localStorage
   } catch {
-    // Almacenamiento bloqueado por la política del navegador: seguimos sin guardado.
+    // Storage is blocked by browser policy; continue without persistence.
     return null
   }
 }
@@ -115,8 +115,8 @@ function isCircuit(value: unknown): value is Circuit {
 }
 
 /**
- * Lee un `SaveFile` del texto guardado. Devuelve `null` ante cualquier JSON
- * inválido o forma distinta de la versión 1: nunca lanza (arquitectura 14).
+ * Reads a `SaveFile` from stored text. Returns `null` for invalid JSON or any
+ * shape other than version 1; never throws (architecture section 14).
  */
 export function parseSaveFile(raw: string | null): SaveFile | null {
   if (raw === null) {
@@ -174,14 +174,14 @@ export function writeSaveFile(storage: StorageLike, file: SaveFile): void {
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(file))
   } catch {
-    // Cuota llena o escritura bloqueada: el aula sigue funcionando sin guardado.
+    // Quota exceeded or writes blocked: the classroom app still works without saving.
   }
 }
 
 /**
- * Estado inicial del store a partir del guardado (arquitectura 14): `seedIds`
- * después de hidratar, hidratar no marca `dirty`, y con guardado el tutorial no
- * arranca solo (diseño 14). Sin guardado es la primera visita.
+ * Initial store state from saved data (architecture section 14): call `seedIds`
+ * after hydration, do not mark hydration as `dirty`, and do not auto-start the
+ * tutorial when a save exists (design section 14). No save means a first visit.
  */
 export function initialStateFrom(storage: StorageLike | null): PersistedSlice {
   const saved = readSaveFile(storage)
@@ -206,9 +206,9 @@ export function initialStateFrom(storage: StorageLike | null): PersistedSlice {
 }
 
 /**
- * Guardado automático con debounce: escribe `SAVE_DELAY_MS` después del último
- * cambio y solo si `dirty`, para no guardar un ejemplo recién cargado antes de
- * la primera edición. Devuelve la función que lo detiene.
+ * Debounced autosave: writes `SAVE_DELAY_MS` after the last change, and only if
+ * `dirty`, so a newly loaded example is not saved before the first edit.
+ * Returns a function that stops it.
  */
 export function installPersistence(
   store: StoreLike,

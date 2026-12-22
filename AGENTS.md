@@ -1,14 +1,15 @@
 # AGENTS.md
 
-## Documentos normativos
+## Normative documents
 
-- Antes de cambiar la implementación, consulta [docs/arquitectura.md](docs/arquitectura.md).
-- Si el cambio afecta la interfaz, el comportamiento visual o el copy, consulta también [docs/diseno.md](docs/diseno.md).
-- Si cambia un contrato descrito en esos documentos, actualízalos junto con la implementación.
+- Before changing the implementation, consult [docs/arquitectura.md](docs/arquitectura.md).
+- If a change affects the interface, visual behavior, or copy, also consult [docs/diseno.md](docs/diseno.md).
+- If a contract described in those documents changes, update them along with the implementation.
 
-Las reglas de arquitectura, alcance, stack y diseño viven en esos documentos; no se duplican aquí.
+The architecture, scope, stack, and design rules live in those documents; they are not duplicated here.
 
-## Done criteria
+## Completion criteria
 
-- `pnpm test` pasa.
-- `pnpm run lint` pasa.
+- `pnpm test` passes.
+- `pnpm run lint` passes.
+- Start the development server and use `playwright-cli` to verify that the feature works as expected.

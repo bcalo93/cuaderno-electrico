@@ -16,8 +16,8 @@ function exampleOf(id: string): Example {
 }
 
 describe("ejemplos del diseño 15", () => {
-  // Prueba de que los cables del diseño están bien copiados: «Medir» armado
-  // desde examples.ts tiene que dar las lecturas del diseño.
+  // Verify that the design's wires were copied correctly: «Medir», built from
+  // examples.ts, must produce the expected readings.
   it("«Medir» da amperímetro ≈ 0,90 A y voltímetro ≈ 9 V", () => {
     const result = simulate(exampleOf("ex5").circuit)
 

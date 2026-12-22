@@ -34,8 +34,8 @@ type ComponentFactory = {
   [K in ComponentType]: (props: PropsByType[K], common: Common) => CircuitComponent
 }
 
-// Cada entrada fija el discriminante `type` junto a su `props`: la unión
-// correlacionada de types.ts no se construye desde un K genérico sin `as`.
+// Each entry fixes the `type` discriminant alongside its `props`: the correlated
+// union from types.ts cannot be built from a generic K without `as`.
 const createComponent: ComponentFactory = {
   battery: (props, common) => ({ ...common, type: "battery", props }),
   resistor: (props, common) => ({ ...common, type: "resistor", props }),
