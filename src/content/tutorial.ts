@@ -1,5 +1,6 @@
 import type { StepCondition } from "@/domain/tutorial/conditions"
 import type { ComponentType } from "@/domain/model/types"
+import type { CurrentConvention } from "@/domain/simulation/convention"
 
 /**
  * Element highlighted by the step's ring: a UI `data-tour` attribute. Step 4
@@ -12,6 +13,8 @@ export interface TutorialStep {
   target: TourTarget | null
   title: string
   body: string
+  /** Body per current model, when the step names a direction (design section 14). */
+  bodyByModel?: Partial<Record<CurrentConvention, string>>
   /** Help text that replaces «Te espero» after 40 s without meeting the condition. */
   help: string | null
   /** Button label when the step can be advanced. */
@@ -63,6 +66,9 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     target: null,
     title: "La lámpara encendió",
     body: "Los puntos naranjas son la corriente. Salen del borne positivo y vuelven al negativo. Si abres el camino, se apagan.",
+    bodyByModel: {
+      real: "Los puntos naranjas son los electrones. Salen del borne negativo y vuelven al positivo. Si abres el camino, se apagan.",
+    },
     help: null,
     button: "Seguir",
   },

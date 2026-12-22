@@ -53,6 +53,7 @@ interface TutorialCardProps {
 export function TutorialCard({ onShowExamples }: TutorialCardProps): ReactElement | null {
   const tutorial = useCircuitStore((state) => state.tutorial)
   const circuit = useCircuitStore((state) => state.circuit)
+  const convention = useCircuitStore((state) => state.currentConvention)
   const setTutorial = useCircuitStore((state) => state.setTutorial)
   const { result } = useSimulation()
   const [helpVisible, setHelpVisible] = useState(false)
@@ -114,7 +115,9 @@ export function TutorialCard({ onShowExamples }: TutorialCardProps): ReactElemen
       </p>
     )
   const title = step === undefined ? TUTORIAL_CLOSING.title : step.title
-  const body = step === undefined ? TUTORIAL_CLOSING.body : step.body
+  // A step that names a direction shows its copy in the active current model.
+  const body =
+    step === undefined ? TUTORIAL_CLOSING.body : (step.bodyByModel?.[convention] ?? step.body)
 
   return (
     <>

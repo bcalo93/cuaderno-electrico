@@ -13,9 +13,11 @@ import {
 } from "../domain/model/circuit"
 import type { AddComponentInput, ComponentPatch } from "../domain/model/circuit"
 import type { Circuit, Wire } from "../domain/model/types"
+import type { CurrentConvention } from "../domain/simulation/convention"
 import { persistBurnedLamps } from "../domain/simulation/simulate"
 import { readSymbolSet, writeSymbolSet } from "./appearance"
 import type { SymbolSet } from "./appearance"
+import { readCurrentConvention, writeCurrentConvention } from "./convention"
 import { defaultStorage, initialStateFrom } from "./persistence"
 
 export type Selection = { kind: "component" | "wire"; id: string }
@@ -35,6 +37,8 @@ export interface CircuitStore {
   future: Circuit[]
   tutorial: TutorialState
   symbolSet: SymbolSet
+  /** Model used to describe current direction: conventional or real (architecture section 8.9). */
+  currentConvention: CurrentConvention
   /** There have been edits since the last load; autosave writes only when dirty. */
   dirty: boolean
   addComponent: (input: AddComponentInput) => void
@@ -52,6 +56,7 @@ export interface CircuitStore {
   select: (selection: Selection | null) => void
   setTutorial: (patch: Partial<TutorialState>) => void
   setSymbolSet: (next: SymbolSet) => void
+  setCurrentConvention: (next: CurrentConvention) => void
 }
 
 const HISTORY_LIMIT = 50
@@ -84,6 +89,7 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
   const initial = initialStateFrom(storage)
   const initialCircuit = persistBurnedLamps(initial.circuit)
   const symbolSet = readSymbolSet(storage)
+  const currentConvention = readCurrentConvention(storage)
 
   return {
     circuit: initialCircuit,
@@ -92,6 +98,7 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
     future: [],
     tutorial: initial.tutorial,
     symbolSet,
+    currentConvention,
     dirty: initial.dirty,
 
     addComponent: (input) => commit((circuit) => addComponentCommand(circuit, input)),
@@ -182,6 +189,14 @@ export const useCircuitStore = create<CircuitStore>()((set, get) => {
       }
       set({ symbolSet: next })
       writeSymbolSet(storage, next)
+    },
+
+    setCurrentConvention: (next) => {
+      if (get().currentConvention === next) {
+        return
+      }
+      set({ currentConvention: next })
+      writeCurrentConvention(storage, next)
     },
   }
 })

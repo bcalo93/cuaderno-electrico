@@ -145,6 +145,8 @@ If the node is not a junction, show a label in Nunito 600, 12 px, `--ink-soft`, 
 | Ammeter | Reading, or `—` |
 | Voltmeter | Reading, or `—` |
 
+The reading shows the sign of the active current model (section 8): `0,9 A` in «Convencional» and `−0,9 A` in «Real», using the same minus glyph as the battery's negative terminal. A reading without current is `—`, and a zero is `0`, never `−0`.
+
 ### Battery
 
 Horizontal line from `(8, 36)` to `(44, 36)`. Short, negative plate at `x = 48`, from `y = 28` to `y = 44`, with a 2 px stroke. Gap. Long, positive plate at `x = 58`, from `y = 22` to `y = 50`, with a 3.5 px stroke. Line from `(62, 36)` to `(112, 36)`. Put a `−` beside the short plate and a `+` beside the long plate, in Nunito 700 at 11 px.
@@ -173,7 +175,7 @@ Use an 8 px disk. With three or more wires, enlarge the disk to 10 px and fill i
 
 There are two illustration sets. The schematic in this section is the default. The other set depicts the same components as laboratory objects: a cylindrical battery, banded resistor, light bulb, knife switch, needle meters, and a splice. Switch sets in the palette's «Ilustración» group using «Esquema» and «Real».
 
-This is not another color palette or a breadboard. Terminals, labels, brightness, burned lamps, and the gap in an open switch follow the rules in this section. The battery bar fills horizontally to show the current voltage against the 24 V maximum. Meter needles show the current reading on 0–2 A and 0–24 V scales; the exact value remains below the symbol. Resistor bands do not encode the value.
+This is not another color palette or a breadboard. Terminals, labels, brightness, burned lamps, and the gap in an open switch follow the rules in this section. The battery bar fills horizontally to show the current voltage against the 24 V maximum. Meter needles show the magnitude of the current reading on 0–2 A and 0–24 V scales; the exact value, with the sign of the active current model, remains below the symbol. Resistor bands do not encode the value.
 
 ### Selection
 
@@ -188,6 +190,8 @@ Orthogonal, with corners of radius 8 px. Stroke width 2.5 px.
 - Selected: use a `--accent` stroke plus a second 1 px `--accent-ink` stroke down the center to distinguish it from the nodes' accent.
 
 Direction: if current from `source` to `target` is positive, dots travel from `source` to `target`; if it is negative, they travel the other way. Use three dots per wire, spaced one-third of the path apart. One loop lasts `clamp(0.8 / max(|I|, 0.05), 0.45, 3.5)` seconds, with linear timing.
+
+The sign follows the active current model (section 8). In «Real», the same circuit sends the dots the other way, and the static arrow of the reduced-motion version points with them.
 
 If two wires connect the same pair of components, offset the second by 36 px so the loop is visible. Without that offset, the tutorial's first circuit looks like a single wire.
 
@@ -215,6 +219,22 @@ There are no other components and no search field.
 
 Each item's name comes from `spec.label` in the architecture catalog, section 7.6. This list defines the order and copy. Do not duplicate the strings in another palette array.
 
+### Option groups
+
+Above the items, the palette header holds two option groups. Each one is a `role="group"` with a label in Nunito 600, 12 px, `--ink-soft`, and two buttons with an icon, a name, and `aria-pressed`:
+
+1. «Ilustración», with «Esquema» (default) and «Real», as defined in section 6.
+2. «Sentido de la corriente», with «Convencional» (default) and «Real».
+
+The second group chooses the current model (architecture section 8.9). Below it, one line in 13 px `--ink-soft` defines the active model:
+
+- «Convencional»: La corriente sale del borne positivo de la pila.
+- «Real»: Los electrones salen del borne negativo de la pila.
+
+In «Real», the flow dots travel the other way and the ammeter and voltmeter mark the opposite sign. The choice is remembered between visits and is not part of the circuit, the history, or the saved file.
+
+The accessible name of the current buttons is «Corriente convencional» and «Corriente real», so that «Real» is unambiguous next to the illustration button with the same name. In the 220 px column the current options stack, one per line, so «Convencional» is not cut off. Between 768 and 1099 px the labels are hidden and only the icons remain, in a single column. Below 768 px the two options of each group sit side by side, since the palette is full width.
+
 ## 9. Inspector
 
 Visible only when something is selected. With no selection, show the «Qué está pasando» panel across the full column, plus the line «Selecciona un elemento para ver sus datos.»
@@ -236,7 +256,7 @@ Fields, in this order:
 | Punto de unión | «Los cables que llegan aquí quedan unidos.» No fields. |
 | Cable | «Cable». «Quitar cable» button. No editable resistance. |
 
-Below the fields, if the simulation has a reading for that branch, show current and voltage in monospaced text with Nunito labels. For example: `0,45 A` and `4,5 V`.
+Below the fields, if the simulation has a reading for that branch, show current and voltage in monospaced text with Nunito labels. For example: `0,45 A` and `4,5 V`. The signs follow the active current model (section 8), the same ones the meters show.
 
 Sliders use the architecture's minimum and maximum values. The number can be typed; clamp it to the range on blur. Do not show scientific notation.
 
@@ -303,7 +323,7 @@ Choose the body based on `explanation.kind`. Render numbers in monospaced text w
 | `no-source` | — | «Agrega una pila. Sin ella no hay quien empuje la corriente.» |
 | `short` | — | The same text as the banner. |
 | `open` | — | «El circuito está abierto: la corriente no tiene un camino de vuelta. Une los bornes que faltan. Un interruptor abierto también corta el camino.» |
-| `simple` | — | «Circuito cerrado. La corriente sale del borne positivo de la pila y vuelve al negativo. La pila entrega {I}.» |
+| `simple` | — | «Circuito cerrado. La corriente sale del borne positivo de la pila y vuelve al negativo. La pila entrega {I}.» In «Real»: «Circuito cerrado. Los electrones salen del borne negativo de la pila y vuelven al positivo. La pila entrega {I}.» |
 | `series` | — | «Estas lámparas están en serie: es el mismo camino, así que las recorre la misma corriente ({I}). El voltaje de la pila se reparte entre ellas, y por eso brillan menos que solas.» |
 | `parallel` | — | «Estas lámparas están en paralelo: cada una tiene su propio camino y recibe el mismo voltaje ({V}). La pila entrega la suma de las corrientes ({I}).» |
 | `mixed` | — | «Hay lámparas en serie y lámparas en paralelo. En el tramo en serie la corriente es la misma. En el tramo en paralelo el voltaje es el mismo.» |
@@ -349,6 +369,7 @@ Help: Si sueltas el cable en el vacío, no se conecta. Tiene que terminar sobre 
 **5. `ack`.** Reach this step only after step 4 is complete.
 Title: La lámpara encendió
 Body: Los puntos naranjas son la corriente. Salen del borne positivo y vuelven al negativo. Si abres el camino, se apagan.
+Body in «Real»: Los puntos naranjas son los electrones. Salen del borne negativo y vuelven al positivo. Si abres el camino, se apagan.
 Button: Seguir
 
 **6. `count` switch ≥ 1.** Target: `palette-switch`.

@@ -160,4 +160,25 @@ describe("TutorialCard", () => {
     render(<TutorialCard />)
     expect(document.querySelector(".tour-ring")).toBeNull()
   })
+
+  it("usa el cuerpo del modelo de corriente activo cuando el paso habla del sentido", () => {
+    const step = TUTORIAL_STEPS[4]
+    const realBody = step?.bodyByModel?.real
+    if (step === undefined || realBody === undefined) {
+      throw new Error("el paso de la lámpara debe describir el modelo real")
+    }
+
+    activeAt(4)
+    const { unmount } = render(<TutorialCard />)
+    expect(screen.getByText(step.body)).toBeInTheDocument()
+
+    unmount()
+    resetAppStore({
+      tutorial: { active: true, stepIndex: 4, completed: false, switchToggled: false },
+      currentConvention: "real",
+    })
+    render(<TutorialCard />)
+    expect(screen.getByText(realBody)).toBeInTheDocument()
+    expect(screen.queryByText(step.body)).not.toBeInTheDocument()
+  })
 })

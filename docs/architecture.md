@@ -2,7 +2,7 @@
 
 Cuaderno eléctrico is a direct-current circuit simulator for secondary school students and a Mesa de Ciencia tool. It is a single-page app that runs entirely in the browser, with no accounts or server.
 
-This document is normative for the model, layers, simulation, and persistence. For the presentation and visible copy, [the design document](diseno.md) takes precedence. If a settled decision changes, update this document in the same task and record the new decision as an ADR; do not reopen it based on personal preference.
+This document is normative for the model, layers, simulation, and persistence. For the presentation and visible copy, [the design document](design.md) takes precedence. If a settled decision changes, update this document in the same task and record the new decision as an ADR; do not reopen it based on personal preference.
 
 ## 1. Goal
 
@@ -112,7 +112,7 @@ The catalog (`src/domain/catalog`) is also pure domain logic. It describes each 
 
 ### 5.2 Store (`src/store`)
 
-The single runtime source of truth for the editable circuit, selection, history, tutorial progress, and illustration preference. It does not store simulation results. A hook derives those results so they cannot become stale.
+The single runtime source of truth for the editable circuit, selection, history, tutorial progress, and the illustration and current-model preferences. It does not store simulation results. A hook derives those results so they cannot become stale.
 
 ### 5.3 Editor (`src/editor`)
 
@@ -161,6 +161,7 @@ src/
       ids.ts
       types.ts
     simulation/
+      convention.ts
       interpret.ts
       linear.ts
       mna.ts
@@ -172,6 +173,7 @@ src/
   store/
     appearance.ts
     circuitStore.ts
+    convention.ts
     persistence.ts
     useSimulation.ts
   editor/
@@ -513,6 +515,8 @@ interface SimulationResult {
 
 `message` is a short Spanish phrase for the banner, or `null`. Long explanations of series and parallel circuits do not come from here; they come from `explain`.
 
+The signs in `branches`, `wireCurrents`, and `meters` use the conventional reference (current from `a` to `b`, voltage at `a` minus voltage at `b`). Section 8.9 converts them to the current model the student chose.
+
 ### 8.1 What is modeled
 
 | Element | Model |
@@ -634,6 +638,32 @@ These are calculated by `interpret`, not by the canvas.
 
 Since the `voltmeter` role is not stamped, detect "in series" as follows: the probe is the only element between two nodes that would close the source if connected, and the source is currently open. An acceptable implementation: if the status is `open`, a `voltmeter` role exists, and treating that probe as a wire would change the status to `ok`, show the warning.
 
+### 8.9 Current model
+
+The student chooses how current direction is described, so that the two models of the curriculum can be compared on the same circuit:
+
+| `CurrentConvention` | Meaning |
+| --- | --- |
+| `conventional` (default) | Flow of positive charge: it leaves the battery's positive terminal and returns to the negative one. This is the reference the solver uses. |
+| `real` | Electron flow: the same situation described in the opposite direction. |
+
+```ts
+type CurrentConvention = "conventional" | "real"
+
+function applyConvention(
+  result: SimulationResult,
+  convention: CurrentConvention,
+): SimulationResult
+```
+
+`simulate` always solves in the geometric reference of section 8.6, which is the conventional model. `applyConvention` is a pure mapping that flips the sign of every signed reading in the `real` model: `branches[].current`, `branches[].voltage`, `wireCurrents`, and `meters[].value`. That flip is what reverses the dots on the wires and the sign the ammeter and voltmeter mark; it also keeps Ohm's law and power consistent, since a resistance branch multiplies two flipped quantities.
+
+These do not change with the model: `nodeVoltages`, `power`, lamp brightness and damage, `status`, and `message`. A `null` reading stays `null`, and a zero reading keeps displaying as `0`.
+
+`useSimulation` applies the mapping before the UI reads the result, so the canvas, the inspector, and the panel always describe direction in the same model. The UI does not compute currents.
+
+The chosen model is a presentation preference like the illustration set: it is not part of the circuit, the history, or `SaveFile` (ADR-014).
+
 ## 9. Pedagogical analysis
 
 `analyze(circuit)` uses an ideal graph, distinct from the graph stamped with 0.1 mΩ resistances. It applies the Analysis column from section 7.6 and joins the endpoints of every wire. It does not enumerate component types again.
@@ -644,7 +674,7 @@ A closed switch is not a pedagogical branch: its `conductor` role has already jo
 - A series group is a chain of these relationships.
 - Two or more branches are in parallel if they connect the same pair of supernodes.
 
-`explain(circuit, result, analysis)` returns:
+`explain(circuit, result, analysis, convention)` returns:
 
 ```ts
 interface Explanation {
@@ -663,7 +693,7 @@ Priority:
 5. If there is only one parallel group with at least two loads → `parallel`.
 6. Otherwise, `simple`.
 
-The exact copy is in the design document. `explain` fills in the numbers using the formatter in section 12. It does not introduce other lessons (naming Kirchhoff's laws, loops, or power) in v1.
+The exact copy is in the design document. `explain` fills in the numbers using the formatter in section 12. Only the `simple` body names a direction, so it has one copy per current model (section 8.9). `explain` does not introduce other lessons (naming Kirchhoff's laws, loops, or power) in v1.
 
 ## 10. Store
 
@@ -680,6 +710,7 @@ interface CircuitStore {
     switchToggled: boolean
   }
   symbolSet: "schematic" | "realistic"
+  currentConvention: CurrentConvention
   dirty: boolean
   addComponent: (...) => void
   moveComponent: (id: string, x: number, y: number) => void
@@ -696,6 +727,7 @@ interface CircuitStore {
   select: (selection: CircuitStore["selection"]) => void
   setTutorial: (patch: Partial<CircuitStore["tutorial"]>) => void
   setSymbolSet: (next: CircuitStore["symbolSet"]) => void
+  setCurrentConvention: (next: CurrentConvention) => void
 }
 ```
 
@@ -709,7 +741,7 @@ History:
 - Do not call `moveComponent` for every pixel. The canvas calls it once on drop, with the final position. One drag = one undo entry.
 - `loadCircuit` and `clear` empty the history.
 - Copies use `structuredClone`.
-- Actions that change the circuit and `setTutorial` mark it `dirty`; loading a circuit sets it to `false`. Changing `symbolSet` does not affect the circuit, history, or `dirty`.
+- Actions that change the circuit and `setTutorial` mark it `dirty`; loading a circuit sets it to `false`. Changing `symbolSet` or `currentConvention` does not affect the circuit, history, or `dirty`.
 
 Simulation results are not stored in the store:
 
@@ -742,6 +774,7 @@ A `formatValue(value, unit)` function in `src/domain/analysis/format.ts` (or `sr
 - Separate the value and unit with a space: `9 V`, `0,45 A`, `100 Ω`.
 - Show magnitudes with an absolute value below `1e-9` as `0`, to avoid exposing numerical residue from the solver.
 - Null reading: `—`.
+- A negative reading uses the same minus glyph as the battery's negative terminal (`U+2212`): `−0,45 A`.
 - Show no more than 3 significant digits. Display 4.5 as `4,5`, not `4,500`.
 
 ## 13. Tutorial
@@ -757,6 +790,8 @@ type StepCondition =
 ```
 
 `lampLit` is true if any lamp has brightness greater than 0.05. The store records `switchToggled` when `toggleSwitch` runs while the tutorial is active; it cannot be derived from the circuit. Store it as a `boolean` inside `tutorial`.
+
+A step that names a direction carries its copy per current model in `bodyByModel`, and the card shows `bodyByModel[convention] ?? body` (section 8.9). The copy itself is in the design document.
 
 Step content is in the design document. The runner does not block the canvas: if a student gets ahead, steps whose conditions are already met are skipped when they press «Seguir» or when the condition is evaluated.
 
@@ -778,6 +813,8 @@ Autosaving waits 300 ms after the last circuit or tutorial change and writes onl
 When loading an example, set `dirty` to `false`, so it is not saved immediately. The first subsequent circuit or tutorial change enables saving. Ask for confirmation before loading an example if the current circuit has components.
 
 The illustration preference is saved separately under `circuito-electrico:symbol-set` as `schematic` or `realistic` (without JSON). If it is missing, invalid, or storage is unavailable, use `schematic`. It is not part of `SaveFile`, history, or `dirty`; write it when the preference changes.
+
+The current model is saved the same way under `circuito-electrico:current-convention` as `conventional` or `real`, with `conventional` as the fallback. It is also outside `SaveFile`, history, and `dirty`, and it is written when the preference changes.
 
 The `burned` state is part of the lamp's `props` and the circuit saved in version 1. If it is missing from an already-saved circuit, interpret it as `false`.
 
@@ -808,6 +845,8 @@ The `burned` state is part of the lamp's `props` and the circuit saved in versio
 **ADR-012. Wire resistance of 0.1 mΩ.** Replaces the 1 mΩ value in ADR-004. It preserves a measurable current in each wire for animation and reduces the artificial voltage drop that made meters show values far from those expected in a school circuit.
 
 **ADR-013. Overvoltage burns out a lamp.** If `spec.brightness` marks a lamp as `overdriven`, the instance enters the `burned` state, behaves as an open branch, and retains that state in history and saved data. Time and temperature are not modeled.
+
+**ADR-014. Two current models, one solver.** The student can describe current as conventional or as electron flow (`real`). The solver always uses the conventional reference of section 8.6, and `applyConvention` (section 8.9) flips the signs of the readings for the `real` model, which reverses the flow animation and the sign the meters mark. The preference is stored outside the circuit and the `SaveFile`, like the illustration set.
 
 ## 16. Risks
 

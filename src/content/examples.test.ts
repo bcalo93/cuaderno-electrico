@@ -32,13 +32,13 @@ describe("ejemplos del diseño 15", () => {
 
   it("«Dos lámparas en serie» produce kind «series»", () => {
     const circuit = exampleOf("ex3").circuit
-    const explanation = explain(circuit, simulate(circuit), analyze(circuit))
+    const explanation = explain(circuit, simulate(circuit), analyze(circuit), "conventional")
     expect(explanation.kind).toBe("series")
   })
 
   it("«Dos lámparas en paralelo» produce kind «parallel»", () => {
     const circuit = exampleOf("ex4").circuit
-    const explanation = explain(circuit, simulate(circuit), analyze(circuit))
+    const explanation = explain(circuit, simulate(circuit), analyze(circuit), "conventional")
     expect(explanation.kind).toBe("parallel")
   })
 

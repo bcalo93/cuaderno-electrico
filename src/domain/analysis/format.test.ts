@@ -19,9 +19,15 @@ describe("formatValue", () => {
   it("muestra como cero el ruido numérico alrededor de cero", () => {
     expect(formatValue(2.99e-13, "V")).toBe("0 V")
     expect(formatValue(-2.99e-13, "V")).toBe("0 V")
+    expect(formatValue(-0, "A")).toBe("0 A")
   })
 
   it("lectura nula es «—»", () => {
     expect(formatValue(null, "A")).toBe("—")
+  })
+
+  it("una lectura negativa usa el mismo signo menos que la pila", () => {
+    expect(formatValue(-0.45, "A")).toBe("\u22120,45 A")
+    expect(formatValue(-12, "V")).toBe("\u221212 V")
   })
 })

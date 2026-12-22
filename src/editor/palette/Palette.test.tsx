@@ -52,6 +52,31 @@ describe("Palette", () => {
     expect(useCircuitStore.getState().symbolSet).toBe("schematic")
   })
 
+  it("cambia el sentido de la corriente y explica el modelo activo", async () => {
+    const user = userEvent.setup()
+    resetAppStore()
+    render(<Palette onAdd={vi.fn()} />)
+
+    const conventional = screen.getByRole("button", { name: "Corriente convencional" })
+    const real = screen.getByRole("button", { name: "Corriente real" })
+    expect(conventional).toHaveAttribute("aria-pressed", "true")
+    expect(real).toHaveAttribute("aria-pressed", "false")
+    expect(screen.getByText("La corriente sale del borne positivo de la pila.")).toBeInTheDocument()
+
+    await user.click(real)
+    expect(useCircuitStore.getState().currentConvention).toBe("real")
+    expect(real).toHaveAttribute("aria-pressed", "true")
+    expect(
+      screen.getByText("Los electrones salen del borne negativo de la pila.")
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText("La corriente sale del borne positivo de la pila.")
+    ).not.toBeInTheDocument()
+
+    await user.click(conventional)
+    expect(useCircuitStore.getState().currentConvention).toBe("conventional")
+  })
+
   it("inicia el arrastre con el tipo y una miniatura temporal", () => {
     vi.useFakeTimers()
     resetAppStore()

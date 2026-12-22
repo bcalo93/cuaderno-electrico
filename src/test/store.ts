@@ -14,7 +14,14 @@ export const EMPTY_TUTORIAL: CircuitStore["tutorial"] = {
 type StoreOverrides = Partial<
   Pick<
     CircuitStore,
-    "circuit" | "selection" | "past" | "future" | "tutorial" | "symbolSet" | "dirty"
+    | "circuit"
+    | "selection"
+    | "past"
+    | "future"
+    | "tutorial"
+    | "symbolSet"
+    | "currentConvention"
+    | "dirty"
   >
 >
 
@@ -28,6 +35,7 @@ export function resetAppStore(overrides: StoreOverrides = {}): void {
     future: [],
     tutorial: { ...EMPTY_TUTORIAL },
     symbolSet: "schematic",
+    currentConvention: "conventional",
     dirty: false,
     ...overrides,
   })

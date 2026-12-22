@@ -1,4 +1,5 @@
 import type { Circuit, CircuitComponent } from "../model/types"
+import type { CurrentConvention } from "../simulation/convention"
 import type { SimulationResult } from "../simulation/simulate"
 import { formatValue } from "./format"
 import type { TopologyAnalysis, TopologyGroup } from "./topology"
@@ -22,18 +23,26 @@ const SHORT_BODY =
 const OPEN_BODY =
   "El circuito está abierto: la corriente no tiene un camino de vuelta. Une los bornes que faltan. Un interruptor abierto también corta el camino."
 
+/** Direction sentence of the `simple` body, per current model (design section 13). */
+const SIMPLE_DIRECTION: Record<CurrentConvention, string> = {
+  conventional: "La corriente sale del borne positivo de la pila y vuelve al negativo.",
+  real: "Los electrones salen del borne negativo de la pila y vuelven al positivo.",
+}
+
 type Word = "lámparas" | "resistencias" | "componentes"
 
 /**
  * Explanation for the «Qué está pasando» panel, using the priority from
  * architecture section 9 and the body copy from design section 13. Fill the
  * word and number placeholders by splitting the sentence in design order;
- * do not rewrite it.
+ * do not rewrite it. The `convention` chooses the direction sentence of the
+ * `simple` body, the only one that names a direction.
  */
 export function explain(
   circuit: Circuit,
   result: SimulationResult,
-  analysis: TopologyAnalysis
+  analysis: TopologyAnalysis,
+  convention: CurrentConvention
 ): Explanation {
   if (result.status === "empty") {
     return { title: TITLE, body: EMPTY_BODY, kind: "empty" }
@@ -91,9 +100,7 @@ export function explain(
   return {
     title: TITLE,
     kind: "simple",
-    body:
-      "Circuito cerrado. La corriente sale del borne positivo de la pila y vuelve al negativo." +
-      ` La pila entrega ${current}.`,
+    body: `Circuito cerrado. ${SIMPLE_DIRECTION[convention]} La pila entrega ${current}.`,
   }
 }
 

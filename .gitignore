@@ -3,3 +3,4 @@ docs/plan-set-realista.md
 node_modules/
 dist/
 coverage/
+.playwright-cli/

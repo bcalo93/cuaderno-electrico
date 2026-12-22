@@ -8,6 +8,7 @@ import { useCircuitStore } from "./circuitStore"
 
 const emptyTutorial = { active: false, stepIndex: 0, completed: false, switchToggled: false }
 const initialSymbolSet = useCircuitStore.getState().symbolSet
+const initialConvention = useCircuitStore.getState().currentConvention
 
 function store() {
   return useCircuitStore.getState()
@@ -22,6 +23,7 @@ beforeEach(() => {
     future: [],
     tutorial: { ...emptyTutorial },
     symbolSet: "schematic",
+    currentConvention: "conventional",
     dirty: false,
   })
 })
@@ -60,6 +62,43 @@ describe("preferencia de ilustración", () => {
 
     expect(store().circuit.components).toHaveLength(0)
     expect(store().symbolSet).toBe("realistic")
+  })
+})
+
+describe("preferencia de sentido de la corriente", () => {
+  it("inicia en el modelo convencional cuando no hay una preferencia guardada", () => {
+    expect(initialConvention).toBe("conventional")
+  })
+
+  it("cambiar el modelo no agrega historial ni marca el circuito como dirty", () => {
+    const before = store()
+
+    store().setCurrentConvention("real")
+
+    expect(store().currentConvention).toBe("real")
+    expect(store().past).toBe(before.past)
+    expect(store().dirty).toBe(false)
+    expect(store().circuit).toBe(before.circuit)
+    expect(store().future).toBe(before.future)
+    expect(store().tutorial).toBe(before.tutorial)
+  })
+
+  it("no hace nada si ya está activo el modelo de corriente", () => {
+    const before = store()
+
+    store().setCurrentConvention("conventional")
+
+    expect(store()).toBe(before)
+  })
+
+  it("deshacer una edición del circuito no revierte el modelo", () => {
+    store().addComponent({ type: "battery", x: 0, y: 0 })
+    store().setCurrentConvention("real")
+
+    store().undo()
+
+    expect(store().circuit.components).toHaveLength(0)
+    expect(store().currentConvention).toBe("real")
   })
 })
 

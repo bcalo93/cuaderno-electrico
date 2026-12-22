@@ -1,6 +1,6 @@
 # Cuaderno eléctrico
 
-An educational **Mesa de Ciencia** tool: a web-based direct-current circuit simulator for secondary school students. Build circuits with batteries, resistors, lamps, switches, and meters; observe current and brightness; and explore series and parallel circuits with a tutorial and five examples. The app includes schematic and realistic illustrations and saves circuits locally in the browser.
+An educational **Mesa de Ciencia** tool: a web-based direct-current circuit simulator for secondary school students. Build circuits with batteries, resistors, lamps, switches, and meters; observe current and brightness; and explore series and parallel circuits with a tutorial and five examples. The app includes schematic and realistic illustrations, describes current in the conventional model or as electron flow, and saves circuits locally in the browser.
 
 The recommended umbrella domain for the collection is `mesadeciencia.org`; registration and availability must be confirmed before publication.
 
@@ -15,23 +15,23 @@ pnpm run dev
 
 Open the URL printed by Vite. Available commands:
 
-| Command                  | Description                                              |
-| ------------------------ | -------------------------------------------------------- |
-| `pnpm test`              | Domain and interface tests                               |
-| `pnpm test:ui`           | Interface tests only (`jsdom`)                           |
-| `pnpm run test:coverage` | Tests with coverage report and thresholds                |
-| `pnpm run lint`          | ESLint, including Prettier formatting                    |
-| `pnpm run format`        | Apply formatting                                         |
-| `pnpm run format:check`  | Check formatting                                         |
-| `pnpm run build`         | Compile TypeScript and build the static SPA in `dist/`   |
+| Command                  | Description                                            |
+| ------------------------ | ------------------------------------------------------ |
+| `pnpm test`              | Domain and interface tests                             |
+| `pnpm test:ui`           | Interface tests only (`jsdom`)                         |
+| `pnpm run test:coverage` | Tests with coverage report and thresholds              |
+| `pnpm run lint`          | ESLint, including Prettier formatting                  |
+| `pnpm run format`        | Apply formatting                                       |
+| `pnpm run format:check`  | Check formatting                                       |
+| `pnpm run build`         | Compile TypeScript and build the static SPA in `dist/` |
 
 ## Documentation
 
-| Document                                     | Purpose                                                                |
-| -------------------------------------------- | ---------------------------------------------------------------------- |
-| [AGENTS.md](AGENTS.md)                       | Reference documents and completion criteria                            |
-| [docs/arquitectura.md](docs/arquitectura.md) | Scope, layers, model, simulation, persistence, and settled decisions    |
-| [docs/diseno.md](docs/diseno.md)             | Interface, symbols, Spanish UI copy, tutorial, and examples            |
+| Document                                     | Purpose                                                              |
+| -------------------------------------------- | -------------------------------------------------------------------- |
+| [AGENTS.md](AGENTS.md)                       | Reference documents and completion criteria                          |
+| [docs/architecture.md](docs/architecture.md) | Scope, layers, model, simulation, persistence, and settled decisions |
+| [docs/design.md](docs/design.md)             | Interface, symbols, Spanish UI copy, tutorial, and examples          |
 
 The architecture defines the scope and technical rules; the design defines the presentation and visible copy. Out-of-scope items for v1 are listed in section 2 of the architecture document.
 

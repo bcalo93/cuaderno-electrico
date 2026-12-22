@@ -5,6 +5,7 @@ import { resetIds } from "../model/ids"
 import type { Circuit } from "../model/types"
 import type { SimulationResult } from "../simulation/simulate"
 import { simulate } from "../simulation/simulate"
+import type { CurrentConvention } from "../simulation/convention"
 import { explain, type Explanation } from "./explain"
 import { analyze, type TopologyAnalysis } from "./topology"
 
@@ -14,8 +15,8 @@ const NO_SOURCE_BODY = "Agrega una pila. Sin ella no hay quien empuje la corrien
 const OPEN_BODY =
   "El circuito está abierto: la corriente no tiene un camino de vuelta. Une los bornes que faltan. Un interruptor abierto también corta el camino."
 
-function explainOf(circuit: Circuit): Explanation {
-  return explain(circuit, simulate(circuit), analyze(circuit))
+function explainOf(circuit: Circuit, convention: CurrentConvention = "conventional"): Explanation {
+  return explain(circuit, simulate(circuit), analyze(circuit), convention)
 }
 
 /** Example «Dos lámparas en serie» from design section 15. */
@@ -262,6 +263,19 @@ describe("explain", () => {
 
     expect(explanation.kind).toBe("simple")
     expect(explanation.body).toContain("La pila entrega 0,9 A.")
+    expect(explanation.body).toContain(
+      "La corriente sale del borne positivo de la pila y vuelve al negativo."
+    )
+  })
+
+  it("en el modelo real el cuerpo simple habla de electrones", () => {
+    const explanation = explainOf(oneLampLoop(), "real")
+
+    expect(explanation.kind).toBe("simple")
+    expect(explanation.body).toContain(
+      "Los electrones salen del borne negativo de la pila y vuelven al positivo."
+    )
+    expect(explanation.body).toContain("La pila entrega 0,9 A.")
   })
 
   it("cortocircuito: kind short", () => {
@@ -337,7 +351,7 @@ describe("explain", () => {
 
     it("sin pila formatea la corriente con el guion", () => {
       const circuit = addComponent(createCircuit(), { type: "lamp", x: 0, y: 0 })
-      const explanation = explain(circuit, okResult(), emptyAnalysis())
+      const explanation = explain(circuit, okResult(), emptyAnalysis(), "conventional")
 
       expect(explanation.kind).toBe("simple")
       expect(explanation.body).toContain("La pila entrega —.")
@@ -345,7 +359,7 @@ describe("explain", () => {
 
     it("con pila pero sin ramas en el resultado también usa el guion", () => {
       const circuit = addComponent(createCircuit(), { type: "battery", x: 0, y: 0 })
-      const explanation = explain(circuit, okResult(), emptyAnalysis())
+      const explanation = explain(circuit, okResult(), emptyAnalysis(), "conventional")
 
       expect(explanation.kind).toBe("simple")
       expect(explanation.body).toContain("La pila entrega —.")
@@ -363,7 +377,7 @@ describe("explain", () => {
         parallel: [],
       }
 
-      const explanation = explain(circuit, okResult(), analysis)
+      const explanation = explain(circuit, okResult(), analysis, "conventional")
 
       expect(explanation.kind).toBe("series")
       expect(explanation.body).toContain("Estas lámparas están en serie")
@@ -378,7 +392,7 @@ describe("explain", () => {
         parallel: [],
       }
 
-      const explanation = explain(circuit, okResult(), analysis)
+      const explanation = explain(circuit, okResult(), analysis, "conventional")
 
       expect(explanation.kind).toBe("series")
       expect(explanation.body).toContain("Estas componentes están en serie")

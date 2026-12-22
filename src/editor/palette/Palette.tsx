@@ -1,11 +1,12 @@
 import type { DragEvent } from "react"
-import { FlaskConical, Pencil } from "lucide-react"
+import { CircleMinus, CirclePlus, FlaskConical, Pencil } from "lucide-react"
 
 import { getSpec } from "@/domain/catalog"
 import type { ComponentType } from "@/domain/model/types"
 import { symbolsOf } from "@/editor/nodes/symbolSets"
 import type { SymbolProps } from "@/editor/nodes/symbols"
 import { useCircuitStore } from "@/store/circuitStore"
+import type { CurrentConvention } from "@/domain/simulation/convention"
 
 // Palette order and tutorial targets, as specified by the design.
 // Visible names come from getSpec(type).label; do not duplicate them here.
@@ -34,9 +35,18 @@ const GLYPH_PROPS: SymbolProps = {
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
 
-function symbolSetButtonClass(active: boolean): string {
+/** The 72 px rail shows only icons (design section 4). */
+const HIDE_IN_RAIL = "md:max-[1100px]:hidden"
+
+function optionButtonClass(active: boolean): string {
   const stateClass = active ? "bg-[var(--line)] font-semibold" : "hover:bg-[var(--line)]"
   return `inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-2 text-sm whitespace-nowrap ${stateClass} ${focusRing}`
+}
+
+/** One sentence defining the active current model (design section 6). */
+const CONVENTION_HINT: Record<CurrentConvention, string> = {
+  conventional: "La corriente sale del borne positivo de la pila.",
+  real: "Los electrones salen del borne negativo de la pila.",
 }
 
 /** Palette drag data type; the canvas reads it on drop. */
@@ -67,6 +77,8 @@ interface PaletteProps {
 export function Palette({ onAdd }: PaletteProps) {
   const symbolSet = useCircuitStore((state) => state.symbolSet)
   const setSymbolSet = useCircuitStore((state) => state.setSymbolSet)
+  const convention = useCircuitStore((state) => state.currentConvention)
+  const setCurrentConvention = useCircuitStore((state) => state.setCurrentConvention)
   const symbols = symbolsOf(symbolSet)
 
   return (
@@ -76,10 +88,18 @@ export function Palette({ onAdd }: PaletteProps) {
         <p className="mt-1 text-[13px] text-[var(--ink-soft)] md:max-[1100px]:hidden">
           Arrastra al cuaderno o haz clic para agregar.
         </p>
+        {/* The group names come from `aria-label`, so the visible label is hidden
+            from assistive technology to avoid saying it twice. */}
+        <p
+          aria-hidden="true"
+          className={`mt-2 text-xs font-semibold text-[var(--ink-soft)] ${HIDE_IN_RAIL}`}
+        >
+          Ilustración
+        </p>
         <div
           role="group"
           aria-label="Ilustración"
-          className="mt-2 grid grid-cols-2 gap-1 md:max-[1100px]:grid-cols-1"
+          className="mt-1 grid grid-cols-2 gap-1 md:max-[1100px]:grid-cols-1"
         >
           <button
             type="button"
@@ -87,10 +107,10 @@ export function Palette({ onAdd }: PaletteProps) {
             title="Esquema"
             aria-pressed={symbolSet === "schematic"}
             onClick={() => setSymbolSet("schematic")}
-            className={symbolSetButtonClass(symbolSet === "schematic")}
+            className={optionButtonClass(symbolSet === "schematic")}
           >
             <Pencil className="size-5 shrink-0" aria-hidden="true" />
-            <span className="md:max-[1100px]:hidden">Esquema</span>
+            <span className={HIDE_IN_RAIL}>Esquema</span>
           </button>
           <button
             type="button"
@@ -98,12 +118,51 @@ export function Palette({ onAdd }: PaletteProps) {
             title="Real"
             aria-pressed={symbolSet === "realistic"}
             onClick={() => setSymbolSet("realistic")}
-            className={symbolSetButtonClass(symbolSet === "realistic")}
+            className={optionButtonClass(symbolSet === "realistic")}
           >
             <FlaskConical className="size-5 shrink-0" aria-hidden="true" />
-            <span className="md:max-[1100px]:hidden">Real</span>
+            <span className={HIDE_IN_RAIL}>Real</span>
           </button>
         </div>
+        <p
+          aria-hidden="true"
+          className={`mt-2 text-xs font-semibold text-[var(--ink-soft)] ${HIDE_IN_RAIL}`}
+        >
+          Sentido de la corriente
+        </p>
+        <div
+          role="group"
+          aria-label="Sentido de la corriente"
+          // Two options side by side on phones, where the palette is full width;
+          // stacked in the 220 px column and the 72 px rail (design section 6).
+          className="mt-1 grid grid-cols-2 gap-1 md:grid-cols-1"
+        >
+          <button
+            type="button"
+            aria-label="Corriente convencional"
+            title="Corriente convencional"
+            aria-pressed={convention === "conventional"}
+            onClick={() => setCurrentConvention("conventional")}
+            className={optionButtonClass(convention === "conventional")}
+          >
+            <CirclePlus className="size-5 shrink-0" aria-hidden="true" />
+            <span className={HIDE_IN_RAIL}>Convencional</span>
+          </button>
+          <button
+            type="button"
+            aria-label="Corriente real"
+            title="Corriente real"
+            aria-pressed={convention === "real"}
+            onClick={() => setCurrentConvention("real")}
+            className={optionButtonClass(convention === "real")}
+          >
+            <CircleMinus className="size-5 shrink-0" aria-hidden="true" />
+            <span className={HIDE_IN_RAIL}>Real</span>
+          </button>
+        </div>
+        <p className={`mt-1 text-[13px] text-[var(--ink-soft)] ${HIDE_IN_RAIL}`}>
+          {CONVENTION_HINT[convention]}
+        </p>
       </div>
       <div className="flex gap-2 overflow-x-auto px-2 py-2 md:min-h-0 md:flex-1 md:flex-col md:overflow-x-hidden md:overflow-y-auto">
         {PALETTE_ITEMS.map(({ type, tour }) => {
