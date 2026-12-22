@@ -32,6 +32,9 @@ const GLYPH_PROPS: SymbolProps = {
   burned: false,
 }
 
+/** 36 px symbol slot shared by the items and the option buttons (design section 8). */
+const THUMBNAIL_CLASS = "flex h-9 w-9 shrink-0 items-center justify-center max-md:h-11 max-md:w-11"
+
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
 
@@ -40,7 +43,9 @@ const HIDE_IN_RAIL = "md:max-[1100px]:hidden"
 
 function optionButtonClass(active: boolean): string {
   const stateClass = active ? "bg-[var(--line)] font-semibold" : "hover:bg-[var(--line)]"
-  return `inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-2 text-sm whitespace-nowrap ${stateClass} ${focusRing}`
+  // Same left-aligned rhythm as the component buttons: a 36 px thumbnail and
+  // the name after it (design section 8).
+  return `flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm whitespace-nowrap ${stateClass} ${focusRing}`
 }
 
 /** One sentence defining the active current model (design section 6). */
@@ -109,7 +114,9 @@ export function Palette({ onAdd }: PaletteProps) {
             onClick={() => setSymbolSet("schematic")}
             className={optionButtonClass(symbolSet === "schematic")}
           >
-            <Pencil className="size-5 shrink-0" aria-hidden="true" />
+            <span className={THUMBNAIL_CLASS}>
+              <Pencil className="size-5 shrink-0" aria-hidden="true" />
+            </span>
             <span className={HIDE_IN_RAIL}>Esquema</span>
           </button>
           <button
@@ -120,7 +127,9 @@ export function Palette({ onAdd }: PaletteProps) {
             onClick={() => setSymbolSet("realistic")}
             className={optionButtonClass(symbolSet === "realistic")}
           >
-            <FlaskConical className="size-5 shrink-0" aria-hidden="true" />
+            <span className={THUMBNAIL_CLASS}>
+              <FlaskConical className="size-5 shrink-0" aria-hidden="true" />
+            </span>
             <span className={HIDE_IN_RAIL}>Real</span>
           </button>
         </div>
@@ -145,7 +154,9 @@ export function Palette({ onAdd }: PaletteProps) {
             onClick={() => setCurrentConvention("conventional")}
             className={optionButtonClass(convention === "conventional")}
           >
-            <CirclePlus className="size-5 shrink-0" aria-hidden="true" />
+            <span className={THUMBNAIL_CLASS}>
+              <CirclePlus className="size-5 shrink-0" aria-hidden="true" />
+            </span>
             <span className={HIDE_IN_RAIL}>Convencional</span>
           </button>
           <button
@@ -156,7 +167,9 @@ export function Palette({ onAdd }: PaletteProps) {
             onClick={() => setCurrentConvention("real")}
             className={optionButtonClass(convention === "real")}
           >
-            <CircleMinus className="size-5 shrink-0" aria-hidden="true" />
+            <span className={THUMBNAIL_CLASS}>
+              <CircleMinus className="size-5 shrink-0" aria-hidden="true" />
+            </span>
             <span className={HIDE_IN_RAIL}>Real</span>
           </button>
         </div>
@@ -182,10 +195,7 @@ export function Palette({ onAdd }: PaletteProps) {
             >
               {/* Design section 4: below 768 px, the horizontal palette uses
                   44 px symbols; on desktop, use the 36 px symbol from section 8. */}
-              <span
-                data-drag-ghost
-                className="flex h-9 w-9 shrink-0 items-center justify-center max-md:h-11 max-md:w-11"
-              >
+              <span data-drag-ghost className={THUMBNAIL_CLASS}>
                 <Glyph {...GLYPH_PROPS} />
               </span>
               {/* Design section 4: the 72 px rail shows only the symbol; keep

@@ -221,7 +221,7 @@ Each item's name comes from `spec.label` in the architecture catalog, section 7.
 
 ### Option groups
 
-Above the items, the palette header holds two option groups. Each one is a `role="group"` with a label in Nunito 600, 12 px, `--ink-soft`, and two buttons with an icon, a name, and `aria-pressed`:
+Above the items, the palette header holds two option groups. Each one is a `role="group"` with a label in Nunito 600, 12 px, `--ink-soft`, and two buttons with `aria-pressed`. Each button repeats the rhythm of the items below: content aligned to the left, a 36 px symbol thumbnail, and the name after it at 14 px, so the symbols and the names form one column down the palette.
 
 1. «Ilustración», with «Esquema» (default) and «Real», as defined in section 6.
 2. «Sentido de la corriente», with «Convencional» (default) and «Real».
