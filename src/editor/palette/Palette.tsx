@@ -104,7 +104,9 @@ export function Palette({ onAdd }: PaletteProps) {
         <div
           role="group"
           aria-label="Ilustración"
-          className="mt-1 grid grid-cols-2 gap-1 md:max-[1100px]:grid-cols-1"
+          // Two options side by side on phones; stacked from 768 px, where the
+          // 220 px column is too narrow for two labels (design section 8).
+          className="mt-1 grid grid-cols-2 gap-1 md:grid-cols-1"
         >
           <button
             type="button"

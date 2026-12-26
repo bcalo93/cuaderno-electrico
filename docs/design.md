@@ -233,7 +233,7 @@ The second group chooses the current model (architecture section 8.9). Below it,
 
 In «Real», the flow dots travel the other way and the ammeter and voltmeter mark the opposite sign. The choice is remembered between visits and is not part of the circuit, the history, or the saved file.
 
-The accessible name of the current buttons is «Corriente convencional» and «Corriente real», so that «Real» is unambiguous next to the illustration button with the same name. In the 220 px column the current options stack, one per line, so «Convencional» is not cut off. Between 768 and 1099 px the labels are hidden and only the icons remain, in a single column. Below 768 px the two options of each group sit side by side, since the palette is full width.
+The accessible name of the current buttons is «Corriente convencional» and «Corriente real», so that «Real» is unambiguous next to the illustration button with the same name. In the 220 px column both option groups stack, one per line, so «Esquema», «Convencional» and the other labels are not cut off. Between 768 and 1099 px the labels are hidden and only the icons remain, in a single column. Below 768 px the two options of each group sit side by side, since the palette is full width.
 
 ## 9. Inspector
 
